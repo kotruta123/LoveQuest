@@ -1,0 +1,42 @@
+name: hugshuffle
+description: Daily games and adventures for two.
+publish_to: none
+version: 0.1.0+1
+environment:
+  sdk: ">=3.9.0 <4.0.0"
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_svg: ^2.2.0
+  hive_flutter: ^1.1.0
+  image_picker: ^1.2.0
+  supabase_flutter: ^2.18.5
+  flutter_riverpod: ^2.6.1
+  go_router: ^16.2.1
+  share_plus: ^11.1.0
+dev_dependencies:
+  http: ^1.3.0
+  yet_another_json_isolate: ^2.1.2
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^5.0.0
+flutter:
+  uses-material-design: true
+  assets:
+    - assets/
+  fonts:
+    - family: Nunito
+      fonts:
+        - asset: assets/Nunito400.ttf
+          weight: 400
+        - asset: assets/Nunito600.ttf
+          weight: 600
+        - asset: assets/Nunito700.ttf
+          weight: 700
+        - asset: assets/Nunito800.ttf
+          weight: 800
+        - asset: assets/Nunito900.ttf
+          weight: 900
+    - family: Roboto
+      fonts:
+        - asset: assets/Roboto-Regular.ttf

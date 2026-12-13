@@ -1,0 +1,100 @@
+import 'dart:convert';
+
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:hive_flutter/hive_flutter.dart';
+
+import 'catalog.dart';
+
+final quest = ChangeNotifierProvider<Quest>((ref) => Quest());
+final messenger = GlobalKey<ScaffoldMessengerState>();
+
+String day(DateTime t) => t.toIso8601String().split('T').first;
+String get today => day(DateTime.now());
+int daysSince(String date) => DateTime.parse(
+  '${today}T00:00:00Z',
+).difference(DateTime.parse('${date}T00:00:00Z')).inDays;
+
+const levels = [
+  'First Spark',
+  'Sweethearts',
+  'Dynamic Duo',
+  'Adventure Partners',
+  'Dream Team',
+  'Heart Heroes',
+  'Soul Explorers',
+  'Legendary Lovers',
+  'Cosmic Connection',
+  'Infinite Love',
+];
+
+void note(String text) {
+  final bar = messenger.currentState;
+  bar?.clearSnackBars();
+  bar?.showSnackBar(
+    SnackBar(content: Text(text), duration: const Duration(seconds: 3)),
+  );
+}
+
+class Quest extends ChangeNotifier {
+  final Box<String>? box;
+  Quest([this.box]) {
+    final stored = box?.get('diary');
+    if (stored != null) data = jsonDecode(stored);
+  }
+  Map<String, dynamic> data = fresh();
+  static Map<String, dynamic> fresh() => {
+    'a': 'Player 1',
+    'b': 'Player 2',
+    'since': today,
+    'earned': <String, dynamic>{},
+    'memories': [],
+    'history': [],
+    'active': [],
+    'likes': [],
+    'moods': [],
+    'pet': 'Maple',
+  };
+  String get a => data['a'];
+  String get b => data['b'];
+  Map<String, dynamic> get earned => data['earned'];
+  int get xp => earned.values.fold<int>(0, (n, v) => n + (v as int));
+  int get level => (xp ~/ 100).clamp(0, levels.length - 1);
+  int get index => daysSince(data['since']);
+  int get question => (index * 37) % questions.length;
+  int get challenge => (index * 17) % challenges.length;
+  int get streak {
+    final active = (data['active'] as List).toSet();
+    final now = DateTime.parse('${today}T00:00:00Z');
+    final offset = active.contains(today) ? 0 : 1;
+    var n = 0;
+    while (active.contains(day(now.subtract(Duration(days: offset + n))))) {
+      n++;
+    }
+    return n;
+  }
+
+  void save() {
+    box?.put('diary', jsonEncode(data)).catchError((Object e) {
+      note('Couldn’t save. Check available storage and export a copy.');
+    });
+    notifyListeners();
+  }
+
+  void award(String key, int points) {
+    if (!earned.containsKey(key)) {
+      final oldLevel = level;
+      final first = earned.isEmpty;
+      earned[key] = points;
+      if (!data['active'].contains(today)) data['active'].add(today);
+      note(
+        '+$points XP   ·   ${first
+            ? 'First steps badge unlocked!'
+            : oldLevel != level
+            ? 'Level up! ${levels[level]}'
+            : '$xp XP together'}',
+      );
+    }
+    save();
+  }
+}
