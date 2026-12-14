@@ -46,3 +46,13 @@ The [browser check](tool/check_guest_web.py) creates a temporary loopback server
 - Serve the [web release](DEPLOYMENT.md). Check a narrow phone and desktop, complete a daily reveal, save it and reload. Verify one award and one memory. Test offline guest reload after the worker activates. Use a fresh browser profile between builds.
 - Test on Android and iOS devices. Check denied permissions, QR scanning, photos, microphone, playback, PIN and biometrics, backup restoration, reminders, widget updates, offline recovery, text scaling and screen readers. The manual mobile workflow checks compilation only.
 - Use [two staging accounts](AUTH.md) to test pairing, hidden answers, [remote play](DISTANCE.md), account switching, export, blocking and deletion. Check [staff roles and MFA](ADMIN.md), provider callbacks, notification delivery, AI consent and budget limits, and store sandbox purchases, restores and refunds before enabling each service.
+
+## 0.2 verification record
+
+- [Android and iOS build run](https://github.com/kotruta123/LoveQuest/actions/runs/49241629541) passed on [4cea935](https://github.com/kotruta123/LoveQuest/commit/4cea935). The APK is for debugging and the iOS job compiles for a simulator. The workflow retains the Android archive for seven days. The later web cache changes, text separators and bundled emoji fallback are outside that build.
+- The extracted Android test APK has SHA-256 `2eb75a767bd1c53b6132713d3dddb9aa79424ee61af6e9fa8aaf73a5304ebd3b`. New debug builds can have different signatures and hashes.
+- The local run after the font changes passed static analysis, 69 Flutter tests and 11 Node.js worker tests. A fresh PostgreSQL 17 instance ran the eight migrations, seven SQL suites and three concurrency checks against a local Auth fixture.
+- The release web check passed with separate Chromium profiles. A new round survived offline reload on the first device, both players revealed their answers, and clearing one device left the other result intact.
+- To reproduce the upgrade check, serve the web build of [b967005](https://github.com/kotruta123/LoveQuest/commit/b967005) at a fresh local origin. Answer the first daily question, reveal and save it to the scrapbook. Replace the hosted files with the current build on that same origin. Reload online and allow the worker to update. Open **See answers** and **Us**. Both answers, the saved memory and 25 XP survived this test. Avoid clearing site data when updating.
+
+Physical devices, hosted credentials, real providers and store signing require separate checks. See the [release checklist](TASKS.md).

@@ -34,7 +34,9 @@
   <link rel="manifest" href="manifest.json">
 </head>
 <body>
-  <script src="flutter_bootstrap.js" async></script>
+  <!-- Keep the Flutter worker version in the online-first document so an
+       old cached bootstrap cannot keep requesting the previous version. -->
+  <script>{{flutter_bootstrap_js}}</script>
   <script>
     // Flutter precaches index.html, while a normal launch navigates to "/".
     // Let the active worker cache that exact route on the first visit. The
