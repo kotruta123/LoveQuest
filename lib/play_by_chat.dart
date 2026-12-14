@@ -25,6 +25,7 @@ class _PlayByChatState extends ConsumerState<PlayByChat> {
   final answer = TextEditingController();
   final code = TextEditingController();
   LetterExchange? round;
+  String? savedRound;
   String? invitation;
   String? error;
   bool joining = false;
@@ -37,7 +38,7 @@ class _PlayByChatState extends ConsumerState<PlayByChat> {
     super.initState();
     final q = ref.read(quest);
     question = q.question;
-    final saved = q.box?.get(record);
+    final saved = savedRound = q.box?.get(record);
     if (saved == null) return;
     try {
       round = LetterExchange.fromJson(jsonDecode(saved));
@@ -102,7 +103,15 @@ class _PlayByChatState extends ConsumerState<PlayByChat> {
           ? await LetterExchange.join(invitation!, text)
           : await LetterExchange.start(question, text);
       if (!mounted) return;
-      await box?.put(record, jsonEncode(next.toJson()));
+      if (box?.get(record) != savedRound) {
+        setState(() => error = 'The saved round changed. Reopen Play by chat.');
+        return;
+      }
+      if (box != null) {
+        final data = jsonEncode(next.toJson());
+        await box.put(record, data);
+        savedRound = data;
+      }
       if (!mounted) return;
       setState(() {
         round = next;
@@ -129,6 +138,7 @@ class _PlayByChatState extends ConsumerState<PlayByChat> {
   }
 
   Future<void> clear() async {
+    if (busy) return;
     if (!await confirm(
           context,
           'Clear this round?',
@@ -139,8 +149,15 @@ class _PlayByChatState extends ConsumerState<PlayByChat> {
       return;
     }
     try {
-      await ref.read(quest).box?.delete(record);
+      final box = ref.read(quest).box;
+      if (box?.get(record) != savedRound) {
+        setState(() => error = 'The saved round changed. Reopen Play by chat.');
+        return;
+      }
+      setState(() => busy = true);
+      await box?.delete(record);
       if (!mounted) return;
+      savedRound = null;
       round = null;
       damaged = false;
       switchMode(false);
@@ -150,6 +167,8 @@ class _PlayByChatState extends ConsumerState<PlayByChat> {
           () => error = 'Couldn’t remove the saved round. Please try again.',
         );
       }
+    } finally {
+      if (mounted) setState(() => busy = false);
     }
   }
 
@@ -179,6 +198,7 @@ class _PlayByChatState extends ConsumerState<PlayByChat> {
     children: [
       TextField(
         controller: code,
+        enableIMEPersonalizedLearning: false,
         enableSuggestions: false,
         autocorrect: false,
         maxLength: 2048,
@@ -258,6 +278,7 @@ class _PlayByChatState extends ConsumerState<PlayByChat> {
               const SizedBox(height: 16),
               TextField(
                 controller: answer,
+                enableIMEPersonalizedLearning: false,
                 minLines: 2,
                 maxLines: 5,
                 maxLength: 240,

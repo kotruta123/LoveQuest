@@ -53,20 +53,20 @@ List<int> _decode(String code, String prefix, int min, int max) {
 
 List<int> _invite(String code) {
   final offer = _decode(code, _offer, 65, 65);
-  if (offer.first >= 210 ||
-      offer.first >= questions.length ||
-      offer[32] > 127 ||
-      offer.sublist(1, 33).every((b) => b == 0)) {
-    _invalid();
-  }
+  if (offer.first >= 210 || offer.first >= questions.length) _invalid();
+  _checkPublicKey(offer.sublist(1, 33));
   return offer;
+}
+
+void _checkPublicKey(List<int> peer) {
+  if (peer.last > 127 || peer.every((b) => b == 0)) _invalid();
 }
 
 Future<Hash> _commit(List<int> header, List<int> salt, String text) => Sha256()
     .hash([...ascii.encode(_offer), ...header, ...salt, ...utf8.encode(text)]);
 
 Future<SecretKey> _shared(SimpleKeyPair pair, List<int> peer) async {
-  if (peer.last > 127) _invalid();
+  _checkPublicKey(peer);
   final SecretKey secret;
   try {
     secret = await _dh.sharedSecretKey(
@@ -244,12 +244,17 @@ class LetterExchange {
       _invalid();
     }
     _invite(invite);
+    // Both transmitted boxes are fixed overhead plus this player's UTF-8
+    // answer. A truncated saved copy cannot be sent again or resumed.
+    final answerBytes = utf8.encode(mine).length;
     if (theirs == null) {
       if (secret is! String || outgoing is! String) _invalid();
       if (first) {
         if (outgoing != invite) _invalid();
       } else {
-        _decode(outgoing, _reply, 61, 60 + _maxBytes);
+        final size = 60 + answerBytes;
+        final reply = _decode(outgoing, _reply, size, size);
+        _checkPublicKey(reply.sublist(0, 32));
       }
       final count = first ? 48 : 32;
       return LetterExchange._(
@@ -266,7 +271,8 @@ class LetterExchange {
     }
     if (first) {
       if (outgoing is! String) _invalid();
-      _decode(outgoing, _final, 45, 44 + _maxBytes);
+      final size = 44 + answerBytes;
+      _decode(outgoing, _final, size, size);
     } else if (outgoing != null) {
       _invalid();
     }

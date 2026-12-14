@@ -1,3 +1,5 @@
+import 'love_notes.dart';
+import 'help_center.dart';
 import 'languages.dart';
 import 'privacy.dart';
 import 'alerts.dart';
@@ -99,6 +101,12 @@ class Profile extends ConsumerWidget {
             ConnectScreen(name: q.a),
           ),
           (
+            Icons.mark_email_unread_outlined,
+            'Love notes',
+            'Fold a card or send a reply',
+            const LoveNotes(),
+          ),
+          (
             Icons.tune_rounded,
             'Our preferences',
             'Interests, avatars and questions',
@@ -151,6 +159,12 @@ class Profile extends ConsumerWidget {
             'HugShuffle Plus',
             'Plans and game packs',
             const BillingScreen(),
+          ),
+          (
+            Icons.help_outline_rounded,
+            'Privacy & help',
+            'Storage, safety and support',
+            const HelpCenter(),
           ),
           (
             Icons.settings_rounded,
@@ -470,13 +484,13 @@ class _SettingsState extends ConsumerState<Settings> {
                       onTap: () => open(context, const LanguageScreen()),
                     ),
                     ListTile(
-                      title: Text('Security & backup'),
+                      title: Text(context.tr('Security & backup')),
                       leading: const Icon(Icons.lock_outline),
                       trailing: const Icon(Icons.chevron_right),
                       onTap: () => open(context, const SafetyScreen()),
                     ),
                     ListTile(
-                      title: Text('Reminders & widgets'),
+                      title: Text(context.tr('Reminders & widgets')),
                       leading: const Icon(Icons.notifications_outlined),
                       trailing: const Icon(Icons.chevron_right),
                       onTap: () => open(context, const AlertsScreen()),
@@ -494,8 +508,27 @@ class _SettingsState extends ConsumerState<Settings> {
                         q.save();
                       },
                     ),
+                    SwitchListTile(
+                      title: Text(context.tr('Reduce motion')),
+                      subtitle: Text(
+                        context.tr(
+                          'Uses less animation in games, notes and activities.',
+                        ),
+                      ),
+                      value: q.data['reduceMotion'] == true,
+                      onChanged: (v) {
+                        q.data['reduceMotion'] = v;
+                        q.save();
+                      },
+                    ),
                     ListTile(
-                      title: Text('Play apart'),
+                      title: Text(context.tr('Privacy & help')),
+                      leading: const Icon(Icons.help_outline_rounded),
+                      trailing: const Icon(Icons.chevron_right),
+                      onTap: () => open(context, const HelpCenter()),
+                    ),
+                    ListTile(
+                      title: Text(context.tr('Play apart')),
                       trailing: const Icon(Icons.chevron_right),
                       onTap: () => open(context, ConnectScreen(name: q.a)),
                     ),

@@ -4,7 +4,6 @@ import 'languages.dart';
 import 'privacy.dart';
 import 'alerts.dart';
 import 'together.dart';
-import 'dart:math';
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -13,7 +12,8 @@ import 'package:hive_flutter/hive_flutter.dart';
 
 import 'adventures.dart';
 import 'catalog.dart';
-import 'games.dart';
+import 'game_night.dart';
+import 'love_notes.dart';
 import 'memories.dart';
 import 'profile.dart';
 import 'progress.dart';
@@ -97,6 +97,9 @@ class HugShuffle extends ConsumerWidget {
   const HugShuffle({super.key});
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final reduce = ref.watch(
+      quest.select((q) => q.data['reduceMotion'] == true),
+    );
     final dark = ref.watch(quest.select((q) => q.data['dark'] == true));
     final accent = ref.watch(
       quest.select((q) => q.data['accent'] as int? ?? 0),
@@ -110,6 +113,15 @@ class HugShuffle extends ConsumerWidget {
           supportedLocales: appLocales,
           localizationsDelegates: GlobalMaterialLocalizations.delegates,
           title: 'HugShuffle',
+          builder: (ctx, child) {
+            final media = MediaQuery.of(ctx);
+            return MediaQuery(
+              data: media.copyWith(
+                disableAnimations: reduce || media.disableAnimations,
+              ),
+              child: child!,
+            );
+          },
           theme: style(dark, accent: accent),
           scaffoldMessengerKey: messenger,
           routerConfig: router,
@@ -285,43 +297,7 @@ class _ShellState extends ConsumerState<Shell> {
         top: false,
         child: switch (t) {
           0 => home(context, q),
-          1 => page([
-            Wrap(
-              alignment: WrapAlignment.spaceBetween,
-              crossAxisAlignment: WrapCrossAlignment.center,
-              spacing: 12,
-              runSpacing: 6,
-              children: [
-                Text(context.tr('Game night'), style: font(32)),
-                FilledButton.icon(
-                  icon: const Icon(Icons.shuffle_rounded),
-                  label: Text(context.tr('Shuffle games')),
-                  onPressed: () {
-                    final unplayed = [
-                      for (var i = 0; i < gameTitles.length; i++)
-                        if (!q.earned.containsKey('game:$i:$today')) i,
-                    ];
-                    final rng = Random();
-                    launchGame(
-                      context,
-                      q,
-                      unplayed.isEmpty
-                          ? rng.nextInt(gameTitles.length)
-                          : unplayed[rng.nextInt(unplayed.length)],
-                    );
-                  },
-                ),
-              ],
-            ),
-            const SizedBox(height: 6),
-            Text(
-              context.tr(
-                'Two players, one device. Pick a game and pass it back and forth.',
-              ),
-            ),
-            const SizedBox(height: 22),
-            gameGrid(context, q, gameTitles.length),
-          ]),
+          1 => const GameLibrary(),
           2 => Adventures(
             key: ValueKey(widget.challenge),
             data: q.data,
@@ -417,8 +393,14 @@ Widget home(BuildContext context, Quest q) {
       () => context.go('/play'),
     ),
     const SizedBox(height: 12),
-    gameGrid(context, q, 4),
+    gameGrid(context, q, const [0, 1, 2, 3]),
+    if (nightQueue(q).isNotEmpty) ...[
+      const SizedBox(height: 18),
+      const NightBanner(),
+    ],
     const SizedBox(height: 24),
+    notesBanner(context, q),
+    const SizedBox(height: 14),
     TogetherBanner(q: q),
     const SizedBox(height: 24),
     Text(context.tr('More for you'), style: font(23)),
@@ -704,126 +686,6 @@ Widget mission(BuildContext context, Quest q) {
           ),
         ],
       ),
-    ),
-  );
-}
-
-Widget gameGrid(BuildContext context, Quest q, int count) => LayoutBuilder(
-  builder: (context, box) {
-    final n = box.maxWidth > 880
-        ? 4
-        : box.maxWidth > 640
-        ? 3
-        : box.maxWidth < 290
-        ? 1
-        : 2;
-    final gap = n < 3 ? 12.0 : 18.0;
-    final w = (box.maxWidth - gap * (n - 1)) / n;
-    const symbols = [
-      Icons.favorite_rounded,
-      Icons.psychology_alt_rounded,
-      Icons.camera_alt_rounded,
-      Icons.quiz_rounded,
-      Icons.edit_rounded,
-      Icons.emoji_emotions_rounded,
-      Icons.grid_view_rounded,
-      Icons.casino_rounded,
-      Icons.palette_rounded,
-      Icons.key_rounded,
-      Icons.lock_rounded,
-      Icons.monetization_on_rounded,
-      Icons.coffee_rounded,
-      Icons.format_list_numbered_rounded,
-      Icons.menu_book_rounded,
-      Icons.emoji_events_rounded,
-    ];
-    return Wrap(
-      spacing: gap,
-      runSpacing: gap,
-      children: [
-        for (int i = 0; i < count; i++)
-          SizedBox(
-            width: w,
-            child: Material(
-              color: palette[i % 6],
-              borderRadius: BorderRadius.circular(24),
-              clipBehavior: Clip.antiAlias,
-              child: InkWell(
-                onTap: () => launchGame(context, q, i),
-                child: Padding(
-                  padding: const EdgeInsets.all(14),
-                  child: Column(
-                    children: [
-                      SizedBox(
-                        height: n < 3 ? 82 : 102,
-                        child: i < 4
-                            ? art('$i', 120)
-                            : Icon(symbols[i - 4], color: ink, size: 54),
-                      ),
-                      const SizedBox(height: 8),
-                      ConstrainedBox(
-                        constraints: BoxConstraints(minHeight: n < 3 ? 60 : 46),
-                        child: Row(
-                          children: [
-                            Expanded(
-                              child: Text(
-                                context.tr(gameTitles[i]),
-                                style: font(w < 190 ? 15 : 18, ink),
-                              ),
-                            ),
-                            if (w > 190)
-                              CircleAvatar(
-                                radius: 16,
-                                backgroundColor: Colors.white70,
-                                child: Icon(
-                                  q.earned.containsKey('game:$i:$today')
-                                      ? Icons.check
-                                      : Icons.play_arrow_rounded,
-                                  color: ink,
-                                  size: 22,
-                                ),
-                              ),
-                          ],
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-            ),
-          ),
-      ],
-    );
-  },
-);
-
-void launchGame(BuildContext context, Quest q, int i) {
-  open(
-    context,
-    GameScreen(
-      index: i,
-      a: q.a,
-      b: q.b,
-      memoryHint: (q.data['memories'] as List)
-          .where((e) => e['type'] == 'memory')
-          .firstOrNull?['title'],
-      saveStory: (title, body) {
-        final id = DateTime.now().microsecondsSinceEpoch.toString();
-        q.data['memories'].insert(0, <String, dynamic>{
-          'id': id,
-          'title': title,
-          'body': body,
-          'date': today,
-          'type': 'memory',
-        });
-        q.save();
-      },
-      onWin: () {
-        final List log = q.data['gameHistory'] ??= [];
-        log.insert(0, {'game': i, 'date': DateTime.now().toIso8601String()});
-        if (log.length > 300) log.removeLast();
-        q.award('game:$i:$today', 20);
-      },
     ),
   );
 }

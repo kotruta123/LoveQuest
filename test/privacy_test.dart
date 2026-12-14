@@ -25,7 +25,7 @@ void main() {
       ..['notifications'] = {'daily': true}
       ..['widget'] = 4
       ..['memories'] = [
-        {'date': today, 'title': 'Anniversary'},
+        {'date': today, 'title': 'Anniversary', 'body': 'Our walk'},
       ];
     final restored = readSharedData(jsonEncode(diary));
     expect(restored.containsKey('notifications'), isFalse);

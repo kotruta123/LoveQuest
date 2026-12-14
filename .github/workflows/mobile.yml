@@ -33,6 +33,24 @@ jobs:
           path: build/app/outputs/flutter-apk/app-debug.apk
           if-no-files-found: error
           retention-days: 7
+      - name: Allow emulator access to KVM
+        run: |
+          sudo chgrp "$(id -gn)" /dev/kvm
+          sudo chmod g+rw /dev/kvm
+      - name: Launch the guest build on Android
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          arch: x86_64
+          profile: pixel_6
+          disable-animations: true
+          script: bash tool/mobile/android_smoke.sh
+      - uses: actions/upload-artifact@v6
+        with:
+          name: Android-guest-screen
+          path: android-guest.png
+          if-no-files-found: error
+          retention-days: 7
   ios:
     if: inputs.target != 'android'
     runs-on: macos-15
@@ -46,3 +64,11 @@ jobs:
           flutter-version: '3.35.7'
       - run: flutter pub get --enforce-lockfile
       - run: flutter build ios --simulator --debug --no-pub
+      - name: Launch the guest build on iPhone Simulator
+        run: bash tool/mobile/ios_smoke.sh
+      - uses: actions/upload-artifact@v6
+        with:
+          name: iOS-guest-screen
+          path: ios-guest.png
+          if-no-files-found: error
+          retention-days: 7
