@@ -32,7 +32,12 @@ def choose(page, name):
 
 def answer(page, label, text):
     page.get_by_role("textbox", name=label, exact=True).click()
-    page.keyboard.insert_text(text)
+    # Flutter hands focus from the accessibility node to a native editor
+    # asynchronously, particularly when returning from the other phone.
+    editor = page.locator("textarea:focus, input:focus")
+    expect(editor).to_be_editable()
+    editor.fill(text)
+    expect(editor).to_have_value(text)
 
 
 def copy_code(page, prefix):
