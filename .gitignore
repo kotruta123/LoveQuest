@@ -60,3 +60,4 @@ supabase/.branches/
 # Isolated PostgreSQL test client
 /tool/db-check/node_modules/
 .venv/
+__pycache__/

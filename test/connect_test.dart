@@ -35,7 +35,7 @@ void main() {
     skip: const String.fromEnvironment('SUPABASE_URL') != '',
   );
 
-  testWidgets('pairing, sealed remote answer, reveal and disconnect via RPC', (
+  testWidgets('pair, reveal, disconnect, export and delete account', (
     tester,
   ) async {
     tester.view.physicalSize = const Size(450, 1300);
@@ -101,6 +101,11 @@ void main() {
           case 'submit_answer':
             status['answered'] = true;
             status['answer'] = params['answer'];
+            return http.Response('', 204, request: request);
+          case 'export_my_data':
+            return respond({'display_name': 'Taylor', 'pairing': null});
+          case 'delete_my_account':
+          case 'logout':
             return http.Response('', 204, request: request);
           case 'disconnect_partner':
             status['couple_id'] = null;
@@ -170,6 +175,34 @@ void main() {
     expect(calls['disconnect_partner'], {'expected_couple': 'pair'});
     expect(find.text('Coffee'), findsNothing);
     expect(find.text('Join your partner'), findsOneWidget);
+    await tester.scrollUntilVisible(
+      find.text('Online account & privacy'),
+      260,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tap('Online account & privacy');
+    // The app keeps its progress indicator active until this modal closes.
+    final export = find.text('View and export my data');
+    await tester.ensureVisible(export);
+    await tester.tap(export);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 450));
+    expect(find.text('Your online data'), findsOneWidget);
+    expect(
+      tester.widget<SelectableText>(find.byType(SelectableText)).data,
+      contains('Taylor'),
+    );
+    expect(calls.containsKey('export_my_data'), isTrue);
+    await tap('Close');
+    await tap('Delete online account');
+    await tap('Cancel');
+    expect(calls.containsKey('delete_my_account'), isFalse);
+    expect(client.auth.currentUser, isNotNull);
+    await tap('Delete online account');
+    await tap('Delete permanently');
+    expect(calls.containsKey('delete_my_account'), isTrue);
+    expect(client.auth.currentUser, isNull);
+    expect(find.text('Sign in'), findsOneWidget);
     await tester.pumpWidget(const SizedBox.shrink());
     await tester.runAsync(() => client.dispose());
   });
