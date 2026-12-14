@@ -28,7 +28,26 @@ class Profile extends ConsumerWidget {
       Text(context.tr('Our space'), style: font(30)),
       const SizedBox(height: 16),
       panel(context, [
-        Center(child: pair(200)),
+        if (d['portraita'] == null && d['portraitb'] == null)
+          Center(child: pair(200))
+        else
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: 14),
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  portrait(q, 'a', radius: 43),
+                  const Padding(
+                    padding: EdgeInsets.symmetric(horizontal: 12),
+                    child: Icon(Icons.favorite_rounded, color: rose),
+                  ),
+                  portrait(q, 'b', radius: 43),
+                ],
+              ),
+            ),
+          ),
         Center(
           child: Text(
             '${q.a} & ${q.b}',

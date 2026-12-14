@@ -1,6 +1,13 @@
 // Each translation row follows the order of appLocales after English.
 const translations = <String, List<String>>{
   "Language": ["Idioma", "Idioma", "Langue", "Sprache", "Lingua"],
+  "Try another question": [
+    "Probar otra pregunta",
+    "Tentar outra pergunta",
+    "Essayer une autre question",
+    "Andere Frage wählen",
+    "Prova un’altra domanda",
+  ],
   "Choose your language": [
     "Elige tu idioma",
     "Escolha seu idioma",

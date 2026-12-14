@@ -1,5 +1,14 @@
 # Cost boundaries
 
-Guest play requires no paid API or hosted database. The local release can be served on localhost. Public HTTPS hosting and file delivery depend on the provider and traffic. Optional Supabase usage, outbound email and infrastructure have quotas and may cost money. Use a development project, review current limits and configure a spend cap before enabling public access.
+For development without paid services, run the guest build locally with the defaults in [.env.example](.env.example). Shared-device games, the local scrapbook, reminders and Cupid templates require no paid API. A compatible browser can use an already installed model. Public hosting, bandwidth, hardware and distribution are separate expenses.
 
-No cloud AI, billing, paid storage or advertising service is connected. Store publication, signing, device access, legal review and developer memberships may have separate costs. Check current regional fees before registering.
+## Before enabling online services
+
+| Service | What to budget for |
+| --- | --- |
+| [Supabase and email](AUTH.md) | Auth users, outbound mail, database compute and storage, backups, requests and egress. One active pairing or invitation screen polling every 15 seconds can make about 240 status calls per hour. A distance screen polling every eight seconds can make about 450 refreshes per hour, before user actions. |
+| [Notifications](NOTIFICATIONS.md) | Worker invocations, scheduler, database jobs and network usage. A five-minute schedule runs 288 times per day even without pending messages. |
+| [Cloud Cupid](AI.md) | Keep cloud inference disabled until pricing is reviewed. Set account quotas, a conservative per-request reservation, a monthly budget and a separate provider limit. Failed calls can consume reservations. The app's estimate cannot enforce a provider bill. |
+| [Plus and packs](MONETIZATION.md) | Store memberships, commissions, tax, refunds and RevenueCat plan limits. The proposed US prices of $5.99 monthly or $39.99 annually cover a paired couple. Use store-localized prices. Gross prices are not net earnings. |
+
+Use a separate test project. Check current regional pricing and free quotas, configure alerts and hard limits where available, and review usage before scaling. Budget for developer accounts, signing, device tests, support, privacy review and a domain if needed. Keep checkout disabled until sandbox and merchant checks pass. Neither free hosting at scale nor revenue is guaranteed.

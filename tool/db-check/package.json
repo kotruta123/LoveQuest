@@ -1,0 +1,7 @@
+{
+  "name": "hugshuffle-db-check",
+  "private": true,
+  "type": "module",
+  "scripts": {"test": "node verify.mjs"},
+  "dependencies": {"pg": "8.23.1"}
+}

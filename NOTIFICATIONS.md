@@ -6,7 +6,20 @@ Use **Settings → Reminders & widgets** on Android or iOS. Local reminders star
 
 On any target, save a future date under Adventures, then export the date calendar. The ICS file contains one-hour private calendar blocks for upcoming local plans. Event titles, notes, partner names and locations are excluded. Review the destination calendar before sharing. This is a snapshot.
 
-The optional home widget presents a neutral message by default and only displays a custom summary chosen by the user. The widget refreshes when the app opens or saves. Android has a native receiver. On iOS, use a WidgetKit extension with the Swift source in ios/CoupleWidget, configure the shared App Group `group.app.hugshuffle.couples` on both targets and build with `--dart-define=IOS_WIDGET=true`. Anyone with access to the screen can read its text.
+## Home screen widgets
+
+The Android receiver and the iOS WidgetKit extension display “Time for two” by default. A selected summary can show days together, an anniversary countdown, a quote, a pet and level, a challenge or the next date. Anyone who can see the home screen may read this text even if the app is locked. Open or save in the app to refresh the snapshot. The OS controls the actual update time. A countdown can remain stale until the next refresh.
+
+Runner embeds **CoupleWidget** automatically, including on the simulator. Custom iOS summaries require an Apple development team that can provision App Groups. Default builds need no group and show the generic message.
+
+1. Open `ios/Runner.xcworkspace` on a Mac. Select the same signing team for Runner and CoupleWidget. Register `app.hugshuffle.couples` and `app.hugshuffle.couples.CoupleWidget`, enable App Groups on both App IDs and assign `group.app.hugshuffle.couples`. Refresh the provisioning profiles. When changing the group, update both entitlement files, [the widget](ios/CoupleWidget/CoupleWidget.swift) and [the app](lib/alerts.dart) together.
+2. Create the ignored file `ios/Flutter/WidgetSigning.local.xcconfig` containing the line below. This opts both targets into their respective checked-in entitlements. If Xcode already manages entitlements for push or other capabilities, merge the App Group into the active entitlement files for each target instead. Verify **Code Signing Entitlements** in all three configurations.
+
+```xcconfig
+CODE_SIGN_ENTITLEMENTS = $(TARGET_NAME)/$(TARGET_NAME).entitlements
+```
+
+3. Run `flutter run -d DEVICE_ID --dart-define=IOS_WIDGET=true` and launch the app once. Add the small or medium HugShuffle widget. In **Reminders & widgets**, choose a quote, verify the widget changes, switch back to the neutral message and check the result again. Keep the define and signing configuration consistent across upgrades. Reset to the neutral message before disabling sharing to avoid leaving a previous snapshot on display.
 
 ## Partner alerts on two devices
 

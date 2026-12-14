@@ -539,7 +539,7 @@ Widget daily(BuildContext context, Quest q, double width) {
       children: [
         for (final p in [
           (0.3, -.82, 20.0),
-          (.9, -.7, 28.0),
+          if (done) (.9, -.7, 28.0),
           (-.04, .82, 18.0),
           (.85, .74, 16.0),
         ])
@@ -571,10 +571,13 @@ Widget daily(BuildContext context, Quest q, double width) {
             crossAxisAlignment: CrossAxisAlignment.start,
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              tag(
-                Icons.chat_bubble_rounded,
-                context.tr('Daily question'),
-                const Color(0xffa32d61),
+              Padding(
+                padding: EdgeInsets.only(right: done ? 0 : 48),
+                child: tag(
+                  Icons.chat_bubble_rounded,
+                  context.tr('Daily question'),
+                  const Color(0xffa32d61),
+                ),
               ),
               const SizedBox(height: 16),
               SizedBox(
@@ -612,6 +615,17 @@ Widget daily(BuildContext context, Quest q, double width) {
             ],
           ),
         ),
+        if (!done)
+          Positioned(
+            right: 10,
+            top: 10,
+            child: IconButton(
+              tooltip: context.tr('Try another question'),
+              color: const Color(0xffa32d61),
+              onPressed: q.shuffleQuestion,
+              icon: const Icon(Icons.shuffle_rounded, size: 22),
+            ),
+          ),
       ],
     ),
   );

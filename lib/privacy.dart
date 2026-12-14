@@ -9,6 +9,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:local_auth/local_auth.dart';
 import 'package:share_plus/share_plus.dart';
 
+import 'catalog.dart';
 import 'store.dart';
 import 'ui.dart';
 
@@ -56,6 +57,72 @@ Future<String> seal(String input, String password, String scope) =>
     compute(_transform, (input, password, scope, true));
 Future<String> unseal(String input, String password, String scope) =>
     compute(_transform, (input, password, scope, false));
+
+const _maxBackupBytes = 32 * 1024 * 1024;
+
+/// Check the data used on startup before replacing the current diary. A
+/// correctly authenticated file can still contain an incompatible save.
+Map<String, dynamic> readSharedData(String raw) {
+  final d = jsonDecode(raw);
+  if (d is! Map<String, dynamic>) throw const FormatException();
+  bool validDay(dynamic value) {
+    if (value is! String || value.length != 10) return false;
+    final date = DateTime.tryParse(value);
+    return date != null && day(date) == value;
+  }
+
+  for (final key in ['a', 'b', 'pet']) {
+    if (d[key] is! String) throw const FormatException();
+  }
+  if (!validDay(d['since']) ||
+      d['anniversary'] != null && !validDay(d['anniversary'])) {
+    throw const FormatException();
+  }
+  for (final key in ['history', 'memories', 'moods']) {
+    if (d[key] is! List || (d[key] as List).any((row) => row is! Map)) {
+      throw const FormatException();
+    }
+  }
+  for (final row in d['memories']) {
+    if (!validDay(row['date']) || row['title'] is! String) {
+      throw const FormatException();
+    }
+  }
+  if (d['active'] is! List ||
+      (d['active'] as List).any((v) => !validDay(v)) ||
+      d['likes'] is! List ||
+      d['earned'] is! Map ||
+      (d['earned'] as Map).values.any((n) => n is! int || n < 0)) {
+    throw const FormatException();
+  }
+  for (final key in ['topics', 'excluded', 'adventurePlans']) {
+    if (d[key] != null && d[key] is! List) throw const FormatException();
+  }
+  for (final row in d['adventurePlans'] ?? []) {
+    if (row is! Map ||
+        row['when'] != null &&
+            (row['when'] is! String ||
+                DateTime.tryParse(row['when']) == null)) {
+      throw const FormatException();
+    }
+  }
+  for (final key in ['accent', 'swap']) {
+    if (d[key] != null && d[key] is! int) throw const FormatException();
+  }
+  final fixed = d['fixedQuestion'];
+  if (fixed != null &&
+      (fixed is! Map ||
+          !validDay(fixed['day']) ||
+          fixed['id'] is! int ||
+          fixed['id'] < 0 ||
+          fixed['id'] >= questions.length)) {
+    throw const FormatException();
+  }
+  // A file from another device cannot grant notification or widget consent.
+  return d
+    ..remove('notifications')
+    ..remove('widget');
+}
 
 Future<String?> passphrase(
   BuildContext context,
@@ -171,6 +238,7 @@ class AppGate extends ConsumerStatefulWidget {
 class _AppGateState extends ConsumerState<AppGate> with WidgetsBindingObserver {
   late bool locked;
   bool checking = false;
+  int backgroundCount = 0;
   int failures = 0;
   String message = '';
   final field = TextEditingController();
@@ -190,10 +258,10 @@ class _AppGateState extends ConsumerState<AppGate> with WidgetsBindingObserver {
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
-    if (!checking &&
-        (state == AppLifecycleState.paused ||
+    if ((state == AppLifecycleState.paused ||
             state == AppLifecycleState.hidden) &&
         ref.read(quest).box?.containsKey('pin') == true) {
+      backgroundCount++;
       field.clear();
       setState(() => locked = true);
     }
@@ -201,6 +269,7 @@ class _AppGateState extends ConsumerState<AppGate> with WidgetsBindingObserver {
 
   Future<void> unlock(bool biometric) async {
     if (checking) return;
+    final started = backgroundCount;
     setState(() {
       checking = true;
       message = '';
@@ -229,7 +298,11 @@ class _AppGateState extends ConsumerState<AppGate> with WidgetsBindingObserver {
     field.clear();
     setState(() {
       checking = false;
+      // Never apply a PIN or biometric result from an earlier foreground
+      // session. Verification may finish well after the app was hidden.
+      if (started != backgroundCount) return;
       locked = !ok;
+      if (ok) failures = 0;
       if (!ok) message = 'Couldn’t unlock. Try again.';
     });
   }
@@ -254,6 +327,8 @@ class _AppGateState extends ConsumerState<AppGate> with WidgetsBindingObserver {
               controller: field,
               keyboardType: TextInputType.number,
               obscureText: true,
+              enableSuggestions: false,
+              autocorrect: false,
               decoration: const InputDecoration(labelText: 'PIN'),
               onSubmitted: (_) => unlock(false),
             ),
@@ -314,6 +389,12 @@ class _Safety extends ConsumerState<SafetyScreen> {
       () => seal(jsonEncode(q.data), password, 'backup'),
     );
     if (contents == null || !mounted) return;
+    // The encrypted envelope contains only ASCII. Never offer a backup
+    // which would be rejected by this app's restore size limit.
+    if (contents.length > _maxBackupBytes) {
+      note('Backup exceeds 32 MB. Export your media separately first.');
+      return;
+    }
     final rect = context.findRenderObject() as RenderBox;
     try {
       await SharePlus.instance.share(
@@ -338,7 +419,7 @@ class _Safety extends ConsumerState<SafetyScreen> {
       final selected = await FilePicker.platform.pickFiles(withData: true);
       if (selected == null || !mounted) return;
       final f = selected.files.single;
-      if (f.size > 32 * 1024 * 1024 || f.bytes == null) {
+      if (f.size > _maxBackupBytes || f.bytes == null) {
         note('Select a HugShuffle backup up to 32 MB.');
         return;
       }
@@ -346,21 +427,7 @@ class _Safety extends ConsumerState<SafetyScreen> {
       if (password == null || !mounted) return;
       final restored = await busy(context, () async {
         final raw = await unseal(utf8.decode(f.bytes!), password, 'backup');
-        final d = jsonDecode(raw) as Map<String, dynamic>;
-        for (final key in ['a', 'b', 'since', 'pet']) {
-          if (d[key] is! String) throw const FormatException();
-        }
-        for (final key in ['history', 'memories', 'active', 'moods', 'likes']) {
-          if (d[key] is! List) throw const FormatException();
-        }
-        if (d['earned'] is! Map ||
-            (d['earned'] as Map).values.any((n) => n is! int || n < 0)) {
-          throw const FormatException();
-        }
-        daysSince(d['since']);
-        d.remove('notifications');
-        d.remove('widget');
-        return d;
+        return readSharedData(raw);
       });
       if (restored == null || !mounted) return;
       if (!await confirm(
@@ -486,6 +553,7 @@ class _Journal extends ConsumerState<JournalScreen>
     field.clear();
     setState(() {
       password = null;
+      mood = 'Grateful';
       entries = [];
       owner = null;
     });

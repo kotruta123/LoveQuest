@@ -64,6 +64,15 @@ class Quest extends ChangeNotifier {
   int get question {
     final fixed = data['fixedQuestion'];
     if (fixed is Map && fixed['day'] == today) return fixed['id'];
+    // Diaries created before topic selection stored the text, not its ID.
+    if (earned.containsKey('question:$today')) {
+      for (final result in data['history'] as List) {
+        if (result['daily'] != today) continue;
+        final text = result['source'] ?? result['text'];
+        final id = questions.indexWhere((entry) => entry.text == text);
+        if (id >= 0) return id;
+      }
+    }
     final blocked = data['excluded'] as List? ?? [];
     final preferred = data['topics'] as List? ?? [];
     final available = [
@@ -77,6 +86,14 @@ class Quest extends ChangeNotifier {
     if (pool.isEmpty) return 0;
     final shift = data['swapDay'] == today ? (data['swap'] as int? ?? 0) : 0;
     return pool[(index * 37 + shift) % pool.length];
+  }
+
+  void shuffleQuestion() {
+    if (earned.containsKey('question:$today')) return;
+    final offset = data['swapDay'] == today ? (data['swap'] as int? ?? 0) : 0;
+    data['swapDay'] = today;
+    data['swap'] = offset + 1;
+    save();
   }
 
   int get challenge => (index * 17) % challenges.length;

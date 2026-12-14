@@ -1,13 +1,33 @@
 # Security and privacy
 
-Guest mode stores both players’ data locally in a shared Hive box without additional encryption. Passing the device hides prior controls. It does not protect against access to device storage, backups or browser developer tools. Local check-ins and letters are shared. Time capsules are a visual lock based on the device clock. Get consent before storing or sharing any content.
+HugShuffle is for adults. Both players should be free to skip activities. Get permission before recording, uploading or sharing another person's content. The app does not provide relationship counseling. These engineering notes need operator and legal review before publication.
 
-Photos are re-encoded for size and metadata removal. Local exports are readable JSON containing private text, photos and sealed messages. Deleting a question does not delete separately saved memories. Erasing the local diary replaces the current record. Storage remnants and backups may remain. Deleting an online account does not erase local records on either device.
+## Shared device
 
-For online mode see AUTH.md and DATABASE.md. The private schema and authenticated functions keep answers hidden until both players answer. Database operators remain trusted. Use HTTPS, restrict redirects, rotate keys, limit abuse, review database grants and define support and retention procedures before deployment. Never ship a service-role key. No end-to-end encryption is claimed.
+- **Shared records.** Hive stores guest profiles, answers, memories, check-ins and progress without additional encryption. The pass-the-device screen and clock-based capsule lock hide content in the interface. Anyone with access to the underlying storage or an export may read it. The optional 6–16 digit PIN and supported biometric unlock guard the interface only.
+- **Journals and backups.** Each player's private journal and each encrypted shared backup use a separate encryption context with AES-256-GCM and PBKDF2-HMAC-SHA256, 600,000 iterations and a random 16-byte salt. Choose a unique passphrase of at least 12 characters. There is no passphrase recovery. Lock the journal before passing the device. Restoring a backup up to 32 MiB replaces shared local data and leaves journals and online accounts separate.
+- **Media.** The photo album allows roughly 2 MB. Photos are re-encoded. Audio and video share 8 MB. Voice notes and videos are limited to 30 seconds and individual videos to 5 MB. Original video files may contain location or other metadata. Browser quotas and clearing app storage can cause data loss.
+- **Sharing and erasure.** Plain JSON exports include both players' shared data, attachments and sealed capsules. Journals stay out of exports and shared backups. Review the destination for every export, clipboard copy, calendar file and share. Widgets and notifications can be visible to others. Erasing local data clears the Hive box, including journals and the app lock. It cannot erase external copies or guarantee removal of storage remnants. Online account deletion is separate.
 
-## Draft disclosures for review
+## Online data
 
-HugShuffle is for adults. Both participants can skip any activity. The app does not provide relationship counseling. Do not upload content without permission. Local storage may be erased. Optional online play sends account information, pairing requests and answers to the configured Supabase service. The app has no advertising or behavioral analytics SDK. Platform providers may process technical logs.
+[Supabase](DATABASE.md) receives account details, display names, pairing and activity records, game moves and content submitted online. The server enforces access rules and the daily reveal. Database operators remain trusted and online content has no end-to-end encryption.
 
-Before publication identify the operator, legal basis, contact details, retention periods, processors and applicable rights. Obtain legal review of terms, privacy disclosures, consent flows, reporting and store forms.
+| Area | Handling and limits |
+| --- | --- |
+| Pairing | A bearer invitation can expose the inviter's display name. The server stores a digest. See [AUTH.md](AUTH.md) for link handling and expiry. |
+| Daily questions | One answer per member per UTC day, up to 1,500 characters. Unrevealed submissions persist until the pairing ends. |
+| [Distance](DISTANCE.md) | Per sender, up to 40 retained postcards per couple, 1,200 characters each, ten sends per minute and six photos. The server checks PNG headers, dimensions up to 512 × 512 and size up to 128 KiB. |
+| Community | Staff with inbox access can see submitted text. Requests allow 1,400 characters and five submissions per 24 hours. Avoid credentials and unnecessary personal details. [Staff access](ADMIN.md) requires an explicit grant and MFA. |
+| Activity counts | With consent, the server records account, UTC day and activity kind. Counts below five distinct participants are suppressed. Rows older than the 30-day window are pruned on that account's next event. Withdrawing consent removes its activity. |
+| [Partner alerts](NOTIFICATIONS.md) | Opt-in stores device tokens, time zone and quiet hours. Firebase receives routing data and generic text. Sign-out attempts revocation. Use the account-wide disable control for a lost device. |
+| [Cloud Cupid](AI.md) | Each approved request sends a preset topic and tone through the backend. Account usage and budget reservations are recorded. Provider logs and retention require separate review. |
+| [Purchases](MONETIZATION.md) | Store and RevenueCat processing uses an opaque billing ID. The server stores transaction and entitlement records. Cancel subscriptions through the store separately. |
+
+Disconnecting deletes the shared online pairing, games, postcards, answers and XP for both partners. Blocking also prevents these accounts from pairing again. Account deletion removes the caller's Supabase account and linked records. Aggregate totals, staff audit events, provider records, backups and copies obtained by others may remain. The online export is scoped to the caller and shared awards. It does not replace a review of all records held by the operator or processors.
+
+## Release checks
+
+Keep private tables outside exposed schemas, enforce HTTPS and exact redirects, restrict staff roles and rate-limit public endpoints. Never ship privileged credentials. Exclude tokens, codes, SQL parameters, request bodies, private text and attachments from logs. Test access denial, exports, consent withdrawal, blocking, deletion and recovery on an isolated deployment. Set retention and purge schedules for inactive accounts, activity, support, audit records, backups and provider logs.
+
+Before launch identify the operator, contact and reporting channels, legal basis, processors, retention periods and rights procedures. Review store privacy forms, age restrictions, disclosures, consent, abuse handling, incident response and credential rotation. Local automated tests cannot establish hosted controls or compliance.

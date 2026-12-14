@@ -1,35 +1,43 @@
 # Play apart
 
-The default build uses one device and makes no Supabase connection. The optional **Play apart** screen lets two adults use separate email accounts, pair by code and answer the same daily question. Online accounts and XP are separate from local profiles, games and memories. Each person chooses a display name before connecting. Editing that name has no effect on the local profile.
+The default build runs without a Supabase connection. Online profiles, shared games, messages and XP are separate from guest play and the local scrapbook. Each adult uses their own account and chooses a display name.
 
-## Configure a test project
+## Test setup
 
-1. Use an isolated Supabase project. Apply the SQL migrations in `supabase/migrations` in order, following [DATABASE.md](DATABASE.md). Keep the private schema out of the API's exposed schemas.
-2. Enable the Email provider and email confirmation in Supabase Auth. Set the Site URL to a page you control and restrict allowed redirects. The confirmation template should contain `{{ .ConfirmationURL }}`. After opening the link in their browser, users return to HugShuffle to sign in. The app does not accept session tokens from URL parameters.
-3. Edit the **Reset Password** email template to include `{{ .Token }}`, for example `Your HugShuffle recovery code is {{ .Token }}. Enter it only in the app.` The recovery flow expects this code, rather than a redirect. Check the sender, expiration times, rate limits and email delivery for your project. A hosted provider's default SMTP service may restrict recipients to project team members. Use authorized test addresses or local Supabase mail capture for development.
-4. Build with the project URL and **publishable** key. An older public anon key also works. Both strings are embedded in the client. Never supply a secret or service-role key. Use HTTPS for all hosted projects.
+1. Create an isolated Supabase project and follow [DATABASE.md](DATABASE.md). Keep the private schema out of exposed APIs. Disable anonymous sign-ins.
+2. Enable email and password sign-in and require email confirmation. The app requires at least 10 characters for new passwords. Enforce the same minimum on the server. Use a trusted Site URL and restrict redirects. Keep `{{ .ConfirmationURL }}` in the signup email. Users open the link, return to the app and sign in. Test resend as well.
+3. In **Reset Password**, include `Your HugShuffle recovery code is {{ .Token }}. Enter it only in the app.` The user enters the emailed one-time code and a new password. The app verifies a recovery OTP before updating the password. A redirect alone cannot complete this flow. Set expiry and rate limits, and verify delivery with test mail capture or approved recipients. Public email delivery may require custom SMTP.
+4. Copy [.env.example](.env.example) to a private working file named `.env`. Fill in `SUPABASE_URL` and `SUPABASE_ANON_KEY` with the hosted HTTPS URL and a publishable key or legacy public anon key. All Flutter defines are readable in the app bundle. Keep privileged credentials on the server. Pass the file explicitly for each run or build.
 
 ```sh
-flutter run -d chrome \
-  --dart-define=SUPABASE_URL=https://PROJECT_REF.supabase.co \
-  --dart-define=SUPABASE_ANON_KEY=YOUR_PUBLISHABLE_KEY
+flutter run -d chrome --web-port=3000 --dart-define-from-file=.env
 ```
 
-Use the same defines for web, Android and iOS release builds. Configure outbound internet permissions in the native build. Optional online access should stay disabled until you have checked your own backend, privacy disclosures, rate limiting, email delivery and support process.
+## Optional Google and Apple sign-in
 
-## Test with two people
+Enable the chosen provider in Supabase Auth and register its Supabase callback URL with that provider, typically `https://PROJECT_REF.supabase.co/auth/v1/callback`. Store provider secrets in the provider configuration. In Supabase's redirect allowlist, add only the exact app return URLs needed by this environment.
 
-- Open Play apart on two devices or in isolated browser profiles. Normal tabs of the same browser can share authentication events. Register two test accounts, confirm each email and sign in. Try password recovery on one of them.
-- Choose a display name on each device. Create a single-use invitation on the first. Share it privately and enter it on the second. Check cancellation, expiry, a wrong code and attempts to reuse the same invitation.
-- Verify both display names. If you see someone unexpected, disconnect immediately. Invitations expire after 24 hours. Requesting a new code invalidates the old one. Anyone holding the code can attempt to join. The first eligible account to use it connects to the inviter.
-- Send an answer on the first device and inspect the second device's `couple_status` response. The partner's text should be null. Respond on the second device and confirm both answers appear on both screens with 10 shared XP awarded once. Pull down for immediate refresh or wait for the next poll, normally 15 seconds while paired and viewing this screen. The question changes at midnight UTC.
-- Open **Online account & privacy** and verify the JSON export excludes the partner's private answers. Use disposable accounts to test disconnect, permanent blocking and deletion. Deleting an online account requires a sign-in in the last ten minutes.
-- Confirm local progress stays on its original device through these operations. Explicitly sign out before handing over your device. A process restart or page reload ends this client's memory-only session. Moving it to the background may leave the session available.
+| Target | Return URL |
+| --- | --- |
+| Android and iOS | `app.hugshuffle.couples://auth/callback` |
+| Example web deployment | `https://example.org/hugshuffle/?hs_auth=1` |
+| Local example | `http://localhost:3000/?hs_auth=1` |
 
-## Privacy and costs
+Set `GOOGLE_OAUTH=true` or `APPLE_OAUTH=true` only after configuring that provider. Both default to false. The app exchanges the returned authorization code and ignores session tokens in URL fragments. Test cold and warm native returns. If changing the custom scheme, update [Dart](lib/auth_links.dart), [Android](android/app/src/main/AndroidManifest.xml), [iOS](ios/Runner/Info.plist) and the allowlist together.
 
-Supabase receives email credentials for authentication, the confirmed display name, invitations, pairing, online answers and related account records. The server enforces reveal rules. This is not end-to-end encryption. Profile names and answers may be visible to trusted project operators with database privileges. Do not collect request payloads, credentials or answer text in analytics or logs.
+Use `APP_PUBLIC_URL=https://example.org/hugshuffle/` with your own deployed web path, a trailing slash and no query, fragment or credentials. Web builds default to the current origin and path. A configured web base must match them for OAuth. Plain HTTP is accepted for localhost and 127.0.0.1 only.
 
-The app keeps online answers in memory for display and never inserts them in the local scrapbook. Disconnecting removes the shared online space for both partners. It cannot recall previously viewed text, screenshots, copied exports or stored backups. Clipboard contents may sync across devices. Deleting local data and deleting an online account are separate operations. Store subscription cancellation is also separate.
+## Invitations
 
-Free tiers have quotas. Monitor database operations, egress and email deliveries. Polling every 15 seconds can consume around 240 requests per open paired screen per hour. No paid service is activated by the client.
+The public base also enables links such as `https://example.org/hugshuffle/#/connect?invite=0123456789ABCDEF`. Without a base, mobile users can still share codes. A link prefills an invitation. Pasting or scanning a code on Android or iOS also supports manual confirmation. Verify the inviter's name out of band before accepting. Anyone with the code can attempt a preview or join. Preview and redemption share ten attempts per account per 15 minutes. An invitation expires after 24 hours or on replacement, cancellation or successful pairing.
+
+Web OAuth may retain a pending invitation in same-tab session storage. Recovery removes it and accepts it only within ten minutes. Reopen the invitation if the handoff fails. The optional HTTPS `REFERRAL_URL` is a separate landing page for friend bonus codes. Those codes cannot pair accounts.
+
+## Acceptance checks
+
+- Run `flutter test test/auth_links_test.dart test/connect_test.dart`. Use separate devices or isolated browser profiles for real accounts. Tabs in one browser may share authentication events.
+- Verify confirmation, recovery, expired codes, provider cancellation, invalid callbacks and sign-out. Check QR scanning, denied camera access, preview, cancellation, code reuse and simultaneous redemption. A process restart or reload loses the app's in-memory session. Backgrounding can leave it active. Sign out before sharing a device.
+- Verify that the first daily answer stays absent from the partner's `couple_status` response until both submit. Check both answers and a single 10 XP award. The question changes at midnight UTC. Pull to refresh or wait for the next poll.
+- Check **Online account & privacy** for an export without the partner's private answers. Use disposable accounts for disconnect, blocking and account deletion. Deletion requires a session created within ten minutes. Verify that local progress survives.
+
+Hosted email, real OAuth callbacks, device permissions and deployment-specific privacy controls need separate staging checks. Review [SECURITY.md](SECURITY.md) and [COSTS.md](COSTS.md) before opening registration.

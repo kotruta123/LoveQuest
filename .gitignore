@@ -56,3 +56,6 @@ google-services.json
 GoogleService-Info.plist
 supabase/.temp/
 supabase/.branches/
+
+# Isolated PostgreSQL test client
+/tool/db-check/node_modules/
