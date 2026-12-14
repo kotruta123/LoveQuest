@@ -10,7 +10,7 @@ on:
       ios_runner:
         description: macOS image for the iPhone simulator
         type: choice
-        options: [macos-15, macos-26]
+        options: [macos-15, macos-26, macos-15-intel]
         default: macos-15
 permissions:
   contents: read
@@ -58,7 +58,7 @@ jobs:
           retention-days: 7
   ios:
     if: inputs.target != 'android'
-    runs-on: ${{ inputs.ios_runner == 'macos-26' && 'macos-26' || 'macos-15' }}
+    runs-on: ${{ inputs.ios_runner == 'macos-15-intel' && 'macos-15-intel' || inputs.ios_runner == 'macos-26' && 'macos-26' || 'macos-15' }}
     timeout-minutes: 35
     steps:
       - uses: actions/checkout@v5

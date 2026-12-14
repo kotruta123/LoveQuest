@@ -43,7 +43,8 @@ def exercise(browser, url, viewport, folder):
     try:
         page.goto(url.split("#")[0])
         enable_semantics()
-        expect(button("^Answer$")).to_be_visible(timeout=20000)
+        # Wider layouts include the word "now" on this button.
+        expect(button("^Answer( now)?$")).to_be_visible(timeout=20000)
         shot("home")
         tab("Play")
         shot("play")
