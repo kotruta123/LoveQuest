@@ -977,7 +977,7 @@ class _ConnectScreenState extends State<ConnectScreen>
                       _box(
                         Icons.phone_iphone_rounded,
                         'One phone, two players',
-                        'Pass your phone back and forth for all 20 games. Paired accounts and automatic online updates are unavailable in this build.',
+                        'Play all the games together by passing one phone between you. Paired accounts and automatic online updates are unavailable in this build.',
                       ),
                       FilledButton(
                         onPressed: () => canGoBack

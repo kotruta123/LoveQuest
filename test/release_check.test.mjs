@@ -6,6 +6,13 @@ import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 
 const root = resolve(import.meta.dirname, '..');
+test('the license screen shows the published Flutter version', () => {
+  const source = file => readFileSync(join(root, file), 'utf8');
+  const version = /^version:\s*([\d.]+)\+/m.exec(source('pubspec.yaml'))?.[1];
+  assert.ok(version);
+  assert.equal(/applicationVersion:\s*'([^']+)'/.exec(source('lib/profile.dart'))?.[1], version);
+});
+
 const policies = [
   'SUPPORT_EMAIL=help@testingdomain.org',
   'BILLING_TERMS_URL=https://testingdomain.org/terms',
