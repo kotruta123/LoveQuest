@@ -14,7 +14,7 @@ This optional online area uses a confirmed Supabase email or OAuth session. Foll
 
 ## Games
 
-All twenty game types are available through turn-based sessions. One game may be active per couple. Start a game or rematch from the lobby. Return from another device after signing in to resume submitted turns. Unsubmitted game input remains in working memory and is lost when leaving a game.
+The original twenty game types are available through turn-based sessions. The four arcade games, game-night lineups and folded notes are local activities. One game may be active per couple. Start a game or rematch from the lobby. Return from another device after signing in to resume submitted turns. Unsubmitted game input remains in working memory and is lost when leaving a game.
 
 - The app requests the current state every eight seconds while active, on resume, after changes and on manual refresh. This is asynchronous play. Drawings are submitted as a single turn.
 - The database selects the deck and the active player, validates each turn and computes the score. Only public clues, the player's own assigned clue, completed turns and the submitted flag are returned. Stories share each sentence immediately. Ranking, sketch and memory guesses use case-insensitive exact matches. Compare answers together even when wording differs.

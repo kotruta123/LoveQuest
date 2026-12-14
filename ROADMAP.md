@@ -1,8 +1,8 @@
 # Product roadmap
 
-## 0.2 development build
+## 0.3 development build
 
-A couple can complete a first reveal on one device, play apart by chat and keep a scrapbook without hosting. Optional server integrations expand that experience. The [checklist](TASKS.md) separates working code from service activation and launch requirements.
+The arcade and Love Notes add short local activities. A lineup saves progress between games. A couple can complete a first reveal on one device, play apart by chat and keep a scrapbook without hosting. Optional server integrations expand that experience. The [checklist](TASKS.md) separates working code from service activation and launch requirements.
 
 ## Next milestones
 

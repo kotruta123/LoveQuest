@@ -8,10 +8,14 @@ dart format --output=none --set-exit-if-changed lib test
 flutter analyze
 flutter test --concurrency=1
 flutter build web --release --no-web-resources-cdn
-node --test test/revenuecat_webhook.test.mjs supabase/tests/cupid_edge.test.mjs supabase/functions/partner-push/worker.test.mjs
+node --test test/*.test.mjs supabase/tests/*.test.mjs supabase/functions/*/*.test.mjs
 ```
 
 Flutter tests cover guest storage, handoff and reveal, layouts, games, dates, progress, media, privacy and selected online flows. Mock responses cannot establish live provider behavior.
+
+## Run on GitHub
+
+Select **Actions › Guest release checks › Run workflow** to repeat the [guest verification workflow](.github/workflows/verify.yml). It checks formatting, static analysis, Flutter tests, release configuration, worker fixtures, database isolation, browser handoffs and game-night resume. It runs a temporary cluster using the PostgreSQL installation included with Ubuntu 24.04 and saves 21 browser screenshots for seven days. Use [Mobile builds](DEPLOYMENT.md) separately for native launch checks. These manual workflows do not require app credentials. Check runner quotas for your repository.
 
 ## Disposable database
 
@@ -37,15 +41,38 @@ python3 -m venv .venv
 .venv/bin/python -m pip install playwright
 .venv/bin/python -m playwright install chromium
 .venv/bin/python tool/check_guest_web.py
+.venv/bin/python tool/check_play_web.py
 ```
 
 The [browser check](tool/check_guest_web.py) creates a temporary loopback server and two isolated profiles. It exchanges all three chat codes, reloads the first player offline, verifies both reveals and checks that clearing one round leaves the other player's result intact.
 
+The [game check](tool/check_play_web.py) plays a complete game of Four in Bloom, creates a lineup, opens the Love Notes composer and checks the saved lineup after reload. To capture seven screenshots for each of three phone layouts, specify a new folder. For a Chromium installation at `/usr/bin/chromium` run
+
+```sh
+CHROME_EXECUTABLE=/usr/bin/chromium .venv/bin/python tool/check_play_web.py --screenshots ../review-screens
+```
+
+## Upgrading an existing guest diary
+
+Keep an extracted, trusted web release of [0.2.0](https://github.com/kotruta123/LoveQuest/commit/df699fb) in a separate directory, such as `../web-02`. The current checkout needs a built 0.3.0 guest web release. To run the [upgrade check](tool/check_upgrade_web.py) use
+
+```sh
+.venv/bin/python tool/check_upgrade_web.py ../web-02
+```
+
+The script starts a temporary loopback server, creates a diary using synthetic answers, checks that the first answer is hidden on handoff and saves the revealed pair. It switches the same origin to 0.3, waits until the new Flutter service worker controls the tab and checks both answers, scrapbook state, XP and new navigation. Run outside the local midnight rollover. A fresh browser profile keeps this test separate from real data.
+
 ## Hands-on checks
 
 - Serve the [web release](DEPLOYMENT.md). Check a narrow phone and desktop, complete a daily reveal, save it and reload. Verify one award and one memory. Test offline guest reload after the worker activates. Use a fresh browser profile between builds.
-- Test on Android and iOS devices. Check denied permissions, QR scanning, photos, microphone, playback, PIN and biometrics, backup restoration, reminders, widget updates, offline recovery, text scaling and screen readers. The manual mobile workflow checks compilation only.
+- Test on Android and iOS devices. Check denied permissions, QR scanning, photos, microphone, playback, PIN and biometrics, backup restoration, reminders, widget updates, offline recovery, text scaling and screen readers. The mobile workflow builds the guest binaries, launches them on virtual devices and records the first screen. It cannot verify physical-device behavior.
 - Use [two staging accounts](AUTH.md) to test pairing, hidden answers, [remote play](DISTANCE.md), account switching, export, blocking and deletion. Check [staff roles and MFA](ADMIN.md), provider callbacks, notification delivery, AI consent and budget limits, and store sandbox purchases, restores and refunds before enabling each service.
+
+## 0.3 verification record
+
+- The local run passed formatting, static analysis, 93 Flutter tests, 20 Node.js tests and guest configuration checks for Android, iOS and web. On PostgreSQL 17 all eight migrations, seven SQL suites and three concurrency checks passed with test users.
+- Chromium passed the two-profile chat test, including offline reload and independent clearing. The 0.2 to 0.3 upgrade retained both answers, the saved memory and 25 XP. Game, mailbox and resume checks covered 390 × 844, 360 × 800 and 440 × 956 viewports.
+- Store products, hosted accounts, messaging and model providers used test substitutes. The results do not establish signed installation, provider acceptance or policy approval.
 
 ## 0.2 verification record
 

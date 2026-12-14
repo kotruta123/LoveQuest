@@ -1,5 +1,13 @@
 # Changes
 
+## 0.3.0 · Game night
+
+- Added Pocket Pairs, Pattern Relay, Secret Signals and Four in Bloom on a shared phone. Players can replay for fun with one XP award per game per day.
+- Added a game-night planner, presets, ordering, progress saved between games, recap cards, a scrapbook summary and daily bonus. Added favorites and unplayed filters.
+- Added folded Love Notes with prompt starters, personalized paper, stamps, reactions and replies. Each recipient can choose whether to open a card now or later.
+- Added reduced motion, translated navigation, privacy and help guidance, safer backup imports and stale-write checks for chat and journals.
+- Added release-readiness checks, launch workflows, accessibility coverage, simulated account export and deletion, listing and policy drafts and a browser screenshot tool.
+
 ## 0.2.0 · Play apart
 
 - Added sealed guest exchanges by chat and independent online accounts with QR invitations, remote games, postcards, availability and plans.

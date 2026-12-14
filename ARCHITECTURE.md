@@ -16,6 +16,12 @@ The `diary` JSON record holds shared profiles, progress and media. Hive uses Ind
 
 Append items to [catalog.dart](lib/catalog.dart) to preserve existing indices. Keep the first 200 question IDs aligned with the server's UTC rotation. When adding a game, update the rules, deck, stage handling, library, awards and completion tests together.
 
+## Game nights and mail
+
+[Game night](lib/game_night.dart) stores ordered IDs, favorites and a cursor into the existing 20-game catalog. It does not persist active guesses. A round advances the cursor only if its ID matches the next slot. Finishing the last game adds a daily bonus. The local [arcade](lib/arcade.dart) has separate award keys. Keep these IDs separate from the turn-based server schema.
+
+[Love Notes](lib/love_notes.dart) stores folded cards and a single optional reply in the shared diary. Each entry snapshots display names. A confirmed scrapbook copy is a separate record. The fold is a handoff affordance, not encryption. See the [privacy review](PRIVACY_REVIEW.md).
+
 ## Guest chat
 
 [play_by_chat.dart](lib/play_by_chat.dart) saves one active round under a separate Hive key. [letter_exchange.dart](lib/letter_exchange.dart) defines the three code formats. Preserve the first 210 question indices across versions. See the [exchange constraints](SECURITY.md).

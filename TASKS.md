@@ -1,28 +1,40 @@
-# Release checklist
+# HugShuffle 0.3 release checklist
 
-## Implemented in the development build
+The guest app works without a subscription, backend or external AI service. This checklist distinguishes implementation and engineering tests from production approvals.
 
-- [x] Flutter Android, iOS and web projects with local guest profiles, anniversary and five navigation areas.
-- [x] 210 questions, 100 challenges, 100 date ideas, 20 games and 50 achievements.
-- [x] Secret handoff, daily shuffle, topic preferences, check-ins, dates, shared goals, pet and theme rewards.
-- [x] Scrapbook, media, PDF, time capsules, share previews, calendar files, app lock, encrypted journals and shared backup restore.
-- [x] Two-device guest questions via three manually shared codes.
-- [x] Optional accounts, OAuth, QR pairing, invitation preview, partner controls, shared XP and server-side reveals.
-- [x] Turn-based remote games, postcards, remote plans, local reminders, widgets and optional partner push.
-- [x] Plus and seven packs, entitlement checks, download and restore flows, billing webhook and preview samples.
-- [x] Offline Cupid suggestions, opt-in model routes, referrals, support, aggregate activity counts and staff dashboard.
-- [x] Repeatable checks for Flutter, worker logic, SQL privileges and simultaneous partner actions.
+## Implemented and locally verified
 
-## Before enabling live features
+- [x] Flutter Android, iOS and web projects with a shared local diary, profile setup, anniversary, themes and settings.
+- [x] 210 questions, 100 challenges, 100 date ideas, 20 original pass-and-play games and 50 achievements.
+- [x] Add Pocket Pairs, Pattern Relay, Secret Signals and Four in Bloom for 24 local games.
+- [x] Add stars, favorites and unplayed filters. Build a two-to-five-game lineup, reorder it, resume between games, earn a daily bonus, preview results and save the lineup as a memory.
+- [x] Write, fold, pass, open, react and reply to Love Notes. Require explicit confirmation to copy a note into the shared scrapbook.
+- [x] Hidden reveals, check-ins, date planning and voting, goals, pet, themes, media memories, PDF, time capsules, sharing and calendar files.
+- [x] Play apart by guest chat, with no server, by exchanging three codes. Verify independent clearing and offline resume between two isolated browser profiles.
+- [x] Validate upgrades from 0.2 to 0.3 in Chromium. Confirm an existing daily answer pair, saved memory and XP survive.
+- [x] Complete the [local privacy engineering review](PRIVACY_REVIEW.md). Stream and bound backup reads, validate the diary, exclude installation-specific records and reject stale chat and journal writes.
+- [x] Implement a PIN, device biometrics, separate encrypted journals, shared encrypted backups, local reminders and native widget code.
+- [x] Add [accessibility and language checks](LOCALIZATION.md), reduced motion, 44 translation rows, compact layouts, large text, selected semantics and tap-target tests.
+- [x] Provide an in-app Privacy & help center with account, storage and safety guidance and configurable operator contact.
+- [x] Implement optional Supabase authentication, pairing, QR invites, account export and deletion, partner controls, server reveals, XP, turn-based games, photos and postcards. Test database permissions, simultaneous use and simulated client interactions.
+- [x] Implement Plus, seven packs, entitlement checks, purchase restoration, individual downloads, webhook handling, sample decks and guest checkout restrictions. Validate simulated purchase events, loss of access and replay handling.
+- [x] Implement offline Cupid, optional model routes, staff roles, support, referrals, activity counts and partner push. Run isolated database and worker tests.
+- [x] Add [offline release checks](RELEASE.md), [repeatable guest verification](.github/workflows/verify.yml) and the [manual mobile build and launch workflow](.github/workflows/mobile.yml). See [verification](TESTING.md) for actual results.
+- [x] Prepare [listing and review instructions](store/LISTING.md), preview screenshots, draft [privacy](store/PRIVACY.md), [terms](store/TERMS.md) and [support and deletion](store/SUPPORT.md) materials.
 
-- [ ] Run [device checks](TESTING.md) for Android and iOS, including low storage, app upgrades, interrupted recordings, background locking, biometrics, notifications and widget signing.
-- [ ] Test [accounts](AUTH.md) on an isolated hosted project with two real devices. Exercise OAuth, email delivery, blocking, partner changes, data export, deletion and recovery.
-- [ ] Verify access, revocation and abuse controls for [staff](ADMIN.md), [push](NOTIFICATIONS.md) and [models](AI.md). Confirm quotas, retention, server monitoring and incident response.
-- [ ] Verify [billing](MONETIZATION.md) in both store sandboxes, including partner access, restores, expiration, refunds and purchase review. Confirm final product IDs, prices, legal pages and provider limits before enabling checkout.
-- [ ] Review the guest exchange protocol and all storage boundaries independently before using sensitive data. Test on devices with screen readers, dynamic type and large fonts.
-- [ ] Review translations and launch markets. Reserve final bundle identifiers and validate the name with app stores and trademark counsel.
-- [ ] Finalize privacy policy, terms, support address, age rating, store disclosures, artwork and release signing before submitting any build.
+## Required before an external release
 
-## Scope boundaries
+- [ ] Verify actual Android and iPhone installations, upgrade and low-storage handling, denied permissions, interrupted recordings, background locking, backup restoration, biometrics, notifications and signed widget behavior on hardware.
+- [ ] Verify TalkBack and VoiceOver, including hidden content on handoff, motion, larger text and keyboard focus. Obtain an independent security review of guest exchange and device storage before handling sensitive data.
+- [ ] Select launch markets, finish translation and fluent review for advertised locales, reserve identifiers, and check trademarks and confusingly similar names. Public search alone does not clear the name.
+- [ ] Supply and verify the operator identity, legal basis, contact, deletion channel, privacy and terms URLs. Finish store-specific data forms, age questionnaires, encryption declarations, artwork, native screenshots and signing. Review generated evidence before submission.
 
-The guest diary and server records are separate. There is no general-purpose conflict resolution or automatic diary sync. Audio and video are local. Paired games are turn-based. Guest chat needs manual sharing. Localized activities can fall back to English. A build, a simulated provider response and a local database test each verify different parts of the product. See [testing](TESTING.md) for how to reproduce the checks.
+## Required only for enabled online features
+
+- [ ] On a dedicated staging project test two real accounts and an unrelated third account. Check email and OTP delivery, OAuth, QR links, separation and blocking, export, deletion and revoked access.
+- [ ] Verify staff MFA and access revocation, actual push opt-in and delivery, model consent and limits, hosting quotas, monitoring, retention, incident response and abuse handling.
+- [ ] Confirm merchant approvals, product IDs, final regional prices and policy links. Run both store sandboxes for purchases, pending states, partner access, restores, expiration, transfers and refunds. Keep checkout disabled until approval.
+
+## Boundaries
+
+The shared local diary is separate from server data. There is no automatic full-diary sync or cross-tab conflict resolution. Audio and videos are local. Paired games are asynchronous and use the original 20 game types. The four arcade games, lineups and Love Notes run on one device. Some content falls back to English. No signing accounts, public launch or real payments are implied by passing automated checks.

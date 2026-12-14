@@ -18,7 +18,9 @@ For mobile, run `flutter devices` and then `flutter run -d DEVICE_ID`. See [setu
 | Where | Try it |
 | --- | --- |
 | Home | Shuffle a daily prompt, write your answer, then hand the phone over. Reveal both answers and save the moment. |
-| Play | Try 20 games including partner trivia, blind voting, drawing, storytelling and an escape puzzle. |
+| Play | Pick from 24 local games. Star favorites, filter unplayed games and choose a two-to-five-game lineup that resumes between games. |
+| Play › Couples arcade | Match hidden cards in Pocket Pairs, remember a pattern, give clues in Secret Signals or connect four pieces in Four in Bloom. |
+| Us › Love notes | Choose a paper and stamp, write a note, fold and pass the phone. React or send a folded reply. Save a copy by agreement. |
 | Adventures | Filter 100 dates by budget and other preferences, match private picks, plan a date or choose from 100 challenges. |
 | Memories | Save photos, audio, video, letters and time capsules. Export a PDF or preview a share card. |
 | Us | Set an anniversary, choose avatars, explore 210 prompts, check in, collect 50 achievements, care for a pet or open Cupid. |
@@ -33,7 +35,7 @@ For mobile, run `flutter devices` and then `flutter run -d DEVICE_ID`. See [setu
 
 ## Development status
 
-Version 0.2 is a development build. Live services and checkout are off by default. English is the base language. Spanish, Portuguese, French, German and Italian have partial coverage. HugShuffle is a working name pending brand and store checks.
+Version 0.3 is a development build. See [test results](TESTING.md), [release checks](RELEASE.md), [store materials](store/LISTING.md) and the [local privacy review](PRIVACY_REVIEW.md). Live services and checkout are off by default. English is the base language. Spanish, Portuguese, French, German and Italian have partial coverage. HugShuffle is a working name pending brand and store checks.
 
 Shared guest records are readable from device storage. Use one tab per device, obtain both players’ consent before sharing and back up important moments. See [privacy and security](SECURITY.md) before adding personal data.
 
