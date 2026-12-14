@@ -39,6 +39,6 @@ Version 0.3 is a development build. See [test results](TESTING.md), [release che
 
 Shared guest records are readable from device storage. Use one tab per device, obtain both players’ consent before sharing and back up important moments. See [privacy and security](SECURITY.md) before adding personal data.
 
-[Release checklist](TASKS.md) · [Roadmap](ROADMAP.md) · [Changes](CHANGELOG.md) · [Architecture](ARCHITECTURE.md) · [Design](DESIGN_SYSTEM.md) · [Costs](COSTS.md)
+[Release status](TASKS.md) · [Interactive checklist](tool/release_review.html) · [Roadmap](ROADMAP.md) · [Changes](CHANGELOG.md) · [Architecture](ARCHITECTURE.md) · [Design](DESIGN_SYSTEM.md) · [Costs](COSTS.md)
 
 Bundled fonts use the [SIL Open Font License for Nunito](assets/OFL.txt), the [SIL Open Font License for the Noto Color Emoji subset](assets/Emoji_LICENSE.txt) and the [Apache license for Roboto](assets/Roboto_LICENSE.txt).

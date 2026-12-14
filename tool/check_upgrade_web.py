@@ -47,8 +47,10 @@ def upgrade(page, origin, switch, previous_worker, current_worker):
 
     def answer(value):
         page.get_by_role("textbox").click()
-        page.keyboard.insert_text(value)
-        page.wait_for_timeout(250)
+        editor = page.locator("textarea:focus, input:focus")
+        expect(editor).to_be_editable()
+        editor.fill(value)
+        expect(editor).to_have_value(value)
 
     page.goto(origin)
     worker(previous_worker)

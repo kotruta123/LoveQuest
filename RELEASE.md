@@ -13,6 +13,12 @@ node --test test/release_check.test.mjs
 
 With no arguments the checker uses Android guest defaults. It reads a public settings file only when given `--defines`. It checks the shared application ID, Kotlin packages, Xcode bundle IDs, widget channels and App Group, OAuth callback, Firebase bundle ID and Flutter version across the source tree. Static checks can pass on a machine without signing material.
 
+## Track reviews offline
+
+Open the [interactive checklist](tool/release_review.html) in a browser from a trusted copy of the source or review kit. No web server or account is needed. Choose a guest platform for planning, or browse all 22 review areas. Use **Open review file** after generating a template in step 2 below. The editor displays only the required checks for that configuration.
+
+Record a short report or ticket ID for each completed check. A partial file can be saved with **Save draft** and reopened later. Edits stay in memory until you download a copy. Store the JSON outside the repository. The editor rejects placeholders, links and unsupported fields. It cannot assess the reports, authenticate a reviewer or certify a release. Use the command in step 5 with the saved file and the original settings to check the release inputs.
+
 ## Prepare a release candidate
 
 1. Copy [.env.example](.env.example) to an ignored file such as `.env.android`. Use one file per platform. Set a monitored `SUPPORT_EMAIL`, published `BILLING_TERMS_URL` and `BILLING_PRIVACY_URL`, including for a free guest release. Keep unused integrations disabled. Check each link and test the mailbox.

@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>HugShuffle · Release checklist</title>
+<style>
+*{box-sizing:border-box}
+body{margin:auto;max-width:880px;padding:clamp(14px,4vw,40px);background:#fffaf8;color:#34233f;font:16px/1.55 system-ui,sans-serif}
+header{background:linear-gradient(120deg,#ffe5eb,#ebe1ff);padding:clamp(17px,4vw,32px);border-radius:25px}
+h1,h2,strong,label{font-weight:750}
+h1{font-size:clamp(27px,5vw,39px);letter-spacing:-.04em;line-height:1.12;margin:.3em 0}
+h2{font-size:21px;line-height:1.25;margin:22px 0 8px;letter-spacing:-.02em}
+p{margin:6px 0 12px}
+header strong,.count{color:#91204a}
+details{margin:14px 0;padding:13px 16px;border:1px solid #e8d8e0;border-radius:17px;background:white}
+summary{cursor:pointer;font-weight:700}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;padding:13px;background:#f7f1f7;border-radius:10px;font-size:14px}
+.controls{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+button,select,input{font:inherit;max-width:100%;color:inherit;border:1px solid #9c7a8b;border-radius:12px;padding:10px;background:white}
+select,button{min-height:46px;cursor:pointer}
+button{background:#a72553;color:white;border:0;padding:10px 17px;font-weight:700}
+button:disabled{background:#ebdfe5;color:#634e5b;cursor:default}
+:focus-visible{outline:3px solid #5646a8;outline-offset:3px}
+[hidden]{display:none!important}
+#problem{color:#982030;font-weight:650}
+#candidate{overflow-wrap:anywhere}
+#items{display:grid;gap:10px}
+article{padding:15px;background:white;border-radius:16px;border:1px solid #ecdce4}
+article p{color:#5f4c5d;margin:4px 0;font-size:15px}
+article input{margin-top:10px;width:100%}
+article.ok{border-color:#4c957f;background:#f4fff9}
+article.ok label::after{content:" · Referenced";color:#136048;font-size:14px}
+input[aria-invalid=true]{border:2px solid #9c1533}
+.count{font-weight:700}
+progress{height:12px;width:100%;accent-color:#b62a59}
+footer{padding:18px 0}
+@media print{button,details,select,.controls{display:none}article{break-inside:avoid}}
+</style>
+</head>
+<body>
+<header>
+<strong>HugShuffle · Developer tools</strong>
+<h1>Release checklist</h1>
+<p>Browse the checks or open a review file for one build. Add a report or ticket ID only after someone has verified the result.</p>
+<div class="controls">
+<button id="open" type="button">Open review file</button>
+<input type="file" id="file" accept=".json,application/json" hidden>
+<button id="save" type="button" disabled>Save a copy</button>
+</div>
+</header>
+<main>
+<details><summary>How to use this checklist</summary>
+<p>Open this HTML file on a trusted computer. It works offline. Nothing is uploaded or saved automatically. Save a copy before closing the page. Keep it outside the public repository.</p>
+<p>Use the instructions in RELEASE.md to prepare the public settings file. Generate a fresh JSON template from your project directory. For Android, use a new output filename each time.</p>
+<pre>node tool/release_check.mjs --target android --defines .env.android --template &gt; ../android-reviews.json</pre>
+<p>Open the generated file here. It selects only the checks for that platform and configuration. Enter short report IDs without private information, links or credentials. You can save a partial draft and open it again later.</p>
+<p>When finished, run the strict check on the signing computer with the same settings and your saved file. Replace the filename with the actual path.</p>
+<pre>node tool/release_check.mjs --target android --defines .env.android --release --evidence ../android-reviews.json</pre>
+<p>Repeat for iOS and web. No reference count establishes that a product is safe, signed or approved.</p>
+</details>
+<p id="problem" role="alert"></p>
+<div id="browse" class="controls">
+<label for="scope">Browse requirements</label>
+<select id="scope">
+<option value="all">All features</option>
+<option value="web">Guest web</option>
+<option value="android">Guest Android</option>
+<option value="ios">Guest iOS</option>
+</select>
+</div>
+<h2 id="heading">Review areas</h2>
+<p id="candidate"></p>
+<div id="progress" hidden>
+<p id="count" class="count" role="status"></p>
+<progress id="meter" aria-label="Review references"></progress>
+</div>
+<div id="items"></div>
+</main>
+<footer><p>Keep the build checksum, reviewer, device, date and any unresolved issues in the original review report. A new configuration needs its own review file.</p></footer>
+<script>
+'use strict';
+const controls = {
+  deviceAndUpgrade: ['Installation and upgrades', 'Test a fresh install, an existing diary, interrupted writes, low storage and offline recovery.'],
+  accessibility: ['Accessibility', 'Check hidden handoffs, keyboard navigation, screen readers, large type, contrast and reduced motion.'],
+  storageAndChatReview: ['Storage and private chat', 'Obtain an independent review of local storage, backup handling, keys and guest exchange.'],
+  marketAndBrand: ['Markets and name', 'Select territories and check store names, identifiers, trademarks and similar brands.'],
+  privacyTermsAndSupport: ['Policies and support', 'Test the live privacy, terms and deletion pages, contact address and reporting process.'],
+  localization: ['Languages', 'Have fluent reviewers check every advertised language and the behavior of fallback text.'],
+  storeListingAndRating: ['Store listing', 'Check native screenshots, icons, age ratings, data forms and encryption declarations.'],
+  signingAndInstall: ['Signing', 'Verify the release signature, registered identifiers and installation on physical hardware.'],
+  nativePermissionsAndWidgets: ['Device permissions', 'Test denied access, recording interruptions, background locking, biometrics, reminders and widgets.'],
+  accountLifecycle: ['Accounts', 'Verify confirmation, recovery, export, blocking, deletion and revoked sessions in staging.'],
+  pairedDeviceIsolation: ['Partner privacy', 'Use two linked accounts and a third unrelated user. Test separation, private answers and access after disconnect.'],
+  staffAccessAndRevocation: ['Staff permissions', 'Check role limits, multi-factor authentication, staff removal and revoked sessions.'],
+  retentionAndIncidents: ['Service operations', 'Confirm retention, recovery, monitoring, quotas and incident response.'],
+  appleOAuthCallbacks: ['Apple sign-in', 'Try sign-in, cancellation, return links and invalid callbacks.'],
+  googleOAuthCallbacks: ['Google sign-in', 'Try sign-in, cancellation, return links and invalid callbacks.'],
+  referralLinks: ['Referrals', 'Verify the destination on each device and check duplicate referrals.'],
+  aiConsentBudgetAndIncidents: ['Cloud Cupid', 'Verify consent, service limits, data handling, request failures and the offline fallback.'],
+  productIdsPricingAndPolicies: ['Prices and products', 'Match each store product, regional price, subscription disclosure and policy link.'],
+  purchaseRestoreExpiryRefunds: ['Sandbox purchases', 'Exercise purchases, pending payments, restoration, expiration and refunds.'],
+  webhookAndPartnerAccess: ['Shared access', 'Check event replay, partner eligibility, transfers and loss of access after separation.'],
+  pushConsentDeliveryRevocation: ['Push notifications', 'Test consent, delivery, quiet hours and revocation on real devices.'],
+  widgetGroupAndPrivacy: ['iOS widget', 'Verify the signed App Group, updates, locked-device privacy and clearing of summaries.']
+};
+const el = id => document.getElementById(id);
+const names = Object.keys(controls);
+const platforms = {android:'Android',ios:'iOS',web:'Web'};
+const guest = target => names.slice(0, target === 'web' ? 6 : 9);
+let record = null;
+let dirty = false;
+function valid(value) {
+  return value.length >= 4 && /[a-z0-9]/i.test(value) &&
+    !/^(todo|pending|n\/a|none|false|true|skip|pass|done|tbd|placeholder|fail|missing)\b/i.test(value) &&
+    !/[\r\n@]|:\/\/|^bearer\s|^gh[pousr]_|^github_pat_|^sk[-_]|private key/i.test(value);
+}
+function matches(r) {
+  return r && Object.keys(r).sort().join() === 'configuration,reviews,target,version' &&
+    typeof r.version === 'string' && /^\d+\.\d+\.\d+\+[1-9]\d*$/.test(r.version) &&
+    typeof r.target === 'string' && Object.hasOwn(platforms,r.target) &&
+    typeof r.configuration === 'string' && /^[0-9a-f]{64}$/.test(r.configuration) &&
+    r.reviews && typeof r.reviews === 'object' && !Array.isArray(r.reviews) &&
+    guest(r.target).every(k => Object.hasOwn(r.reviews,k)) &&
+    Object.entries(r.reviews).every(([key,ref]) => Object.hasOwn(controls,key) &&
+       typeof ref === 'string' && ref.length <= 160 && (!ref.trim() || valid(ref.trim())));
+}
+function count() {
+  const refs = Object.values(record.reviews);
+  const complete = refs.filter(valid).length;
+  const invalid = refs.some(v => v && !valid(v));
+  el('meter').max = refs.length;
+  el('meter').value = complete;
+  el('count').textContent = complete + ' of ' + refs.length + ' references entered';
+  el('save').disabled = invalid;
+  el('save').textContent = complete === refs.length ? 'Save a copy' : 'Save draft';
+  el('problem').textContent = invalid ? 'Use a report ID of at least four characters. Leave unfinished entries blank. Omit links and personal information.' : '';
+}
+function render() {
+  const scope = el('scope').value;
+  const keys = record ? Object.keys(record.reviews) : scope === 'all' ? names : guest(scope);
+  el('browse').hidden = !!record;
+  el('progress').hidden = !record;
+  el('heading').textContent = record ? platforms[record.target] + ' · ' + record.version : keys.length + ' review areas';
+  el('candidate').textContent = record ? 'Configuration ' + record.configuration : 'Open a template to record results for a specific build.';
+  el('items').replaceChildren();
+  for (const key of keys) {
+    const card = document.createElement('article');
+    const label = document.createElement(record ? 'label' : 'strong');
+    const hint = document.createElement('p');
+    label.textContent = controls[key][0];
+    hint.textContent = controls[key][1];
+    hint.id = key + '-hint';
+    card.append(label,hint);
+    if (record) {
+      const input = document.createElement('input');
+      input.id = label.htmlFor = key;
+      input.setAttribute('aria-describedby',hint.id);
+      input.placeholder = 'Report or ticket ID';
+      input.autocomplete = 'off';
+      input.spellcheck = false;
+      input.maxLength = 160;
+      input.value = record.reviews[key];
+      const update = () => {
+        const value = input.value.trim();
+        record.reviews[key] = value;
+        card.classList.toggle('ok',valid(value));
+        input.setAttribute('aria-invalid',String(!!value && !valid(value)));
+      };
+      input.addEventListener('input',() => {dirty = true; update(); count()});
+      card.append(input);
+      update();
+    }
+    el('items').append(card);
+  }
+  if (record) count();
+}
+el('scope').onchange = render;
+el('open').onclick = () => el('file').click();
+el('file').onchange = async event => {
+  const file = event.target.files[0];
+  event.target.value = '';
+  if (!file) return;
+  try {
+    if (file.size > 65536) throw new Error();
+    const data = JSON.parse(await file.text());
+    if (!matches(data)) throw new Error();
+    if (dirty && !confirm('Replace unsaved edits with the selected file?')) return;
+    record = data;
+    dirty = false;
+    render();
+  } catch {
+    el('problem').textContent = 'Unable to open this file. Use a JSON template or saved draft with supported checks and short report IDs.';
+  }
+};
+el('save').onclick = () => {
+  if (!record || !matches(record)) return;
+  const file = new Blob([JSON.stringify(record,null,2)+'\n'],{type:'application/json'});
+  const link = document.createElement('a');
+  link.download = record.target + '-reviews.json';
+  link.href = URL.createObjectURL(file);
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(link.href),30000);
+  dirty = false;
+};
+window.addEventListener('beforeunload',event => {
+  if (dirty) { event.preventDefault(); event.returnValue = true; }
+});
+render();
+</script>
+</body>
+</html>

@@ -42,6 +42,7 @@ python3 -m venv .venv
 .venv/bin/python -m playwright install chromium
 .venv/bin/python tool/check_guest_web.py
 .venv/bin/python tool/check_play_web.py
+.venv/bin/python tool/check_release_review.py
 ```
 
 The [browser check](tool/check_guest_web.py) creates a temporary loopback server and two isolated profiles. It exchanges all three chat codes, reloads the first player offline, verifies both reveals and checks that clearing one round leaves the other player's result intact.
@@ -51,6 +52,8 @@ The [game check](tool/check_play_web.py) plays a complete game of Four in Bloom,
 ```sh
 CHROME_EXECUTABLE=/usr/bin/chromium .venv/bin/python tool/check_play_web.py --screenshots ../review-screens
 ```
+
+The [offline review test](tool/check_release_review.py) uses the release checker and temporary synthetic configurations. It checks the guest platform lists, all 22 review areas, invalid inputs and an exported file at a 320-pixel width. The command-line checker must reject a partial draft and accept the completed fixture. These fixtures do not represent real approvals.
 
 ## Upgrading an existing guest diary
 
@@ -70,6 +73,9 @@ The script starts a temporary loopback server, creates a diary using synthetic a
 
 ## 0.3 verification record
 
+- The [Android job](https://github.com/kotruta123/LoveQuest/actions/runs/49301032282/job/151693085575) built the debug APK from [f85a070](https://github.com/kotruta123/LoveQuest/commit/f85a070), installed it on an API 35 Pixel 6 emulator and confirmed foreground launch. Its extracted APK has SHA-256 `1fcba8b86197811b95d41873907ea508b10ae99b4746b85d1ed684c081bbd580`. Debug signing keys can vary across builds. Back up shared data before replacing a test install. Uninstalling can remove journals and active guest rounds that backups exclude.
+- The original macOS runner was unavailable. A separate [iOS job](https://github.com/kotruta123/LoveQuest/actions/runs/49301601685/job/151695077814) built and launched the same app code from [12b3664](https://github.com/kotruta123/LoveQuest/commit/12b3664) on an iPhone simulator using a macOS 15 Intel runner. The Android and iOS captures both show the guest home screen. The workflows retain the captures and Android package for seven days.
+- The offline review form passed a draft and final file round trip using disposable settings. This check covers the editor and the release checker only.
 - The local run passed formatting, static analysis, 93 Flutter tests, 20 Node.js tests and guest configuration checks for Android, iOS and web. On PostgreSQL 17 all eight migrations, seven SQL suites and three concurrency checks passed with test users.
 - Chromium passed the two-profile chat test, including offline reload and independent clearing. The 0.2 to 0.3 upgrade retained both answers, the saved memory and 25 XP. Game, mailbox and resume checks covered 390 × 844, 360 × 800 and 440 × 956 viewports.
 - Store products, hosted accounts, messaging and model providers used test substitutes. The results do not establish signed installation, provider acceptance or policy approval.
