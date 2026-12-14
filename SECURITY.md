@@ -9,6 +9,12 @@ HugShuffle is for adults. Both players should be free to skip activities. Get pe
 - **Media.** The photo album allows roughly 2 MB. Photos are re-encoded. Audio and video share 8 MB. Voice notes and videos are limited to 30 seconds and individual videos to 5 MB. Original video files may contain location or other metadata. Browser quotas and clearing app storage can cause data loss.
 - **Sharing and erasure.** Plain JSON exports include both players' shared data, attachments and sealed capsules. Journals stay out of exports and shared backups. Review the destination for every export, clipboard copy, calendar file and share. Widgets and notifications can be visible to others. Erasing local data clears the Hive box, including journals and the app lock. It cannot erase external copies or guarantee removal of storage remnants. Online account deletion is separate.
 
+## Play by chat
+
+Use one trusted, private conversation. The invitation reveals the question and commits to a salted answer. The two devices use ephemeral X25519 key agreement, HKDF-SHA256 and AES-GCM to bind the reply and reveal to this exchange. The codes cannot verify anyone’s identity. Anyone who receives an invitation can reply, and the initiator can withhold the final code. This protocol has not had an independent security review.
+
+The active round is a separate readable device record with answers and temporary keys. It survives app restart. Shared exports and diary backups omit it. **Clear this round** removes it from this app. Chat copies, clipboard history and the other device remain outside the app’s control.
+
 ## Online data
 
 [Supabase](DATABASE.md) receives account details, display names, pairing and activity records, game moves and content submitted online. The server enforces access rules and the daily reveal. Database operators remain trusted and online content has no end-to-end encryption.

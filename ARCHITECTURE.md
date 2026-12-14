@@ -1,12 +1,29 @@
 # Application structure
 
-The entry point initializes Hive, then injects a Quest ChangeNotifier through Riverpod. GoRouter switches the five primary sections. Detail screens are pushed onto the current Navigator. An error opening the local box prevents silent replacement with an empty profile.
+[main.dart](lib/main.dart) opens the `hugshuffle` Hive box and provides a [Quest](lib/store.dart) change notifier through Riverpod. A storage startup error stops loading so a failed read cannot silently replace an existing profile. GoRouter handles Home, Play, Adventures, Memories, Us and `/connect`. Detail views use the current Navigator. [Language selection](lib/languages.dart) supports six locales with English fallback for untranslated content.
 
-The local box holds one JSON document under diary. Browser storage uses IndexedDB. Mobile targets use an app directory. Each mutation calls save or award. The ledger maps activity keys to XP. The UI derives level, active days and badges. Local device time controls activities. Local XP is entertainment only and cannot establish a server entitlement. This storage model suits small diaries. Multiple concurrent tabs can overwrite each other. Move photos to separate records and add migrations before growing the quota.
+## Shared device
 
-- lib/ui.dart contains typography, theme and shared components.
-- lib/catalog.dart stores immutable Dart records. Append new items so stored indices stay valid. Keep the first 200 question indices aligned with the database. Update the rotation step if the catalog length shares a factor with it.
-- lib/games.dart runs the session, lib/game_decks.dart defines the rules, rounds and prompts. To add a game extend the title, rules, deck, stage handling, library icon, achievements and completion test together.
-- lib/questions.dart keeps the first answer in memory until reveal. Both answers then enter local history.
-- lib/adventures.dart manages voting, scheduling, challenges and goals. lib/memories.dart manages scrapbook entries and uses lib/recap_card.dart for exports.
-- lib/connect.dart owns the optional Supabase connection. It reads limited RPC responses and polls while active. It never uploads the guest document. See DATABASE.md for privileges and concurrency.
+The `diary` JSON record holds shared profiles, progress and media. Hive uses IndexedDB on web and app storage on mobile. Concurrent tabs can overwrite changes. Activity keys in the XP ledger prevent repeat awards. Daily guest activities use device time. Encrypted journals, the optional PIN verifier and the push opt-in marker have separate keys. Encrypted backups cover the shared diary. See [security](SECURITY.md) before changing serialization or restore validation.
+
+| Area | Main files under `lib/` |
+| --- | --- |
+| Design and translations | `ui.dart`, `languages.dart`, `translations.dart` |
+| Daily reveal and games | `questions.dart`, `games.dart`, `game_decks.dart`, `game_widgets.dart` |
+| Dates, challenges and progress | `adventures.dart`, `progress.dart`, `together.dart` |
+| Scrapbook and sharing | `memories.dart`, `scrapbook_media.dart`, `scrapbook_export.dart`, `recap_card.dart` |
+| Device privacy and reminders | `privacy.dart`, `alerts.dart`, `profile.dart` |
+
+Append items to [catalog.dart](lib/catalog.dart) to preserve existing indices. Keep the first 200 question IDs aligned with the server's UTC rotation. When adding a game, update the rules, deck, stage handling, library, awards and completion tests together.
+
+## Guest chat
+
+[play_by_chat.dart](lib/play_by_chat.dart) saves one active round under a separate Hive key. [letter_exchange.dart](lib/letter_exchange.dart) defines the three code formats. Preserve the first 210 question indices across versions. See the [exchange constraints](SECURITY.md).
+
+## Optional online play
+
+[connect.dart](lib/connect.dart) owns the Supabase session. [auth_links.dart](lib/auth_links.dart) routes OAuth returns and invitation previews. The client submits individual actions through [database functions](DATABASE.md). The guest diary stays on the device. The server manages pairing, reveal, shared XP and entitlements independently. Foreground screens poll for updates.
+
+- [Distance](DISTANCE.md) uses `distance.dart`, `distance_game.dart` and `distance_mail.dart` for remote games, plans and postcards.
+- `community.dart` exposes content, referrals, optional activity counts and support. The separate [staff dashboard](ADMIN.md) uses MFA and database role checks.
+- [Billing](MONETIZATION.md), [cloud Cupid](AI.md) and [partner push](NOTIFICATIONS.md) have separate handlers under [supabase/functions](supabase/functions/). Privileged credentials stay on the server. The shared device's XP cannot grant purchases.

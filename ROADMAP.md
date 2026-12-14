@@ -1,13 +1,13 @@
 # Product roadmap
 
-## Available in 0.1
+## 0.2 development build
 
-Flutter targets Android, iOS and web. The guest experience supports all 20 game types on one device, daily prompts, date matching, planning, shared progress, a pet, scrapbooking and offline suggestions. Email access, pairing, online daily questions and account controls are optional with Supabase. The database can calculate a subscription entitlement from trusted events. No checkout is active.
+A couple can complete a first reveal on one device, play apart by chat and keep a scrapbook without hosting. Optional server integrations expand that experience. The [checklist](TASKS.md) separates working code from service activation and launch requirements.
 
-## Next validation milestones
+## Next milestones
 
-1. Test the same-device experience with consenting adults. Measure whether both people finish a first reveal and find a second activity without assistance. Start with voluntary feedback.
-2. Validate email delivery, partner safety, separation, retention and account deletion in a dedicated staging environment. Extend shared access per feature. Use explicit invitations before any remote import.
-3. Test devices, offline recovery, accessibility and localization. Add translated content, reminders, time zones and remote games once reliability is established.
-4. Validate demand for a premium pack before billing integration. Review store rules, refunds, trial disclosures, shared access and safety before launch.
-5. Consider widgets, optional AI, seasonal events and a scoped admin interface only after the core product has repeat users.
+1. Watch consenting pairs try the first reveal, choose a second activity and exchange chat codes without help. Ask about comfort, confusing steps and reasons to return.
+2. Test real devices and an isolated service environment. Prioritize private data handling, delivery delays, partner separation and account deletion.
+3. Finish accessibility and translations in the selected launch languages. Pilot the free experience before choosing how much premium content to produce.
+4. Test subscription renewal, one-time downloads, cancellation, partner access and support with store sandboxes. Recheck the [cost model](COSTS.md) using measured usage.
+5. Evaluate optional shared media and live play only after defining explicit permissions, conflict rules and retention.

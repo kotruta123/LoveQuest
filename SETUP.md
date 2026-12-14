@@ -1,11 +1,21 @@
 # Set up locally
 
-Install Flutter 3.35.7 from the Flutter archive, include its bin directory on PATH, and run `flutter doctor -v`. Use the committed lock file with `flutter pub get`. No accounts are required for guest play.
+Use Flutter 3.35.7 with its bundled Dart SDK. Add Flutter's `bin` directory to `PATH` and run these commands from the repository root. Guest play needs no credentials.
 
-- **Web** needs Chrome. Set CHROME_EXECUTABLE to your Chromium executable if necessary. Run `flutter run -d chrome`.
-- **Android** needs Android Studio, its SDK and a supported JDK. Review SDK licenses and create an emulator or connect a developer device. Use `flutter devices` and `flutter run -d DEVICE_ID`.
-- **iOS** needs macOS, Xcode, platform dependencies, CocoaPods and a simulator or configured signing team. Open ios/Runner.xcworkspace for Xcode configuration.
+```sh
+flutter doctor -v
+flutter pub get --enforce-lockfile
+flutter devices
+```
 
-For optional remote play follow [AUTH.md](AUTH.md). The .env.example lists compile-time settings. The client does not automatically load .env files. Never put secrets in the app bundle. Use two isolated browser profiles when testing online accounts.
+| Target | Requirements | Run |
+| --- | --- | --- |
+| Web | Chrome or Chromium. Set `CHROME_EXECUTABLE` if needed. | `flutter run -d chrome --web-port=3000` |
+| Android | JDK 17, Android SDK, accepted SDK licenses and an emulator or device on API 24 or newer | `flutter run -d DEVICE_ID` |
+| iOS | macOS, Xcode, CocoaPods and an iOS 15.5 or newer simulator or provisioned device | `flutter run -d DEVICE_ID` |
 
-Use Settings to export or erase the on-device guest profiles. There is no automatic restore or import. Online deletion is separate.
+Replace `DEVICE_ID` with the identifier printed by Flutter. Open `ios/Runner.xcworkspace` to configure the signing team and widget target.
+
+Use one tab per guest diary and keep the same web origin to revisit saved data. **Settings → Security & backup** saves and restores encrypted shared backups. The readable JSON export is separate. Erasing local data also removes journals. See [security](SECURITY.md).
+
+For online play follow [AUTH.md](AUTH.md) and [DATABASE.md](DATABASE.md). Copy [.env.example](.env.example) to `.env` and add `--dart-define-from-file=.env` to the run or build command. Flutter embeds these public settings at compile time. Keep secrets out of this file. Node and PostgreSQL are needed only for the corresponding [backend tests](TESTING.md).

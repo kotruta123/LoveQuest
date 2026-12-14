@@ -1,17 +1,25 @@
 # Build and release
 
-## Installable web build
+Complete [setup](SETUP.md) and [verification](TESTING.md) before distribution. Commands below use guest defaults. To include a configured service, supply its public build settings as described in [AUTH.md](AUTH.md).
+
+## Installable web app
 
 ```sh
-flutter pub get
 flutter build web --release --no-web-resources-cdn
-python3 -m http.server 3000 --directory build/web
+python3 -m http.server 3000 --bind 127.0.0.1 --directory build/web
 ```
 
-Visit http://localhost:3000 in a browser. Use HTTPS for installation on another device. Serve the entire build/web folder with correct JS and WebAssembly types. For a subpath, pass --base-href with leading and trailing slashes. Flutter generates a cache worker for this SDK version. Recheck cache invalidation on updates. First use needs connectivity. Optional remote play needs network access. No public deployment is configured.
+Visit `http://127.0.0.1:3000/` for a local check. Deploy only the full `build/web` output to an HTTPS host with JavaScript and WebAssembly MIME types. For a subpath, add `--base-href=/hugshuffle/` using your own path and match the public URL and OAuth allowlist. Check the first online load, subsequent offline guest reload and service worker updates. Host the [staff dashboard](ADMIN.md) separately.
 
-## Android and iOS
+## Mobile builds
 
-Check app.hugshuffle.couples availability and select the final application identifier first. On Android, use `flutter build apk --debug` for device checks. The template release configuration uses debug signing. Replace it with separate private release signing outside version control before `flutter build appbundle`. Never upload a debug-signed build.
+The manual [Mobile builds workflow](.github/workflows/mobile.yml) accepts `android`, `ios` or `both` (default) through **Actions → Mobile builds → Run workflow**. It builds the default guest configuration. Android uploads `HugShuffle-Android-debug` for seven days. The iOS job compiles a debug simulator build. Neither job publishes to a store. Check runner quotas and [costs](COSTS.md) before dispatch.
 
-On macOS configure Xcode, a team, the bundle ID and signing profiles. Use `flutter build ios --simulator` for a simulator or `flutter build ipa` with distribution credentials. Confirm photo permissions, minimum OS, signing, store requirements, support contact and privacy disclosures before submission. No stores, deployments or paid accounts are activated by building.
+- **Android** — Run `flutter build apk --debug` for device testing. The [release configuration](android/app/build.gradle.kts) leaves release builds unsigned unless the ignored file `android/key.properties` exists. For Google Play, configure `storeFile` (absolute path to a private upload keystore outside the repository), `storePassword`, `keyAlias` and `keyPassword` in that local file. Run `flutter build appbundle --release` and verify the signing certificate before distributing it. Keep the keystore and credentials out of Git and build logs.
+- **iOS** — Run `flutter build ios --simulator --debug` on macOS. Configure provisioning for Runner and CoupleWidget in Xcode. For widget updates, enable the shared App Group `group.app.hugshuffle.couples` for both targets, verify their entitlements and build with `--dart-define=IOS_WIDGET=true`. Use `flutter build ipa --release` after setting up distribution signing.
+
+Check name and identifier availability before release. If replacing `app.hugshuffle.couples`, update the app and widget IDs, App Group, native and Dart references, OAuth scheme, provider registrations and store configuration together.
+
+## Optional services and release checks
+
+Apply [database migrations](DATABASE.md) in staging before enabling online builds. Configure and test [notifications](NOTIFICATIONS.md), [AI](AI.md) and [billing](MONETIZATION.md) individually. Deploying the app alone leaves those server integrations unconfigured. Confirm physical device permissions, accessibility, privacy disclosures, support and deletion flows, store review requirements and signed artifacts before submission.

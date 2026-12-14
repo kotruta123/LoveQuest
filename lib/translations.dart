@@ -217,6 +217,13 @@ const translations = <String, List<String>>{
     "Offline-Vorschläge",
     "Suggerimenti offline",
   ],
+  "Play apart": [
+    "Jugar a distancia",
+    "Jogar à distância",
+    "Jouer à distance",
+    "Aus der Ferne spielen",
+    "Gioca a distanza",
+  ],
   "Connect online": [
     "Conectar en línea",
     "Conectar online",

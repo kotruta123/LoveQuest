@@ -18,6 +18,7 @@
 		92227B19B3E613EC02953ED9 /* WidgetKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 0078434E90F997E8859A5032 /* WidgetKit.framework */; };
 		61F714DB57D895A00186F4A8 /* SwiftUI.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 39529908FC1DB1AB372AC05B /* SwiftUI.framework */; };
 		A5D5D31CFE89E1AC3A31B77E /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = 0D8E802A29D1C0236F065771 /* PrivacyInfo.xcprivacy */; };
+		579148DA4C0149FCA6793485 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = 66653378677E499EC8961769 /* PrivacyInfo.xcprivacy */; };
 		C8649F65BB7C3A8C6CB58822 /* CoupleWidget.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 94AD1499CFB20144892BE6AB /* CoupleWidget.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 /* End PBXBuildFile section */
 
@@ -81,6 +82,7 @@
 		5BC9B655A4D68BC601AFD906 /* CoupleWidget.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CoupleWidget.swift; sourceTree = "<group>"; };
 		A528CDFA362BB9F8883230F9 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		0D8E802A29D1C0236F065771 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
+		66653378677E499EC8961769 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
 		E4681B15D699C7807BDF1CC1 /* CoupleWidget.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = CoupleWidget.entitlements; sourceTree = "<group>"; };
 		1B0FB30F5ECCC4554497549D /* Runner.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = Runner.entitlements; sourceTree = "<group>"; };
 		55E54D6C87B6CDAB12414A19 /* Widget.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; name = Widget.xcconfig; path = Flutter/Widget.xcconfig; sourceTree = "<group>"; };
@@ -156,6 +158,7 @@
 			children = (
 				97C146FA1CF9000F007C117D /* Main.storyboard */,
 				97C146FD1CF9000F007C117D /* Assets.xcassets */,
+				66653378677E499EC8961769 /* PrivacyInfo.xcprivacy */,
 				97C146FF1CF9000F007C117D /* LaunchScreen.storyboard */,
 				97C147021CF9000F007C117D /* Info.plist */,
 				1B0FB30F5ECCC4554497549D /* Runner.entitlements */,
@@ -304,6 +307,7 @@
 				97C147011CF9000F007C117D /* LaunchScreen.storyboard in Resources */,
 				3B3967161E833CAA004F5970 /* AppFrameworkInfo.plist in Resources */,
 				97C146FE1CF9000F007C117D /* Assets.xcassets in Resources */,
+				579148DA4C0149FCA6793485 /* PrivacyInfo.xcprivacy in Resources */,
 				97C146FC1CF9000F007C117D /* Main.storyboard in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;

@@ -1,15 +1,35 @@
 # Verification
 
-From the project root run the following commands with the Flutter version in SETUP.md.
+Use the pinned Flutter SDK in [SETUP.md](SETUP.md). Run from the repository root. The JavaScript worker suites use Node.js 22 or later with simulated network services.
 
 ```sh
-flutter pub get
+flutter pub get --enforce-lockfile
 dart format --output=none --set-exit-if-changed lib test
 flutter analyze
 flutter test --concurrency=1
 flutter build web --release --no-web-resources-cdn
+node --test test/revenuecat_webhook.test.mjs supabase/tests/cupid_edge.test.mjs supabase/functions/partner-push/worker.test.mjs
 ```
 
-The tests cover catalog size, local close and reopen, hidden answer handoff and reveal, five viewport sizes, navigation, all game sessions, adventures, achievements, scrapbook and Cupid. The online widget test uses mock HTTP responses with the real Supabase client. Run DATABASE.md separately to check SQL privileges, reveal logic and cleanup against isolated PostgreSQL roles.
+Flutter tests cover guest storage, handoff and reveal, layouts, games, dates, progress, media, privacy and selected online flows. Mock responses cannot establish live provider behavior.
 
-For browser checks, serve build/web on localhost. Check the desktop and mobile layouts, complete the first question, save it and reload. Verify it appears once. Check offline reload after the service worker is active. Use a fresh origin or clear the service worker between builds. On test devices, exercise picture permissions, export, interrupted sessions, font scaling, screen readers, background recovery, and database failures. Test the actual Supabase service using AUTH.md before relying on remote play.
+## Disposable database
+
+Use an unprivileged **non-root** account on Linux or macOS with Node.js, npm, writable `/tmp` and PostgreSQL 17 server binaries `initdb` and `pg_ctl` on `PATH`. From the repository root run the following in a subshell.
+
+```sh
+(
+  set -e
+  cd tool/db-check
+  npm ci --ignore-scripts
+  npm test
+)
+```
+
+The [runner](tool/db-check/verify.mjs) initializes a temporary cluster on a private Unix socket, installs an Auth fixture, applies all migrations and runs the SQL suites. It races simultaneous joins, answers and disconnects, then stops and removes its cluster. No database URL or hosted credentials are needed. Avoid the midnight UTC question change. See [DATABASE.md](DATABASE.md) for individual SQL checks.
+
+## Hands-on checks
+
+- Serve the [web release](DEPLOYMENT.md). Check a narrow phone and desktop, complete a daily reveal, save it and reload. Verify one award and one memory. Test offline guest reload after the worker activates. Use a fresh browser profile between builds.
+- Test on Android and iOS devices. Check denied permissions, QR scanning, photos, microphone, playback, PIN and biometrics, backup restoration, reminders, widget updates, offline recovery, text scaling and screen readers. The manual mobile workflow checks compilation only.
+- Use [two staging accounts](AUTH.md) to test pairing, hidden answers, [remote play](DISTANCE.md), account switching, export, blocking and deletion. Check [staff roles and MFA](ADMIN.md), provider callbacks, notification delivery, AI consent and budget limits, and store sandbox purchases, restores and refunds before enabling each service.

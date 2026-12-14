@@ -430,7 +430,7 @@ Widget home(BuildContext context, Quest q) {
         for (final item in <(IconData, String, VoidCallback)>[
           (
             Icons.devices_rounded,
-            'Connect online',
+            'Play apart',
             () => open(context, ConnectScreen(name: q.a)),
           ),
           (

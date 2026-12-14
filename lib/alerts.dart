@@ -7,7 +7,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_timezone/flutter_timezone.dart';
-import 'package:home_widget/home_widget.dart';
+import 'package:flutter/services.dart';
 import 'package:hive_flutter/hive_flutter.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -180,14 +180,11 @@ class Reminders {
     if (defaultTargetPlatform == TargetPlatform.android ||
         const bool.fromEnvironment('IOS_WIDGET')) {
       try {
-        if (defaultTargetPlatform == TargetPlatform.iOS) {
-          await HomeWidget.setAppGroupId('group.app.hugshuffle.couples');
-        }
-        await HomeWidget.saveWidgetData<String>(
-          'widgetDetail',
+        const channel = MethodChannel('app.hugshuffle.couples/widget');
+        await channel.invokeMethod<void>(
+          'update',
           widgetText(q, q.data['widget'] ?? 0),
         );
-        await HomeWidget.updateWidget(name: 'CoupleWidget');
       } catch (_) {
         if ((q.data['widget'] ?? 0) != 0) {
           note('Check the home screen widget setup.');

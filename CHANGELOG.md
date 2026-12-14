@@ -1,5 +1,13 @@
 # Changes
 
+## 0.2.0 · Play apart
+
+- Added sealed guest exchanges by chat and independent online accounts with QR invitations, remote games, postcards, availability and plans.
+- Expanded profiles, daily shuffling, rewards, themes, language options and device privacy.
+- Added media memories, share cards, PDF export, local reminders, calendar export, home screen widgets and optional partner push.
+- Added preview packs and optional store integrations, offline and model-backed Cupid tools, staff access and support.
+- Added isolated database checks, worker tests and manual Android and iOS build jobs.
+
 ## 0.1.0 · HugShuffle
 
 - Introduced the Flutter project and a shared guest diary for two adults.

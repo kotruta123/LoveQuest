@@ -1,5 +1,15 @@
 # Play & stay close
 
+## Play by chat without an account
+
+1. On the first phone, choose **Us → Play apart → Play by chat**, write an answer and create an invitation. Send only the resulting code through a private chat.
+2. On the other phone, open **Play by chat → Join a round**, paste the invitation, review the question and write an answer. Send the reply code back in the same conversation.
+3. The first player pastes the reply, sees both answers and sends the final code. The second player pastes it to reveal both answers too. Keep the saved round until both players finish. Clear the round on each device before starting again.
+
+Use the same device and browser profile throughout. The codes contain a public question ID and cannot confirm who replied. See [security notes](SECURITY.md) before sharing. The app contacts no pairing server for this mode.
+
+## Paired accounts
+
 This optional online area uses a confirmed Supabase email or OAuth session. Follow [AUTH.md](AUTH.md) to configure authentication. Apply all migrations in timestamp order to an isolated Supabase project. Open separate browser profiles or two devices, sign in as different adults, pair by invitation and open **Play & stay close**.
 
 ## Games

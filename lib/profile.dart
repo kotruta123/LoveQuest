@@ -94,8 +94,8 @@ class Profile extends ConsumerWidget {
         for (final item in <(IconData, String, String, Widget)>[
           (
             Icons.devices_rounded,
-            'Connect online',
-            'Partner codes, remote games and postcards',
+            'Play apart',
+            'Chat codes, remote games and postcards',
             ConnectScreen(name: q.a),
           ),
           (
@@ -495,7 +495,7 @@ class _SettingsState extends ConsumerState<Settings> {
                       },
                     ),
                     ListTile(
-                      title: Text('Connect online'),
+                      title: Text('Play apart'),
                       trailing: const Icon(Icons.chevron_right),
                       onTap: () => open(context, ConnectScreen(name: q.a)),
                     ),

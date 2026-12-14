@@ -16,6 +16,7 @@ import 'cloud_cupid.dart';
 import 'community.dart';
 import 'distance.dart';
 import 'invitation.dart';
+import 'play_by_chat.dart';
 
 export 'auth_links.dart' show ConnectLinks;
 
@@ -958,15 +959,25 @@ class _ConnectScreenState extends State<ConnectScreen>
                   padding: const EdgeInsets.all(22),
                   physics: const AlwaysScrollableScrollPhysics(),
                   children: [
+                    if (!online) ...[
+                      _box(
+                        Icons.mark_email_unread_outlined,
+                        'Two phones, no accounts',
+                        'Answer a secret question together using your private chat. Only reveal after both of you answer.',
+                      ),
+                      FilledButton.icon(
+                        onPressed: () => Navigator.of(context).push(
+                          MaterialPageRoute(builder: (_) => const PlayByChat()),
+                        ),
+                        icon: const Icon(Icons.forum_rounded),
+                        label: const Text('Play by chat'),
+                      ),
+                    ],
                     if (!_available) ...[
                       _box(
                         Icons.phone_iphone_rounded,
                         'One phone, two players',
-                        'This build works offline. Pass your phone back and forth to play games or answer a question together.',
-                      ),
-                      _title('Playing from two phones'),
-                      const Text(
-                        'Online pairing needs a Supabase project. For setup, see AUTH.md and rebuild with SUPABASE_URL and SUPABASE_ANON_KEY.',
+                        'Pass your phone back and forth for all 20 games. Paired accounts and automatic online updates are unavailable in this build.',
                       ),
                       FilledButton(
                         onPressed: () => canGoBack
