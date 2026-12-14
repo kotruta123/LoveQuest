@@ -2,6 +2,15 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
+    <key>FirebaseMessagingAutoInitEnabled</key><false/>
+    <key>NSCameraUsageDescription</key><string>Scan a partner invitation code.</string>
+    <key>NSMicrophoneUsageDescription</key><string>Record a voice note in your scrapbook.</string>
+    <key>NSFaceIDUsageDescription</key><string>Unlock HugShuffle when you enable biometric access.</string>
+    <key>FlutterDeepLinkingEnabled</key><false/>
+    <key>CFBundleURLTypes</key><array><dict>
+    <key>CFBundleTypeRole</key><string>Editor</string>
+    <key>CFBundleURLSchemes</key><array><string>app.hugshuffle.couples</string></array>
+    </dict></array>
     <key>NSPhotoLibraryUsageDescription</key>
     <string>Choose photos for your local scrapbook.</string>
 	<key>CFBundleDevelopmentRegion</key>

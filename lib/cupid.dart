@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import 'catalog.dart';
+import 'cloud_cupid.dart';
 import 'ui.dart';
 
 enum CupidTopic {
@@ -234,7 +235,16 @@ class _CupidScreenState extends State<CupidScreen> {
     final letter = topic == CupidTopic.letter || topic == CupidTopic.phrasing;
     final accent = Theme.of(context).colorScheme.primary;
     return Scaffold(
-      appBar: AppBar(title: Text('Cupid', style: font(23))),
+      appBar: AppBar(
+        title: Text('Cupid', style: font(23)),
+        actions: [
+          TextButton.icon(
+            onPressed: () => open(context, const CloudCupid()),
+            icon: const Icon(Icons.auto_awesome_rounded),
+            label: const Text('Studio'),
+          ),
+        ],
+      ),
       body: SafeArea(
         child: page([
           panel(

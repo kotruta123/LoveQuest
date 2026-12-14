@@ -1,3 +1,6 @@
+import 'languages.dart';
+import 'share_result.dart';
+import 'ui.dart' show open;
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'game_decks.dart';
@@ -181,7 +184,7 @@ class _GameScreenState extends State<GameScreen> {
     return Scaffold(
       appBar: AppBar(
         title: Text(
-          gameTitles[widget.index],
+          context.tr(gameTitles[widget.index]),
           style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 18),
         ),
       ),
@@ -199,7 +202,10 @@ class _GameScreenState extends State<GameScreen> {
                     children: [
                       Expanded(
                         child: Text(
-                          'Round ${round + 1} of $total',
+                          context.tr('Round {n} of {total}', {
+                            'n': round + 1,
+                            'total': total,
+                          }),
                           style: type.titleSmall,
                         ),
                       ),
@@ -262,7 +268,7 @@ class _GameScreenState extends State<GameScreen> {
                           _heading(gameTitles[widget.index]),
                           _text(gameRules[widget.index]),
                           _label(
-                            '$total ${total == 1 ? 'round' : 'rounds'}   •   One device',
+                            "${total == 1 ? context.tr('1 round') : context.tr('{n} rounds', {'n': total})}   •   ${context.tr('One device')}",
                           ),
                           if (widget.index == 4)
                             Wrap(
@@ -271,7 +277,7 @@ class _GameScreenState extends State<GameScreen> {
                               children: [
                                 for (final mode in truthModes.keys)
                                   ChoiceChip(
-                                    label: Text(mode),
+                                    label: Text(context.tr(mode)),
                                     selected: truthMode == mode,
                                     onSelected: (_) => setState(() {
                                       truthMode = mode;
@@ -285,11 +291,16 @@ class _GameScreenState extends State<GameScreen> {
                           ..._summary()
                         else if (passing) ...[
                           _bubble(Icons.swap_horiz_rounded),
-                          _heading('Pass to $secondName'),
+                          _heading(
+                            context.tr('Pass to {name}', {'name': secondName}),
+                          ),
                           _text(
                             'The first turn is hidden. Hand over the device before continuing.',
                           ),
-                          _button('I’m $secondName', () => _go(_Stage.second)),
+                          _button(
+                            context.tr('I’m {name}', {'name': secondName}),
+                            () => _go(_Stage.second),
+                          ),
                         ] else if (reveal) ...[
                           _bubble(
                             hit
@@ -303,7 +314,7 @@ class _GameScreenState extends State<GameScreen> {
                                 ? 'Here’s the answer'
                                 : 'Different picks',
                           ),
-                          _text(detail),
+                          _text(detail, literal: true),
                           _button(mainButton, _next),
                         ] else if (stage == _Stage.review)
                           ..._review()
@@ -313,7 +324,7 @@ class _GameScreenState extends State<GameScreen> {
                           Padding(
                             padding: const EdgeInsets.only(top: 10),
                             child: Text(
-                              error,
+                              context.tr(error),
                               textAlign: TextAlign.center,
                               style: TextStyle(color: colors.error),
                             ),
@@ -325,15 +336,17 @@ class _GameScreenState extends State<GameScreen> {
                 if (!(intro || recap || reveal || passing))
                   TextButton(
                     onPressed: _skip,
-                    child: Text(switch (game) {
-                      16 => 'Restart this vote',
-                      18 =>
-                        round == 0 ? 'New story starter' : 'Clear this line',
-                      5 || 6 => 'Restart this round',
-                      10 => 'Shuffle the board',
-                      11 => 'Reset the wheel',
-                      _ => 'Skip this prompt',
-                    }),
+                    child: Text(
+                      context.tr(switch (game) {
+                        16 => 'Restart this vote',
+                        18 =>
+                          round == 0 ? 'New story starter' : 'Clear this line',
+                        5 || 6 => 'Restart this round',
+                        10 => 'Shuffle the board',
+                        11 => 'Reset the wheel',
+                        _ => 'Skip this prompt',
+                      }),
+                    ),
                   ),
                 if (intro)
                   _text(
@@ -365,10 +378,10 @@ class _GameScreenState extends State<GameScreen> {
       ),
     ),
   );
-  Widget _heading(String text) => Padding(
+  Widget _heading(String text, {bool literal = false}) => Padding(
     padding: const EdgeInsets.only(bottom: 16),
     child: Text(
-      text,
+      literal ? text : context.tr(text),
       textAlign: TextAlign.center,
       style: type.headlineSmall?.copyWith(fontWeight: FontWeight.w900),
     ),
@@ -376,7 +389,7 @@ class _GameScreenState extends State<GameScreen> {
   Widget _label(String text) => Padding(
     padding: const EdgeInsets.only(bottom: 12),
     child: Text(
-      text,
+      context.tr(text),
       textAlign: TextAlign.center,
       style: type.titleSmall?.copyWith(
         color: colors.primary,
@@ -384,17 +397,22 @@ class _GameScreenState extends State<GameScreen> {
       ),
     ),
   );
-  Widget _text(String text) => Padding(
+  Widget _text(String text, {bool literal = false}) => Padding(
     padding: const EdgeInsets.symmetric(vertical: 10),
     child: Text(
-      text,
+      literal ? text : context.tr(text),
       textAlign: TextAlign.center,
       style: type.bodyLarge?.copyWith(height: 1.4),
     ),
   );
-  Widget _button(String title, VoidCallback? action, {bool outline = false}) {
+  Widget _button(
+    String title,
+    VoidCallback? action, {
+    bool outline = false,
+    bool literal = false,
+  }) {
     final child = Text(
-      title,
+      literal ? title : context.tr(title),
       textAlign: TextAlign.center,
       style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 16),
     );
@@ -429,7 +447,7 @@ class _GameScreenState extends State<GameScreen> {
         if (error.isNotEmpty) setState(() => error = '');
       },
       decoration: InputDecoration(
-        labelText: label,
+        labelText: context.tr(label),
         border: OutlineInputBorder(borderRadius: BorderRadius.circular(18)),
       ),
     ),
@@ -477,7 +495,7 @@ class _GameScreenState extends State<GameScreen> {
 
   List<Widget> _play() {
     final q = card.question;
-    final turn = _label('$current’s turn');
+    final turn = _label(context.tr('{name}, your turn', {'name': current}));
     final lock = second ? 'Reveal answers' : 'Lock in & pass';
     switch (game) {
       case 0:
@@ -488,11 +506,17 @@ class _GameScreenState extends State<GameScreen> {
         return [
           turn,
           if (game == 3) RoundClock(5, key: ValueKey(second)),
-          if (game == 0 && second) _text('Predict $firstName’s pick'),
+          if (game == 0 && second)
+            _text(context.tr('Predict {name}’s pick', {'name': firstName})),
           if (game == 2) _text('Who’s more likely to…'),
           _heading(q),
           for (final option in options)
-            _button(option, () => _compare(option), outline: true),
+            _button(
+              option,
+              () => _compare(game == 2 ? option : context.tr(option)),
+              outline: true,
+              literal: game == 2,
+            ),
         ];
       case 4:
         return [
@@ -539,6 +563,7 @@ class _GameScreenState extends State<GameScreen> {
                   '$secondName picked “$item”.\n\nThe lie was “$one”.',
                 ),
                 outline: true,
+                literal: true,
               ),
           ],
         ];
@@ -561,7 +586,7 @@ class _GameScreenState extends State<GameScreen> {
               }, outline: true),
           ] else ...[
             _label(q),
-            _heading(detail),
+            _heading(detail, literal: true),
             _field('Your guess'),
             _submit('Check together', (v) {
               two = v;
@@ -578,7 +603,7 @@ class _GameScreenState extends State<GameScreen> {
               option,
               () => _result(
                 option == card.picks.first,
-                '${card.picks.first}\n\n${card.picks.last}',
+                '${context.tr(card.picks.first)}\n\n${context.tr(card.picks.last)}',
               ),
               outline: true,
             ),
@@ -624,7 +649,11 @@ class _GameScreenState extends State<GameScreen> {
       case 12:
         return [
           turn,
-          _heading(second ? 'What’s the drawing?' : 'Draw a $q'),
+          _heading(
+            second
+                ? 'What’s the drawing?'
+                : context.tr('Draw a {word}', {'word': context.tr(q)}),
+          ),
           if (!second) const RoundClock(45),
           SketchPad(lines: drawing, readOnly: second),
           if (!second)
@@ -632,7 +661,7 @@ class _GameScreenState extends State<GameScreen> {
               if (drawing.isEmpty) {
                 setState(() => error = 'Sketch something first.');
               } else {
-                _pass(q);
+                _pass(context.tr(q));
               }
             })
           else ...[
@@ -714,7 +743,7 @@ class _GameScreenState extends State<GameScreen> {
           if (picked.isNotEmpty)
             TextButton(
               onPressed: () => setState(() => picked.clear()),
-              child: const Text('Start over'),
+              child: Text(context.tr('Start over')),
             ),
           _button(
             lock,
@@ -741,7 +770,7 @@ class _GameScreenState extends State<GameScreen> {
         return [
           turn,
           _heading(deck.first.question),
-          if (log.isNotEmpty) _text(log.join(' ')),
+          if (log.isNotEmpty) _text(log.join(' '), literal: true),
           _field(round + 1 == total ? 'The ending' : 'Your next line'),
           _submit('Add line', (v) => _result(true, v)),
         ];
@@ -770,7 +799,7 @@ class _GameScreenState extends State<GameScreen> {
           if (!checked.add(i)) checked.remove(i);
         }),
         child: Text(
-          '${done ? '✓ ' : ''}${options[i]}',
+          '${done ? '✓ ' : ''}${context.tr(options[i])}',
           textAlign: TextAlign.center,
           style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w800),
         ),
@@ -793,7 +822,7 @@ class _GameScreenState extends State<GameScreen> {
           }),
           TextButton(
             onPressed: () => setState(() => hint = true),
-            child: const Text('Show hint'),
+            child: Text(context.tr('Show hint')),
           ),
           if (hint) _text(card.picks[3]),
           _button('Read clues again', _skipClue, outline: true),
@@ -868,7 +897,9 @@ class _GameScreenState extends State<GameScreen> {
           style: type.bodyLarge,
         )
       else
-        _text('$score of $total points'),
+        _text(
+          context.tr('{n} of {total} points', {'n': score, 'total': total}),
+        ),
       if (game == 15) _text('Coins left\n$a  ·  ${bids[0]}\n$b  ·  ${bids[1]}'),
       const SizedBox(height: 14),
       if ((story || plan) && widget.saveStory != null)
@@ -885,6 +916,22 @@ class _GameScreenState extends State<GameScreen> {
                 },
           outline: true,
         ),
+      _button(
+        'Share result',
+        () => open(
+          context,
+          ResultCard(
+            title: context.tr(gameTitles[widget.index]),
+            detail: plan || story || game == 15
+                ? context.tr('Played together')
+                : context.tr('{n} of {total} points', {
+                    'n': score,
+                    'total': total,
+                  }),
+          ),
+        ),
+        outline: true,
+      ),
       _button('Play again', () {
         _deal();
         _go(_Stage.first);

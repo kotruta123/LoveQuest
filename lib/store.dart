@@ -61,7 +61,24 @@ class Quest extends ChangeNotifier {
   int get xp => earned.values.fold<int>(0, (n, v) => n + (v as int));
   int get level => (xp ~/ 100).clamp(0, levels.length - 1);
   int get index => daysSince(data['since']);
-  int get question => (index * 37) % questions.length;
+  int get question {
+    final fixed = data['fixedQuestion'];
+    if (fixed is Map && fixed['day'] == today) return fixed['id'];
+    final blocked = data['excluded'] as List? ?? [];
+    final preferred = data['topics'] as List? ?? [];
+    final available = [
+      for (var i = 0; i < questions.length; i++)
+        if (!blocked.contains(questions[i].category)) i,
+    ];
+    final selected = available
+        .where((i) => preferred.contains(questions[i].category))
+        .toList();
+    final pool = selected.isNotEmpty ? selected : available;
+    if (pool.isEmpty) return 0;
+    final shift = data['swapDay'] == today ? (data['swap'] as int? ?? 0) : 0;
+    return pool[(index * 37 + shift) % pool.length];
+  }
+
   int get challenge => (index * 17) % challenges.length;
   int get streak {
     final active = (data['active'] as List).toSet();
@@ -83,6 +100,9 @@ class Quest extends ChangeNotifier {
 
   void award(String key, int points) {
     if (!earned.containsKey(key)) {
+      if (key == 'question:$today') {
+        data['fixedQuestion'] = {'day': today, 'id': question};
+      }
       final oldLevel = level;
       final first = earned.isEmpty;
       earned[key] = points;

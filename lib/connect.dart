@@ -3,13 +3,33 @@ import 'dart:convert';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:go_router/go_router.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import 'auth_browser_stub.dart'
+    if (dart.library.js_interop) 'auth_browser_web.dart';
+import 'auth_links.dart';
+import 'alerts.dart';
+import 'billing.dart';
 import 'catalog.dart';
+import 'cloud_cupid.dart';
+import 'community.dart';
+import 'distance.dart';
+import 'invitation.dart';
+
+export 'auth_links.dart' show ConnectLinks;
 
 const _url = String.fromEnvironment('SUPABASE_URL');
 const _key = String.fromEnvironment('SUPABASE_ANON_KEY');
 const _configured = _url != '' && _key != '';
+
+Future<void> _forgetDevice(SupabaseClient client) async {
+  try {
+    await forgetPush(client).timeout(const Duration(seconds: 6));
+  } catch (_) {
+    // An unavailable push provider must never lock someone into an account.
+  }
+}
 
 enum _Page { login, register, confirm, requestReset, reset }
 
@@ -32,8 +52,10 @@ class ConnectScreen extends StatefulWidget {
   static Future<void> signOut() async {
     final connection = _connection;
     if (connection == null) return;
-    final auth = (await connection).client.auth;
+    final client = (await connection).client;
+    final auth = client.auth;
     if (auth.currentSession != null) {
+      await _forgetDevice(client);
       await auth.signOut(scope: SignOutScope.local);
     }
   }
@@ -56,6 +78,7 @@ class _ConnectScreenState extends State<ConnectScreen>
   Map<String, dynamic>? _status;
   String? _error;
   String? _invitation;
+  String? _pendingInvite;
   String? _message;
   bool _busy = false;
   bool _polling = false;
@@ -72,6 +95,7 @@ class _ConnectScreenState extends State<ConnectScreen>
     super.initState();
     if (!_available) return;
     WidgetsBinding.instance.addObserver(this);
+    pendingConnection.addListener(_handleConnection);
     _run(_start);
     _timer = Timer.periodic(const Duration(seconds: 15), (_) => _poll());
   }
@@ -85,12 +109,70 @@ class _ConnectScreenState extends State<ConnectScreen>
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
+    pendingConnection.removeListener(_handleConnection);
     _timer?.cancel();
     _authChanges?.cancel();
     for (final field in [_email, _password, _token, _name, _code, _answer]) {
       field.dispose();
     }
     super.dispose();
+  }
+
+  void _handleConnection() {
+    if (!mounted ||
+        _busy ||
+        pendingConnection.value == null ||
+        _client == null ||
+        ModalRoute.of(context)?.isCurrent != true) {
+      return;
+    }
+    final intent = pendingConnection.value!;
+    pendingConnection.value = null;
+    _run(() async {
+      if (intent.invite != null && _status?['couple_id'] == null) {
+        _pendingInvite = intent.invite;
+        _code.text = _pendingInvite!;
+      }
+      if (intent.oauthCode != null && _client!.auth.currentUser == null) {
+        try {
+          await _client!.auth.exchangeCodeForSession(intent.oauthCode!);
+        } on AuthException {
+          _error =
+              'The sign-in link could not be verified. Start sign-in again on this device.';
+          return;
+        }
+        if (!mounted) return;
+        _go(_Page.login);
+        _resetOnlineFields(keepInvitation: true);
+        await _refresh();
+      }
+    });
+  }
+
+  Future<void> _oauth(OAuthProvider provider) async {
+    final redirect = oauthRedirect();
+    if (redirect == null) {
+      _error = 'Check the app’s secure public URL before signing in.';
+      return;
+    }
+    if (!await _confirm(
+      'Continue with ${provider == OAuthProvider.google ? 'Google' : 'Apple'}?',
+      'I’m 18 or older. This will open the provider and use my account details to sign in or create my HugShuffle account through Supabase.',
+      'Continue',
+      allowGuest: true,
+    )) {
+      return;
+    }
+    carryInvite(_pendingInvite);
+    final started = await _client!.auth.signInWithOAuth(
+      provider,
+      redirectTo: redirect,
+      authScreenLaunchMode: LaunchMode.externalApplication,
+    );
+    if (!started) {
+      carryInvite(null);
+      _error = 'Could not start sign-in on this device.';
+    }
   }
 
   Future<void> _start() async {
@@ -159,6 +241,11 @@ class _ConnectScreenState extends State<ConnectScreen>
     } finally {
       if (mounted) {
         setState(() => _busy = false);
+        if (pendingConnection.value != null) {
+          WidgetsBinding.instance.addPostFrameCallback(
+            (_) => _handleConnection(),
+          );
+        }
         final notice = _error ?? _message;
         if (notice != null) {
           ScaffoldMessenger.of(context)
@@ -215,7 +302,7 @@ class _ConnectScreenState extends State<ConnectScreen>
       }
       if (next['couple_id'] != null) {
         _code.clear();
-        _invitation = null;
+        _pendingInvite = _invitation = null;
       }
       _status = next;
       _error = null;
@@ -282,21 +369,28 @@ class _ConnectScreenState extends State<ConnectScreen>
     }
     if (!mounted) return;
     _go(_Page.login);
-    _resetOnlineFields();
+    _resetOnlineFields(keepInvitation: true);
     await _refresh();
   }
 
-  void _resetOnlineFields() {
+  void _resetOnlineFields({bool keepInvitation = false}) {
     _status = null;
     _invitation = null;
     _editing = false;
     for (final field in [_name, _answer, _email, _code]) {
       field.clear();
     }
+    if (keepInvitation && _pendingInvite != null) {
+      _code.text = _pendingInvite!;
+    } else {
+      _pendingInvite = null;
+      carryInvite(null);
+    }
   }
 
   Future<void> _logout() async {
     try {
+      await _forgetDevice(_client!);
       await _client!.auth.signOut(scope: SignOutScope.local);
     } finally {
       if (mounted) {
@@ -309,7 +403,7 @@ class _ConnectScreenState extends State<ConnectScreen>
   Future<void> _deleteAccount() async {
     if (!await _confirm(
       'Delete your online account?',
-      'Your online profile, shared answers and XP will be lost for both of you. Offline data stays on this device. Cancel any store subscription separately. Sign in within the last 10 minutes to confirm. This cannot be undone.',
+      'This permanently removes your account and both partners’ online answers, messages, plans, games, shared photos and XP. Offline data stays on this device. Cancel any store subscription separately. Sign in within the last 10 minutes to confirm. This cannot be undone.',
       'Delete permanently',
     )) {
       return;
@@ -366,15 +460,44 @@ class _ConnectScreenState extends State<ConnectScreen>
     _invitation = await _client!.rpc<String>('create_invite');
   }
 
+  Future<void> _scan() async {
+    final owner = _client!.auth.currentUser?.id;
+    final code = await Navigator.push<String>(
+      context,
+      MaterialPageRoute(builder: (_) => const ScanPartnerCode()),
+    );
+    if (!mounted || code == null || owner != _client!.auth.currentUser?.id) {
+      return;
+    }
+    _code.text = code;
+    await _join();
+  }
+
   Future<void> _join() async {
-    final code = _code.text.replaceAll(RegExp(r'[\s-]'), '').toUpperCase();
-    if (!RegExp(r'^[0-9A-F]{16}$').hasMatch(code)) {
-      setState(() => _error = 'Enter the 16-character code from your partner.');
+    final code = invitationFrom(_code.text);
+    if (code == null) {
+      setState(
+        () => _error = 'Enter a 16-character code or trusted invitation link.',
+      );
+      return;
+    }
+    final owner = _client!.auth.currentUser?.id;
+    const missing = 'Code unavailable or expired. Wait and try again.';
+    String? name;
+    await _run(() async {
+      final preview = await _client!.rpc<Map<String, dynamic>>(
+        'preview_invite',
+        params: {'code': code},
+      );
+      name = preview['name'] as String?;
+      if (name == null) _error = missing;
+    });
+    if (!mounted || name == null || owner != _client!.auth.currentUser?.id) {
       return;
     }
     if (!await _confirm(
-      'Connect with this person?',
-      'Only use a code from someone you trust. You’ll share your display names and reveal each day’s online answers once you both respond.',
+      'Connect with \u2068$name\u2069?',
+      'Confirm the name with your partner separately. You’ll share your online names and any content you add to this space. Daily answers appear only after both of you reply.',
       'Connect',
     )) {
       return;
@@ -385,14 +508,27 @@ class _ConnectScreenState extends State<ConnectScreen>
         params: {'code': code},
       );
       if (!joined) {
-        _error = 'Code unavailable or expired. Wait and try again.';
+        _error = missing;
         return;
       }
       await _refresh();
     });
   }
 
-  Future<bool> _confirm(String title, String body, String action) async {
+  Future<void> _open(Widget screen) async {
+    await Navigator.push<void>(
+      context,
+      MaterialPageRoute(builder: (_) => screen),
+    );
+    if (mounted && _client!.auth.currentUser != null) await _run(_refresh);
+  }
+
+  Future<bool> _confirm(
+    String title,
+    String body,
+    String action, {
+    bool allowGuest = false,
+  }) async {
     final owner = _client!.auth.currentUser?.id;
     final confirmed =
         await showDialog<bool>(
@@ -415,7 +551,7 @@ class _ConnectScreenState extends State<ConnectScreen>
         false;
     return mounted &&
         confirmed &&
-        owner != null &&
+        (allowGuest || owner != null) &&
         owner == _client!.auth.currentUser?.id;
   }
 
@@ -424,7 +560,7 @@ class _ConnectScreenState extends State<ConnectScreen>
     final action = block ? 'Block' : 'Disconnect';
     if (!await _confirm(
       '$action ${status['partner']}?',
-      'You’ll both lose access to this shared online space. Offline data on this device stays here.${block ? ' You won’t be able to pair these two accounts again.' : ''}',
+      'You’ll permanently lose your shared online answers, notes, games, plans and photos together. Offline data on this device stays here.${block ? ' You won’t be able to pair these two accounts again.' : ''}',
       action,
     )) {
       return;
@@ -506,9 +642,26 @@ class _ConnectScreenState extends State<ConnectScreen>
     return [
       _box(
         Icons.favorite_outline,
-        'Two phones, one question',
+        'Stay close on two phones',
         'Pair with your partner to answer at your own pace. Your offline memories, answers and XP stay on this device.',
       ),
+      if (_pendingInvite != null)
+        const Text(
+          'Invitation received. Sign in to review your partner’s name before you connect.',
+        ),
+      if (_page == _Page.login && oauthRedirect() != null) ...[
+        if (googleOAuth)
+          OutlinedButton(
+            onPressed: () => _run(() => _oauth(OAuthProvider.google)),
+            child: const Text('Continue with Google'),
+          ),
+        if (appleOAuth)
+          OutlinedButton.icon(
+            onPressed: () => _run(() => _oauth(OAuthProvider.apple)),
+            icon: const Icon(Icons.apple),
+            label: const Text('Continue with Apple'),
+          ),
+      ],
       if (_page == _Page.confirm)
         const Text(
           'Check your inbox for a confirmation link. Open it, then come back here to sign in.',
@@ -598,27 +751,12 @@ class _ConnectScreenState extends State<ConnectScreen>
       _box(
         Icons.link_rounded,
         'Invite your partner',
-        'Give your code only to your partner. The first person who uses it will see your display name and share your daily questions.',
+        'Anyone with your code can preview your display name. Only give it to your partner. The first person who redeems it joins your space.',
       ),
       if (invitation == null)
         _action('Create a single-use code', _invite)
-      else ...[
-        SelectableText(
-          invitation,
-          style: Theme.of(context).textTheme.titleLarge?.copyWith(
-            fontWeight: FontWeight.w900,
-            letterSpacing: 1,
-          ),
-          textAlign: TextAlign.center,
-        ),
-        const Text(
-          'Expires after 24 hours. Keep this screen open for automatic updates.',
-        ),
-        _action('Copy invitation code', () async {
-          await Clipboard.setData(ClipboardData(text: invitation));
-          _message = 'Code copied. Share it privately.';
-        }),
-      ],
+      else
+        InvitationCard(code: invitation),
       TextButton(
         onPressed: () => _run(() async {
           await _client!.rpc('cancel_invite');
@@ -633,13 +771,16 @@ class _ConnectScreenState extends State<ConnectScreen>
         controller: _code,
         autocorrect: false,
         enableSuggestions: false,
-        maxLength: 24,
         textCapitalization: TextCapitalization.characters,
-        decoration: const InputDecoration(
-          labelText: 'Partner’s invitation code',
-        ),
+        decoration: const InputDecoration(labelText: 'Partner’s code or link'),
       ),
       OutlinedButton(onPressed: _join, child: const Text('Join your partner')),
+      if (canScan)
+        OutlinedButton.icon(
+          onPressed: _scan,
+          icon: const Icon(Icons.qr_code_scanner),
+          label: const Text('Scan a QR code'),
+        ),
     ];
   }
 
@@ -651,6 +792,13 @@ class _ConnectScreenState extends State<ConnectScreen>
         Icons.favorite_rounded,
         '${status['display_name']} & ${status['partner']}',
         '${status['xp']} shared XP  •  Online daily question',
+      ),
+      FilledButton.icon(
+        onPressed: () => _open(
+          DistanceScreen(client: _client!, expectedCouple: status['couple_id']),
+        ),
+        icon: const Icon(Icons.sports_esports_rounded),
+        label: const Text('Play & stay close'),
       ),
       _title(questions[status['question_id'] as int].text),
       if (both) ...[
@@ -720,6 +868,26 @@ class _ConnectScreenState extends State<ConnectScreen>
           child: Text('Edit name · ${status['display_name']}'),
         ),
       ],
+      OutlinedButton.icon(
+        onPressed: () => _open(CommunityScreen(client: _client!)),
+        icon: const Icon(Icons.event_available),
+        label: const Text('Events, content & support'),
+      ),
+      OutlinedButton.icon(
+        onPressed: () => _open(CloudCupid(client: _client!)),
+        icon: const Icon(Icons.auto_awesome),
+        label: const Text('Cloud Cupid'),
+      ),
+      OutlinedButton.icon(
+        onPressed: () => _open(PartnerAlerts(client: _client!)),
+        icon: const Icon(Icons.notifications_none_rounded),
+        label: const Text('Partner notifications'),
+      ),
+      OutlinedButton.icon(
+        onPressed: () => _open(BillingScreen(client: _client!)),
+        icon: const Icon(Icons.workspace_premium),
+        label: const Text('HugShuffle Plus & packs'),
+      ),
       TextButton(
         onPressed: () => _run(_logout),
         child: Text('Sign out · ${_client!.auth.currentUser?.email ?? ''}'),
@@ -749,9 +917,17 @@ class _ConnectScreenState extends State<ConnectScreen>
   @override
   Widget build(BuildContext context) {
     final online = _client?.auth.currentUser != null;
+    final canGoBack = Navigator.of(context).canPop();
     return Scaffold(
       appBar: AppBar(
         title: const Text('Play apart'),
+        leading: canGoBack
+            ? null
+            : IconButton(
+                tooltip: 'Home',
+                icon: const Icon(Icons.home_rounded),
+                onPressed: () => context.go('/'),
+              ),
         actions: [
           if (online)
             IconButton(
@@ -793,7 +969,9 @@ class _ConnectScreenState extends State<ConnectScreen>
                         'Online pairing needs a Supabase project. For setup, see AUTH.md and rebuild with SUPABASE_URL and SUPABASE_ANON_KEY.',
                       ),
                       FilledButton(
-                        onPressed: () => Navigator.of(context).pop(),
+                        onPressed: () => canGoBack
+                            ? Navigator.of(context).pop()
+                            : context.go('/'),
                         child: const Text('Back to one-phone play'),
                       ),
                     ] else ...[

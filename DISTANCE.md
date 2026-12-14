@@ -1,0 +1,28 @@
+# Play & stay close
+
+This optional online area uses a confirmed Supabase email or OAuth session. Follow [AUTH.md](AUTH.md) to configure authentication. Apply all migrations in timestamp order to an isolated Supabase project. Open separate browser profiles or two devices, sign in as different adults, pair by invitation and open **Play & stay close**.
+
+## Games
+
+All twenty game types are available through turn-based sessions. One game may be active per couple. Start a game or rematch from the lobby. Return from another device after signing in to resume submitted turns. Unsubmitted game input remains in working memory and is lost when leaving a game.
+
+- The app requests the current state every eight seconds while active, on resume, after changes and on manual refresh. This is asynchronous play. Drawings are submitted as a single turn.
+- The database selects the deck and the active player, validates each turn and computes the score. Only public clues, the player's own assigned clue, completed turns and the submitted flag are returned. Stories share each sentence immediately. Ranking, sketch and memory guesses use case-insensitive exact matches. Compare answers together even when wording differs.
+- Finishing the first remote game of each UTC day awards the pair 20 shared XP. The server retains twelve completed games. Ending an unfinished game removes that game for both players. Neither player is penalized.
+
+## Postcards and plans
+
+Tap a quick gesture to send it immediately. For longer notes, dates, letters, playlists, time capsules or memories, select **Write a postcard** or **Plan time together**. Confirm the content before sharing. Photos are re-encoded as small PNGs, kept on the server and fetched only on request. The server allows forty messages, six photos and ten sends per minute per author. Remove a sent item to free room. The recipient can react after delivery.
+
+Enter times in the device's local time zone. The app sends UTC timestamps and renders each event in the viewing device's time zone. A shared availability update includes the sender's current UTC offset so their partner can see an approximate local clock. The offset stays fixed across travel or daylight-saving changes until the sender shares an update. No location permission or background presence tracking is used. Scheduled messages remain visible to their author and the trusted database until release.
+
+## Recovery and privacy
+
+- After loading a pairing, a user can explicitly save one encrypted draft for that account and pair, including a small photo, even during a connection interruption. Choose a unique passphrase. The local Hive record uses the journal encryption scheme and is excluded from shared exports.
+- Reconnect and select **Open encrypted draft** to inspect, edit and confirm it. The app never automatically submits a draft. Successful delivery of an opened draft removes that saved copy. Discard it manually before disconnecting to remove it without sending. Local erasure also clears it.
+- When a send times out, inspect the refreshed inbox before retrying. A server may have accepted the original submission. The app keeps unconfirmed input in memory until leaving the page or manually replacing it.
+- Pair changes prevent access to older pairings. Disconnecting clears the shared server space. It cannot recall downloads or third-party backups. Content is accessible to trusted database operators. Use consenting adults and non-sensitive sample data until staging and security reviews are complete.
+
+## Verification
+
+Run `flutter test test/distance_test.dart` for the mocked HTTP path. Run [distance.sql](supabase/tests/distance.sql) on a disposable, migrated PostgreSQL database for all game modes, turn secrecy, scoped access, mailbox visibility, XP limits and cleanup. Before release use two staging accounts to check email/OAuth, reconnection, delivery timing across time zones, camera and gallery permissions, and interrupted uploads.

@@ -5,25 +5,41 @@ The one-device game runs without a server. **Play apart** uses Supabase Auth and
 ## Set up a test project
 
 1. Create a dedicated, isolated Supabase test project. The deletion function removes the caller's **entire Auth account for this project**. Never run these migrations on a project shared with another product.
-2. In the SQL editor as the database owner, run the complete contents of [the couples migration](supabase/migrations/20261213000100_couples.sql), then [the account migration](supabase/migrations/20261213000200_account.sql). Each file is transactional and should run once. For a project managed with Supabase CLI, apply the versioned migrations through your usual migration workflow instead.
+2. Apply all [versioned migrations](supabase/migrations/) in ascending filename order using the Supabase CLI or run each complete file once in the SQL editor as database owner. Stop on the first error. For existing installations compare migration history and review any changed files before upgrading. The numbering skips 008.
 3. Leave only the intended API schemas exposed. Never expose `hugshuffle_private`, publish its tables to Realtime, or grant app users direct access. Disable anonymous sign-ins, require email confirmation, and configure sign-in limits, abuse protection and rate limits at the gateway. Avoid logging SQL parameters, access tokens and request bodies.
 4. Follow [AUTH.md](AUTH.md) for email templates, build settings, and a two-account acceptance test. Only the public URL and publishable key go into Flutter.
 
-## API contract
+## Migration sequence
 
-Authenticated calls use the user ID from the access token. No app RPC accepts a user ID or an XP amount. Each function uses a fixed, empty search path with schema-qualified application objects. The table owner runs these checks inside security-definer functions, which bypass RLS. Row security has no client policies and direct table and schema privileges are revoked as a separate safeguard.
+| File | Adds |
+| --- | --- |
+| [001 couples](supabase/migrations/20261213000100_couples.sql) | Private schema, profiles, pairing, daily answers, XP and subscription state |
+| [002 account](supabase/migrations/20261213000200_account.sql) | Account export and deletion |
+| [003 distance](supabase/migrations/20261213000300_distance.sql) | [Remote games, postcards and attachments](DISTANCE.md) and expanded export |
+| [004 billing](supabase/migrations/20261213000400_billing.sql) | [Purchase events, customer IDs and packs](MONETIZATION.md) |
+| [005 admin](supabase/migrations/20261213000500_admin.sql) | [Staff access](ADMIN.md), support, community content, opt-in activity, referrals and expanded export |
+| [006 cupid](supabase/migrations/20261213000600_cupid.sql) | [AI usage limits and reservations](AI.md) |
+| [007 push](supabase/migrations/20261213000700_push.sql) | [Device preferences and notification queue](NOTIFICATIONS.md) |
+| [009 preview](supabase/migrations/20261213000900_preview.sql) | Invite preview before pairing |
+
+Migrations install the database objects only. Deploy each optional [Edge Function](supabase/functions/) separately following its guide. Keep service credentials server-side. Only trusted services may submit purchases, reserve AI usage, or claim and finish notification jobs. Staff use their own Auth sessions with MFA and an explicit database grant.
+
+## Core API contract
+
+Member calls identify the caller from the access token. The server calculates XP. Each function uses a fixed, empty search path with schema-qualified application objects. The table owner runs these checks inside security-definer functions, which bypass RLS. Row security has no client policies and direct table and schema privileges are revoked as a separate safeguard.
 
 | Function | Effect |
 | --- | --- |
 | `set_profile(display_name)` | Choose or change a 1–40 character name. A new account has no display name until this call. |
 | `create_invite()` | Return a random 16-character hexadecimal bearer code once. A new invitation replaces the old one. Only its SHA-256 digest is stored. |
 | `cancel_invite()` | Invalidate the caller's outstanding code. |
-| `join_couple(code)` | Return true on successful pairing. The first eligible person redeeming the code within 24 hours connects. Both invitations are consumed. False covers invalid, blocked, expired and throttled requests. Limit of 10 requests per account per 15-minute window. |
+| `preview_invite(code)` | Return the eligible inviter’s display name or an empty object. Does not consume or reserve the invitation. Preview and redemption share a limit of 10 attempts per account per 15 minutes. |
+| `join_couple(code)` | Return true on successful pairing. The first eligible person redeeming the code within 24 hours connects. Both invitations are consumed. False covers invalid, blocked, expired and throttled requests. |
 | `couple_status()` | Return the two names, couple ID, shared online XP, premium flag, UTC day, zero-based question ID, answer flags, caller's text and partner's text after reveal. Unpaired callers get null shared fields and zero shared XP. |
 | `submit_answer(question_id, answer, expected_couple, expected_day)` | Accept 1–1,500 characters once per member per UTC day. Supply the couple ID and day from status. A stale caller cannot submit to a new partner. Retrying the same text has no effect. Both answers together earn 10 XP once. |
 | `disconnect_partner(expected_couple)` | End the current pairing and delete both partners' online answers and XP for that pairing. |
 | `block_partner(expected_couple)` | Also prevent these accounts from pairing again in either direction. |
-| `export_my_data()` | Return account and profile fields, the caller's own submissions and subscription status, and shared awards. Excludes the partner's text, invite codes and access credentials. |
+| `export_my_data()` | Return account and profile fields, the caller's submissions, moves, postcards including attachments, support correspondence, activity and consent, subscription and pack status, referral flag and shared awards. Excludes the partner's text, invite codes and access credentials. |
 | `delete_my_account()` | Require a matching server session created within 10 minutes. Delete the Auth account, profile and associated state. A remaining partner becomes unpaired. |
 
 A single row per user in `profiles` prevents concurrent membership in two couples. Unique seats limit each pairing to two people. Pairing locks both profiles in order. Answer submission and disconnection lock the couple. The primary key of `xp_transactions` ensures one award even under retries. Status uses a single snapshot and returns the other person's answer only once both have submitted for that same day. This protects remote answers against another app client. Database operators remain trusted.
@@ -32,21 +48,24 @@ Keep the first 200 questions in [catalog.dart](lib/catalog.dart) in stable order
 
 ## Billing boundary
 
-A trusted service role alone can call `record_subscription(store, purchase_id, owner_id, expires, is_revoked, provider_event_at)`. A future billing worker must verify the provider signature, app identity, product, purchase chain and account binding before recording authoritative purchase state. Supported store labels are `apple`, `google`, and `web`. Use a stable original transaction ID and the latest provider event timestamp. Expiry, revocation and stale events are checked. Both members receive the current entitlement while paired, and only the buyer retains it after separation. Account deletion removes that account's entitlement record and does not cancel the store's subscription.
+The [RevenueCat webhook](supabase/functions/revenuecat-webhook/) authenticates events with a separate shared secret, checks their environment, app, store and product, then invokes the service-only `receive_purchase` RPC. This resolves the opaque customer ID, deduplicates events and routes subscription updates through `record_subscription`. The app reads `billing_status` and requests entitled content with `pack_cards`. Both members share an active subscription while paired. Separate pack purchases belong to the buyer. Account deletion removes the buyer's records without canceling store billing.
 
-There is no deployed billing worker, verified checkout, webhook or store connection. Do not accept payment until the full lifecycle is tested, including refunds, account deletion, restored purchases and store sandbox events. The online flag does not unlock offline purchases in this version.
+Follow [MONETIZATION.md](MONETIZATION.md) to verify sandbox purchases, renewals, refunds, restores, delayed events, separation and account deletion before accepting payments. SQL tests alone cannot establish live store or webhook operation.
 
 ## Regression tests
 
-Use an isolated database where you can create temporary Auth fixtures as its owner. The SQL test runs in a transaction, switches to actual client roles, verifies permissions and data separation, then rolls back. Avoid starting the test at the UTC day boundary. On an isolated Supabase test project after migration, run only the last command below.
-
-For an alternative, initialize a **fresh disposable PostgreSQL 17 cluster** and point `TEST_DATABASE_URL` at its empty database. The first command creates minimal test doubles for Supabase Auth. It must never be run on a live database or Supabase project.
+Run from the repository root with an owner connection to a **fresh disposable PostgreSQL 17 cluster**. The fixture creates cluster roles and mock Auth objects. Never run it against Supabase or a shared database. The migrations commit changes. Each SQL suite creates test identities, exercises permissions and rolls back its own changes. Avoid running across UTC midnight.
 
 ```sh
-psql "$TEST_DATABASE_URL" -v ON_ERROR_STOP=1 -f supabase/verification/local_fixture.sql
-psql "$TEST_DATABASE_URL" -v ON_ERROR_STOP=1 -f supabase/migrations/20261213000100_couples.sql
-psql "$TEST_DATABASE_URL" -v ON_ERROR_STOP=1 -f supabase/migrations/20261213000200_account.sql
-psql "$TEST_DATABASE_URL" -v ON_ERROR_STOP=1 -f supabase/tests/couples.sql
+set -eu
+: "${TEST_DATABASE_URL:?Set a connection URL for a disposable local cluster}"
+psql -X "$TEST_DATABASE_URL" -v ON_ERROR_STOP=1 -f supabase/verification/local_fixture.sql
+for migration in supabase/migrations/*.sql; do
+  psql -X "$TEST_DATABASE_URL" -v ON_ERROR_STOP=1 -f "$migration"
+done
+for suite in supabase/tests/*.sql; do
+  psql -X "$TEST_DATABASE_URL" -v ON_ERROR_STOP=1 -f "$suite"
+done
 ```
 
 For concurrency checks, use independent sessions. Have multiple accounts attempt the same invitation simultaneously and verify only one succeeds. Submit the two daily answers concurrently and confirm both statuses show 10 XP and the correct reveal. Disconnect from both sessions at once, verify one succeeds, then check the unpaired states. Test against the actual hosted gateway and Auth service before release. Local PostgreSQL does not validate email delivery, provider permissions, JWT issuance or network behavior.

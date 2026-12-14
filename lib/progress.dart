@@ -1,3 +1,5 @@
+import 'languages.dart';
+import 'share_result.dart';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
@@ -174,7 +176,7 @@ class _ProgressState extends ConsumerState<Progress> {
     final colors = Theme.of(context).colorScheme;
     final max = q.level == levels.length - 1;
     return Scaffold(
-      appBar: AppBar(title: const Text('Our progress')),
+      appBar: AppBar(title: Text(context.tr('Our progress'))),
       body: SafeArea(
         child: page([
           Container(
@@ -213,7 +215,10 @@ class _ProgressState extends ConsumerState<Progress> {
                               butter,
                             ).copyWith(letterSpacing: 1.1),
                           ),
-                          Text(levels[q.level], style: font(26, Colors.white)),
+                          Text(
+                            context.tr(levels[q.level]),
+                            style: font(26, Colors.white),
+                          ),
                         ],
                       ),
                     ),
@@ -248,17 +253,25 @@ class _ProgressState extends ConsumerState<Progress> {
                 horizontal: 18,
               ),
               leading: art('pet', 60),
-              title: Text('Visit ${q.data['pet']}', style: font(18)),
-              subtitle: const Text('Unlock new looks with XP'),
+              title: Text(
+                context.tr('Visit {name}', {'name': q.data['pet']}),
+                style: font(18),
+              ),
+              subtitle: Text(context.tr('Unlock new looks with XP')),
               trailing: const Icon(Icons.chevron_right_rounded),
               onTap: () => open(context, const Pet()),
             ),
           ),
           const SizedBox(height: 26),
-          Text('Badges  ·  $done of ${all.length}', style: font(24)),
+          Text(
+            "${context.tr('Badges')}  ·  $done / ${all.length}",
+            style: font(24),
+          ),
           const SizedBox(height: 8),
-          const Text(
-            'Earn badges on this device. Taking a break never costs you a badge.',
+          Text(
+            context.tr(
+              'Earn badges on this device. Taking a break never costs you a badge.',
+            ),
           ),
           const SizedBox(height: 10),
           Wrap(
@@ -270,7 +283,7 @@ class _ProgressState extends ConsumerState<Progress> {
                 'In progress',
               ].indexed)
                 ChoiceChip(
-                  label: Text(label.$2),
+                  label: Text(context.tr(label.$2)),
                   selected: filter == label.$1,
                   showCheckmark: false,
                   onSelected: (_) => setState(() => filter = label.$1),
@@ -322,10 +335,10 @@ class _ProgressState extends ConsumerState<Progress> {
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
-                                  Text(b.name, style: font(16)),
+                                  Text(context.tr(b.name), style: font(16)),
                                   const SizedBox(height: 4),
                                   Text(
-                                    b.detail,
+                                    context.tr(b.detail),
                                     style: font(
                                       14,
                                       colors.onSurfaceVariant,
@@ -344,18 +357,35 @@ class _ProgressState extends ConsumerState<Progress> {
                               ),
                             ),
                             const SizedBox(width: 6),
-                            Icon(
-                              b.unlocked
-                                  ? Icons.check_circle_rounded
-                                  : Icons.lock_outline_rounded,
-                              size: 19,
-                              color: b.unlocked
-                                  ? colors.primary
-                                  : colors.onSurfaceVariant,
-                              semanticLabel: b.unlocked
-                                  ? 'Unlocked'
-                                  : 'In progress',
-                            ),
+                            if (b.unlocked)
+                              IconButton(
+                                tooltip: context.tr('Share badge'),
+                                onPressed: () => open(
+                                  context,
+                                  ResultCard(
+                                    title: context.tr(b.name),
+                                    detail: context.tr('Badge unlocked!'),
+                                  ),
+                                ),
+                                icon: Icon(
+                                  Icons.ios_share_rounded,
+                                  size: 20,
+                                  color: colors.primary,
+                                ),
+                              )
+                            else
+                              Icon(
+                                b.unlocked
+                                    ? Icons.check_circle_rounded
+                                    : Icons.lock_outline_rounded,
+                                size: 19,
+                                color: b.unlocked
+                                    ? colors.primary
+                                    : colors.onSurfaceVariant,
+                                semanticLabel: b.unlocked
+                                    ? 'Unlocked'
+                                    : 'In progress',
+                              ),
                           ],
                         ),
                       ], pad: 16),
@@ -407,7 +437,7 @@ class _PetState extends ConsumerState<Pet> {
       context: context,
       builder: (context) => StatefulBuilder(
         builder: (context, update) => AlertDialog(
-          title: const Text('Name your bear'),
+          title: Text(context.tr('Name your bear')),
           scrollable: true,
           content: TextFormField(
             initialValue: name,
@@ -419,13 +449,13 @@ class _PetState extends ConsumerState<Pet> {
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(context),
-              child: const Text('Cancel'),
+              child: Text(context.tr('Cancel')),
             ),
             FilledButton(
               onPressed: name.isEmpty
                   ? null
                   : () => Navigator.pop(context, name),
-              child: const Text('Save'),
+              child: Text(context.tr('Save')),
             ),
           ],
         ),
@@ -465,7 +495,7 @@ class _PetState extends ConsumerState<Pet> {
     Widget picks(String title, String key, List<_Look> looks) => Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(title, style: font(18)),
+        Text(context.tr(title), style: font(18)),
         const SizedBox(height: 6),
         Wrap(
           spacing: 8,
@@ -498,7 +528,7 @@ class _PetState extends ConsumerState<Pet> {
       ],
     );
     return Scaffold(
-      appBar: AppBar(title: const Text('Our bear')),
+      appBar: AppBar(title: Text(context.tr('Our bear'))),
       body: SafeArea(
         child: page([
           Row(
@@ -613,7 +643,7 @@ class _PetState extends ConsumerState<Pet> {
           ),
           const SizedBox(height: 20),
           panel(context, [
-            Text('Make it yours', style: font(22)),
+            Text(context.tr('Make it yours'), style: font(22)),
             const SizedBox(height: 6),
             Text(
               stage < 3

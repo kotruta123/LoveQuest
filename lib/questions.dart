@@ -1,3 +1,4 @@
+import 'languages.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -5,15 +6,30 @@ import 'catalog.dart';
 import 'store.dart';
 import 'ui.dart';
 
-void ask(BuildContext context, String text, {bool daily = false, Map? past}) {
-  open(context, _Question(text, daily, past));
+void ask(
+  BuildContext context,
+  String text, {
+  bool daily = false,
+  Map? past,
+  String? source,
+}) {
+  open(
+    context,
+    _Question(
+      daily ? context.tr(text) : text,
+      daily,
+      past,
+      daily ? text : source,
+    ),
+  );
 }
 
 class _Question extends ConsumerStatefulWidget {
   final String text;
   final bool daily;
   final Map? past;
-  const _Question(this.text, this.daily, this.past);
+  final String? source;
+  const _Question(this.text, this.daily, this.past, this.source);
   @override
   ConsumerState<_Question> createState() => _QuestionState();
 }
@@ -45,7 +61,7 @@ class _QuestionState extends ConsumerState<_Question> {
   void lock(Quest q) {
     final text = field.text.trim();
     if (text.isEmpty) {
-      note('Write a few words to continue.');
+      note(context.tr('Write a few words to continue.'));
       return;
     }
     field.clear();
@@ -59,6 +75,7 @@ class _QuestionState extends ConsumerState<_Question> {
         'id': DateTime.now().microsecondsSinceEpoch.toString(),
         'date': date,
         'text': widget.text,
+        if (widget.source != null) 'source': widget.source,
         'a': q.a,
         'b': q.b,
         'one': first,
@@ -83,7 +100,9 @@ class _QuestionState extends ConsumerState<_Question> {
     final saved = (q.data['memories'] as List).any((m) => m['id'] == id);
     return Scaffold(
       appBar: AppBar(
-        title: Text(widget.daily ? 'Daily question' : 'Conversation'),
+        title: Text(
+          context.tr(widget.daily ? 'Daily question' : 'Conversation'),
+        ),
       ),
       body: SafeArea(
         child: page([
@@ -119,7 +138,9 @@ class _QuestionState extends ConsumerState<_Question> {
             const SizedBox(height: 20),
             FilledButton.icon(
               icon: Icon(saved ? Icons.check : Icons.bookmark_add_outlined),
-              label: Text(saved ? 'In your scrapbook' : 'Save as a memory'),
+              label: Text(
+                context.tr(saved ? 'In your scrapbook' : 'Save as a memory'),
+              ),
               onPressed: saved
                   ? null
                   : () {
@@ -136,26 +157,33 @@ class _QuestionState extends ConsumerState<_Question> {
             ),
             TextButton(
               onPressed: () => Navigator.pop(context),
-              child: const Text('Done'),
+              child: Text(context.tr('Done')),
             ),
           ] else if (pass) ...[
             Text(
-              'Pass the device to ${q.b}',
+              context.tr('Pass the device to {name}', {'name': q.b}),
               style: font(22),
               textAlign: TextAlign.center,
             ),
             const SizedBox(height: 12),
-            const Text(
-              'The first answer is hidden. You’ll see both after your turn.',
+            Text(
+              context.tr(
+                'The first answer is hidden. You’ll see both after your turn.',
+              ),
               textAlign: TextAlign.center,
             ),
             const SizedBox(height: 24),
             FilledButton(
               onPressed: () => setState(() => ready = true),
-              child: Text('I’m ${q.b}'),
+              child: Text(context.tr('I’m {name}', {'name': q.b})),
             ),
           ] else ...[
-            Text('${first == null ? q.a : q.b}, your turn', style: font(18)),
+            Text(
+              context.tr('{name}, your turn', {
+                'name': first == null ? q.a : q.b,
+              }),
+              style: font(18),
+            ),
             const SizedBox(height: 14),
             TextField(
               key: ValueKey(ready),
@@ -165,23 +193,29 @@ class _QuestionState extends ConsumerState<_Question> {
               maxLength: 800,
               enableSuggestions: false,
               autocorrect: false,
-              decoration: const InputDecoration(hintText: 'Write your answer…'),
+              decoration: InputDecoration(
+                hintText: context.tr('Write your answer…'),
+              ),
             ),
             const SizedBox(height: 10),
             FilledButton(
               onPressed: () => lock(q),
               child: Text(
-                first == null ? 'Hide & pass' : 'Reveal both answers',
+                context.tr(
+                  first == null ? 'Hide & pass' : 'Reveal both answers',
+                ),
               ),
             ),
             const SizedBox(height: 12),
-            const Text(
-              'Both answers stay in your shared history on this device. Leaving before the reveal discards this round.',
+            Text(
+              context.tr(
+                'Both answers stay in your shared history on this device. Leaving before the reveal discards this round.',
+              ),
               textAlign: TextAlign.center,
             ),
             TextButton(
               onPressed: () => Navigator.pop(context),
-              child: const Text('Skip for now'),
+              child: Text(context.tr('Skip for now')),
             ),
           ],
         ], width: 540),
@@ -216,19 +250,19 @@ class _LibraryState extends ConsumerState<Library> {
               (filter == 'All' ||
                   e.category == filter ||
                   filter == 'Favorites' && likes.contains(e.text)) &&
-              e.text.toLowerCase().contains(search),
+              context.tr(e.text).toLowerCase().contains(search),
         )
         .toList();
     return DefaultTabController(
       length: 3,
       child: Scaffold(
         appBar: AppBar(
-          title: const Text('Question library'),
-          bottom: const TabBar(
+          title: Text(context.tr('Question library')),
+          bottom: TabBar(
             tabs: [
-              Tab(text: 'Browse'),
-              Tab(text: 'History'),
-              Tab(text: 'Create'),
+              Tab(text: context.tr('Browse')),
+              Tab(text: context.tr('History')),
+              Tab(text: context.tr('Create')),
             ],
           ),
         ),
@@ -244,8 +278,8 @@ class _LibraryState extends ConsumerState<Library> {
                       Padding(
                         padding: const EdgeInsets.all(16),
                         child: TextField(
-                          decoration: const InputDecoration(
-                            hintText: 'Search questions',
+                          decoration: InputDecoration(
+                            hintText: context.tr('Search questions'),
                             prefixIcon: Icon(Icons.search_rounded),
                           ),
                           onChanged: (s) =>
@@ -266,7 +300,7 @@ class _LibraryState extends ConsumerState<Library> {
                               Padding(
                                 padding: const EdgeInsets.only(right: 8),
                                 child: ChoiceChip(
-                                  label: Text(category),
+                                  label: Text(context.tr(category)),
                                   selected: category == filter,
                                   onSelected: (_) =>
                                       setState(() => filter = category),
@@ -277,8 +311,10 @@ class _LibraryState extends ConsumerState<Library> {
                       ),
                       Expanded(
                         child: items.isEmpty
-                            ? const Center(
-                                child: Text('No questions here yet.'),
+                            ? Center(
+                                child: Text(
+                                  context.tr('No questions here yet.'),
+                                ),
                               )
                             : ListView.builder(
                                 itemCount: items.length,
@@ -286,13 +322,20 @@ class _LibraryState extends ConsumerState<Library> {
                                   final e = items[i];
                                   final liked = likes.contains(e.text);
                                   return ListTile(
-                                    title: Text(e.text, style: font(16)),
-                                    subtitle: Text(e.category),
-                                    onTap: () => ask(context, e.text),
+                                    title: Text(
+                                      context.tr(e.text),
+                                      style: font(16),
+                                    ),
+                                    subtitle: Text(context.tr(e.category)),
+                                    onTap: () => ask(
+                                      context,
+                                      context.tr(e.text),
+                                      source: e.text,
+                                    ),
                                     trailing: IconButton(
                                       tooltip: liked
-                                          ? 'Unfavorite'
-                                          : 'Favorite',
+                                          ? context.tr('Unfavorite')
+                                          : context.tr('Favorite'),
                                       icon: Icon(
                                         liked
                                             ? Icons.favorite
@@ -313,9 +356,11 @@ class _LibraryState extends ConsumerState<Library> {
                     ],
                   ),
                   history.isEmpty
-                      ? const Center(
+                      ? Center(
                           child: Text(
-                            'Your revealed answers will appear here.',
+                            context.tr(
+                              'Your revealed answers will appear here.',
+                            ),
                           ),
                         )
                       : ListView.builder(
@@ -323,18 +368,30 @@ class _LibraryState extends ConsumerState<Library> {
                           itemBuilder: (ctx, i) {
                             final e = history[i];
                             return ListTile(
-                              title: Text(e['text']),
+                              title: Text(
+                                e['source'] == null
+                                    ? e['text']
+                                    : context.tr(e['source']),
+                              ),
                               subtitle: Text(e['date']),
-                              onTap: () => ask(context, e['text'], past: e),
+                              onTap: () => ask(
+                                context,
+                                e['source'] == null
+                                    ? e['text']
+                                    : context.tr(e['source']),
+                                past: e,
+                              ),
                               trailing: IconButton(
-                                tooltip: 'Delete answers',
+                                tooltip: context.tr('Delete answers'),
                                 icon: const Icon(Icons.delete_outline),
                                 onPressed: () async {
                                   if (await confirm(
                                     context,
-                                    'Delete answers?',
-                                    'Any copies saved in Memories will remain.',
-                                    'Delete',
+                                    context.tr('Delete answers?'),
+                                    context.tr(
+                                      'Any copies saved in Memories will remain.',
+                                    ),
+                                    context.tr('Delete'),
                                   )) {
                                     history.remove(e);
                                     q.save();
@@ -345,15 +402,18 @@ class _LibraryState extends ConsumerState<Library> {
                           },
                         ),
                   page([
-                    Text('Ask each other anything', style: font(24)),
+                    Text(
+                      context.tr('Ask each other anything'),
+                      style: font(24),
+                    ),
                     const SizedBox(height: 20),
                     TextField(
                       controller: field,
                       maxLength: 180,
                       minLines: 2,
                       maxLines: 4,
-                      decoration: const InputDecoration(
-                        hintText: 'Your question…',
+                      decoration: InputDecoration(
+                        hintText: context.tr('Your question…'),
                       ),
                     ),
                     FilledButton(
@@ -362,7 +422,7 @@ class _LibraryState extends ConsumerState<Library> {
                           ask(context, field.text.trim());
                         }
                       },
-                      child: const Text('Answer together'),
+                      child: Text(context.tr('Answer together')),
                     ),
                   ]),
                 ],

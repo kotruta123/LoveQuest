@@ -4,8 +4,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:share_plus/share_plus.dart';
 
-// Only aggregate counts are accepted. Neither memories nor partner names can
-// be added to a card accidentally when a new field is added to the scrapbook.
+// Yearly recaps are limited to aggregate counts. Other share flows provide
+// a short title and public summary, with a preview before anything leaves.
 class RecapCard extends StatefulWidget {
   const RecapCard({
     super.key,
@@ -13,7 +13,17 @@ class RecapCard extends StatefulWidget {
     required this.entries,
     required this.days,
     required this.favorites,
-  });
+  }) : publicResult = null;
+  const RecapCard.result({
+    super.key,
+    required String title,
+    required String detail,
+  }) : year = 0,
+       entries = 0,
+       days = 0,
+       favorites = 0,
+       publicResult = (title, detail);
+  final (String, String)? publicResult;
   final int year;
   final int entries;
   final int days;
@@ -63,10 +73,16 @@ class _RecapCardState extends State<RecapCard> {
 
     final wide = shape == _Format.wide;
     final story = shape == _Format.story;
+    final custom = widget.publicResult;
     final center = width * (wide ? .30 : .50);
     final offset = Offset(
       width * (wide ? .76 : .50),
-      height * (wide ? .50 : .435),
+      height *
+          (wide
+              ? .50
+              : custom != null
+              ? 0.49
+              : .435),
     );
     final artWidth =
         width *
@@ -74,6 +90,8 @@ class _RecapCardState extends State<RecapCard> {
             ? .47
             : story
             ? .90
+            : custom != null
+            ? 0.54
             : .62);
     paintImage(
       canvas: canvas,
@@ -107,33 +125,98 @@ class _RecapCardState extends State<RecapCard> {
       painter.dispose();
     }
 
-    caption('HugShuffle', wide ? .19 : .085, wide ? 35 : 46, pink: true);
-    caption(
-      'Our ${widget.year}',
-      wide
-          ? .35
-          : story
-          ? .19
-          : .177,
-      wide ? 88 : 106,
-    );
-    caption(
-      '${widget.entries} ${widget.entries == 1 ? 'moment' : 'moments'} saved',
-      wide ? .52 : .696,
-      wide ? 48 : 71,
-    );
-    caption(
-      'across ${widget.days} ${widget.days == 1 ? 'day' : 'days'}',
-      wide ? .63 : .776,
-      wide ? 41 : 58,
-    );
-    caption(
-      '${widget.favorites} ${widget.favorites == 1 ? 'favorite' : 'favorites'}',
-      wide ? .78 : .88,
-      wide ? 40 : 50,
-      pink: true,
-    );
+    if (custom != null) {
+      void block(
+        String raw,
+        double y,
+        double maxHeight,
+        double size, {
+        bool accent = false,
+      }) {
+        final message = raw.replaceAll(RegExp(r'\s+'), ' ').trim();
+        for (double point = size; point >= 18; point -= 2) {
+          final painter = TextPainter(
+            textDirection: TextDirection.ltr,
+            textAlign: TextAlign.center,
+            text: TextSpan(
+              text: message,
+              style: TextStyle(
+                fontFamily: 'Nunito',
+                fontWeight: accent ? FontWeight.w800 : FontWeight.w900,
+                fontSize: point,
+                height: 1.1,
+                color: accent
+                    ? const Color(0xffa52e5c)
+                    : const Color(0xff3e2546),
+              ),
+            ),
+          )..layout(maxWidth: width * (wide ? 0.46 : .86));
+          if (painter.height <= maxHeight * height) {
+            painter.paint(
+              canvas,
+              Offset(
+                center - painter.width / 2,
+                height * y - painter.height / 2,
+              ),
+            );
+            painter.dispose();
+            return;
+          }
+          painter.dispose();
+        }
+        throw const FormatException('The caption is too long.');
+      }
 
+      caption('HugShuffle', wide ? 0.15 : .07, wide ? 36 : 44, pink: true);
+      block(
+        custom.$1,
+        wide ? 0.39 : .205,
+        wide ? 0.27 : .20,
+        wide
+            ? 68
+            : story
+            ? 98
+            : 78,
+      );
+      block(
+        custom.$2,
+        wide ? 0.72 : .805,
+        wide ? 0.29 : .225,
+        wide
+            ? 42
+            : story
+            ? 70
+            : 54,
+        accent: true,
+      );
+    } else {
+      caption('HugShuffle', wide ? .19 : .085, wide ? 35 : 46, pink: true);
+      caption(
+        'Our ${widget.year}',
+        wide
+            ? .35
+            : story
+            ? .19
+            : .177,
+        wide ? 88 : 106,
+      );
+      caption(
+        '${widget.entries} ${widget.entries == 1 ? 'moment' : 'moments'} saved',
+        wide ? .52 : .696,
+        wide ? 48 : 71,
+      );
+      caption(
+        'across ${widget.days} ${widget.days == 1 ? 'day' : 'days'}',
+        wide ? .63 : .776,
+        wide ? 41 : 58,
+      );
+      caption(
+        '${widget.favorites} ${widget.favorites == 1 ? 'favorite' : 'favorites'}',
+        wide ? .78 : .88,
+        wide ? 40 : 50,
+        pink: true,
+      );
+    }
     final picture = recorder.endRecording();
     try {
       final result = await picture.toImage(shape.width, shape.height);
@@ -155,7 +238,8 @@ class _RecapCardState extends State<RecapCard> {
 
   Future<void> share(BuildContext anchor, Uint8List image) async {
     final box = anchor.findRenderObject() as RenderBox;
-    final filename = 'hugshuffle-${widget.year}-${format.name}.png';
+    final filename =
+        'hugshuffle-${widget.publicResult == null ? widget.year : 'result'}-${format.name}.png';
     setState(() => busy = true);
     try {
       await SharePlus.instance.share(
@@ -200,6 +284,7 @@ class _RecapCardState extends State<RecapCard> {
                       onSelected: busy
                           ? null
                           : (_) => setState(() {
+                              consent = false;
                               format = item;
                               preview = render(format);
                             }),
@@ -226,8 +311,9 @@ class _RecapCardState extends State<RecapCard> {
                         png,
                         fit: BoxFit.contain,
                         height: MediaQuery.sizeOf(context).height * .45,
-                        semanticLabel:
-                            'Our ${widget.year}. ${widget.entries} moments saved across ${widget.days} days. ${widget.favorites} favorites.',
+                        semanticLabel: widget.publicResult != null
+                            ? '${widget.publicResult!.$1}. ${widget.publicResult!.$2}'
+                            : 'Our ${widget.year}. ${widget.entries} moments saved across ${widget.days} days. ${widget.favorites} favorites.',
                       ),
                       const SizedBox(height: 10),
                       Text('${format.width} × ${format.height} px'),
@@ -238,11 +324,9 @@ class _RecapCardState extends State<RecapCard> {
                             ? null
                             : (value) =>
                                   setState(() => consent = value == true),
-                        title: const Text(
-                          'We both agree to share these counts.',
-                        ),
+                        title: const Text('We both agree to share this card.'),
                         subtitle: const Text(
-                          'Names, photos and messages stay private.',
+                          'Only what you see in this preview is shared.',
                         ),
                       ),
                       Builder(

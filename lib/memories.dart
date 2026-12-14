@@ -8,6 +8,8 @@ import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 
 import 'recap_card.dart';
+import 'scrapbook_export.dart';
+import 'scrapbook_media.dart';
 
 typedef _Entry = Map<String, dynamic>;
 
@@ -37,16 +39,30 @@ _Book _book(_Entry entry) => _Book.values.firstWhere(
   orElse: () => _Book.memory,
 );
 
-bool _sealed(_Entry entry) =>
-    _book(entry) == _Book.capsule &&
-    (entry['opens'] as String).compareTo(_today) > 0;
+bool _sealed(_Entry entry) => sealedEntry(entry, DateTime.now());
+
+String _arrival(BuildContext context, String value) {
+  final time = DateTime.parse(value);
+  return '${_dateText(context, value)} at ${TimeOfDay.fromDateTime(time).format(context)}';
+}
 
 String _caption(BuildContext context, _Entry entry) {
   final labels = [
     _dateText(context, entry['date']),
     if (entry['album'] != null) entry['album'] as String,
     if (_book(entry) == _Book.letter) 'From ${entry['author']}',
-    if (_sealed(entry)) 'Opens ${_dateText(context, entry['opens'])}',
+    if (_sealed(entry) && _book(entry) == _Book.capsule)
+      canOpen(entry, DateTime.now())
+          ? 'Ready to open'
+          : 'Opens ${_dateText(context, entry['opens'])}',
+    if (_sealed(entry) && _book(entry) == _Book.letter)
+      'Arrives ${_arrival(context, entry['delivery'])}',
+    if (!_sealed(entry)) ...[
+      if (entry['location'] != null) entry['location'],
+      if (entry['voice'] != null) 'Voice',
+      if (entry['video'] != null) 'Video',
+      if (entry['reaction'] != null) entry['reaction'],
+    ],
   ];
   return labels.join('  •  ');
 }
@@ -83,10 +99,9 @@ class _MemoriesState extends State<Memories> {
   @override
   void initState() {
     super.initState();
-    // An open scrapbook should unseal capsules when the local date changes.
-    var current = _today;
-    clock = Timer.periodic(const Duration(seconds: 30), (_) {
-      if (current != _today) setState(() => current = _today);
+    // Refresh delivery badges as the local clock advances.
+    clock = Timer.periodic(const Duration(seconds: 15), (_) {
+      if (mounted) setState(() {});
     });
   }
 
@@ -129,6 +144,7 @@ class _MemoriesState extends State<Memories> {
                 ..sort(),
           original: original,
           used: used,
+          mediaUsed: mediaUsage(entries.where((e) => e != original)),
         ),
       ),
     );
@@ -149,7 +165,14 @@ class _MemoriesState extends State<Memories> {
     final outcome = await Navigator.push<String>(
       context,
       MaterialPageRoute(
-        builder: (_) => _Reader(entry: entry, onFavorite: () => toggle(entry)),
+        builder: (_) => _Reader(
+          entry: entry,
+          onFavorite: () => toggle(entry),
+          onChange: () {
+            if (mounted) setState(() {});
+            widget.save();
+          },
+        ),
       ),
     );
     if (!mounted) return;
@@ -178,7 +201,8 @@ class _MemoriesState extends State<Memories> {
             if (!_sealed(e)) e['body'],
             e['author'] ?? '',
             e['album'] ?? '',
-            e['tags'] ?? '',
+            if (!_sealed(e)) e['tags'] ?? '',
+            if (!_sealed(e)) e['location'] ?? '',
           ];
           return searchable.join(' ').toLowerCase().contains(query);
         }).toList()..sort((a, b) {
@@ -305,6 +329,17 @@ class _MemoriesState extends State<Memories> {
                           ),
                         ),
                         const SizedBox(width: 6),
+                        if (shown.any((e) => !_sealed(e)))
+                          IconButton(
+                            tooltip: 'Export filtered entries',
+                            icon: const Icon(Icons.file_download_outlined),
+                            onPressed: () => Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                builder: (_) => ScrapbookExport(items: shown),
+                              ),
+                            ),
+                          ),
                         IconButton(
                           tooltip: favorites ? 'Show all' : 'Favorites only',
                           onPressed: () =>
@@ -655,12 +690,13 @@ class _Editor extends StatefulWidget {
     required this.names,
     required this.albums,
     required this.used,
+    required this.mediaUsed,
   });
   final _Book book;
   final _Entry? original;
   final List<String> names;
   final List<String> albums;
-  final int used;
+  final int used, mediaUsed;
 
   @override
   State<_Editor> createState() => _EditorState();
@@ -672,6 +708,13 @@ class _EditorState extends State<_Editor> {
   late final body = TextEditingController(text: widget.original?['body']);
   late final album = TextEditingController(text: widget.original?['album']);
   late final tags = TextEditingController(text: widget.original?['tags']);
+  late final location = TextEditingController(
+    text: widget.original?['location'],
+  );
+  late String? voice = widget.original?['voice'];
+  late String? video = widget.original?['video'];
+  late String? videoType = widget.original?['videoType'];
+  String? delivery;
   late String date = widget.original?['date'] ?? _today;
   late String author = widget.original?['author'] ?? widget.names.first;
   late String? photo = widget.original?['photo'];
@@ -681,6 +724,7 @@ class _EditorState extends State<_Editor> {
 
   @override
   void dispose() {
+    location.dispose();
     album.dispose();
     tags.dispose();
     title.dispose();
@@ -723,6 +767,86 @@ class _EditorState extends State<_Editor> {
     }
   }
 
+  Future<void> pickVideo() async {
+    final allowed = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Add a short video?'),
+        content: const Text(
+          'Choose a clip up to 30 seconds and 5 MB. Keep everyone’s permission in mind. Original video files can contain location or other metadata. This clip stays on this device unless you export all local data.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: const Text('Cancel'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(ctx, true),
+            child: const Text('Choose video'),
+          ),
+        ],
+      ),
+    );
+    if (!mounted || allowed != true) return;
+    setState(() => loading = true);
+    try {
+      final clip = await pickClip(
+        mediaLimit - widget.mediaUsed - attachmentSize(voice),
+      );
+      if (clip != null && mounted) {
+        setState(() {
+          video = clip.bytes;
+          videoType = clip.mime;
+        });
+      }
+    } on FormatException catch (e) {
+      if (mounted) error(e.message);
+    } catch (_) {
+      if (mounted) error('This clip cannot be played. Try a short MP4 video.');
+    } finally {
+      if (mounted) setState(() => loading = false);
+    }
+  }
+
+  Future<void> recordVoice() async {
+    final note = await showDialog<String>(
+      context: context,
+      builder: (_) => const RecordSheet(),
+    );
+    if (!mounted || note == null) return;
+    if (widget.mediaUsed + attachmentSize(note) + attachmentSize(video) >
+        mediaLimit) {
+      error(
+        'The 8 MB audio and video library is full. Remove a clip and retry.',
+      );
+      return;
+    }
+    setState(() => voice = note);
+  }
+
+  Future<void> scheduleLetter() async {
+    final now = DateTime.now();
+    final selected = await showDatePicker(
+      context: context,
+      helpText: 'Deliver locally on',
+      initialDate: now.add(const Duration(days: 1)),
+      firstDate: now,
+      lastDate: DateTime(now.year + 100),
+    );
+    if (!mounted || selected == null) return;
+    final time = await showTimePicker(
+      context: context,
+      initialTime: const TimeOfDay(hour: 9, minute: 0),
+    );
+    if (!mounted || time == null) return;
+    final when = selected.copyWith(hour: time.hour, minute: time.minute);
+    if (!when.isAfter(DateTime.now())) {
+      error('Choose a future delivery time.');
+      return;
+    }
+    setState(() => delivery = when.toIso8601String());
+  }
+
   Future<void> chooseDate() async {
     final now = DateTime.now();
     final tomorrow = DateTime(now.year, now.month, now.day + 1);
@@ -762,6 +886,13 @@ class _EditorState extends State<_Editor> {
       'title': title.text.trim(),
       'body': body.text.trim(),
       'photo': photo,
+      'video': video,
+      'videoType': videoType,
+      'voice': voice,
+      if (!capsule && !letter)
+        'location': location.text.trim().isEmpty ? null : location.text.trim(),
+      if (letter) 'delivery': delivery,
+      if (capsule) 'opened': false,
       if (!capsule && !letter)
         'album': album.text.trim().isEmpty ? null : album.text.trim(),
       if (!capsule && !letter) 'tags': tags.text.trim(),
@@ -864,6 +995,26 @@ class _EditorState extends State<_Editor> {
                                           'I see how much effort you put into ',
                                         ),
                                         (
+                                          'Birthday',
+                                          'This year I hope you get to ',
+                                        ),
+                                        (
+                                          'Good morning',
+                                          'Before your day gets busy, I want you to know ',
+                                        ),
+                                        (
+                                          'Good night',
+                                          'Before I fall asleep, I keep thinking about ',
+                                        ),
+                                        (
+                                          'Valentine',
+                                          'Today I want to celebrate the way you ',
+                                        ),
+                                        (
+                                          'Apology',
+                                          'I’m sorry for how I handled ',
+                                        ),
+                                        (
                                           'Long distance',
                                           'When we meet again, the very first thing I want to do is ',
                                         ),
@@ -894,8 +1045,11 @@ class _EditorState extends State<_Editor> {
                       ),
                       textCapitalization: TextCapitalization.sentences,
                       validator: (value) =>
-                          (value ?? '').trim().isEmpty && photo == null
-                          ? 'Write a few words or add a photo.'
+                          (value ?? '').trim().isEmpty &&
+                              photo == null &&
+                              voice == null &&
+                              video == null
+                          ? 'Write a few words or attach something.'
                           : null,
                     ),
                     if (!capsule && !letter) ...[
@@ -932,6 +1086,35 @@ class _EditorState extends State<_Editor> {
                           hintText: 'Picnic, summer, lakeside',
                         ),
                       ),
+                      const SizedBox(height: 8),
+                      TextField(
+                        controller: location,
+                        maxLength: 70,
+                        decoration: const InputDecoration(
+                          labelText: 'Place label (optional)',
+                          hintText: 'Our favorite café',
+                        ),
+                      ),
+                    ],
+                    if (letter) ...[
+                      OutlinedButton.icon(
+                        icon: const Icon(Icons.schedule_send_outlined),
+                        onPressed: scheduleLetter,
+                        label: Text(
+                          delivery == null
+                              ? 'Schedule delivery'
+                              : 'Delivers ${_arrival(context, delivery!)}',
+                        ),
+                      ),
+                      if (delivery != null) ...[
+                        const Text(
+                          'The title and sender remain visible. Contents appear here at the selected local time. The clock and device files can be changed.',
+                        ),
+                        TextButton(
+                          onPressed: () => setState(() => delivery = null),
+                          child: const Text('Remove schedule'),
+                        ),
+                      ],
                     ],
                     if (!letter)
                       OutlinedButton.icon(
@@ -968,6 +1151,47 @@ class _EditorState extends State<_Editor> {
                         label: Text(loading ? 'Preparing photo…' : 'Add photo'),
                         onPressed: loading ? null : pickPhoto,
                       ),
+                    const SizedBox(height: 8),
+                    if (voice != null) ...[
+                      VoicePlayer(key: ObjectKey(voice), voice: voice!),
+                      TextButton(
+                        onPressed: loading
+                            ? null
+                            : () => setState(() => voice = null),
+                        child: const Text('Remove voice note'),
+                      ),
+                    ] else
+                      OutlinedButton.icon(
+                        onPressed: loading ? null : recordVoice,
+                        icon: const Icon(Icons.mic_none_rounded),
+                        label: const Text('Add voice note'),
+                      ),
+                    if (video != null) ...[
+                      ClipViewer(
+                        key: ObjectKey(video),
+                        video: video!,
+                        type: videoType!,
+                      ),
+                      TextButton(
+                        onPressed: loading
+                            ? null
+                            : () => setState(() {
+                                video = null;
+                                videoType = null;
+                              }),
+                        child: const Text('Remove video'),
+                      ),
+                    ] else
+                      OutlinedButton.icon(
+                        onPressed: loading ? null : pickVideo,
+                        icon: const Icon(Icons.video_library_outlined),
+                        label: const Text('Add short video'),
+                      ),
+                    const SizedBox(height: 10),
+                    Text(
+                      '${((mediaLimit - widget.mediaUsed - attachmentSize(voice) - attachmentSize(video)) / 1000000).toStringAsFixed(2)} MB available for recordings and video.',
+                      style: theme.textTheme.bodySmall,
+                    ),
                     const SizedBox(height: 10),
                     Text(
                       capsule
@@ -998,7 +1222,12 @@ const _papers = [
 ];
 
 class _Reader extends StatefulWidget {
-  const _Reader({required this.entry, required this.onFavorite});
+  const _Reader({
+    required this.entry,
+    required this.onChange,
+    required this.onFavorite,
+  });
+  final VoidCallback onChange;
   final _Entry entry;
   final VoidCallback onFavorite;
 
@@ -1007,6 +1236,24 @@ class _Reader extends StatefulWidget {
 }
 
 class _ReaderState extends State<_Reader> {
+  Timer? clock;
+  @override
+  void initState() {
+    super.initState();
+    if (_sealed(widget.entry)) {
+      clock = Timer.periodic(const Duration(seconds: 15), (_) {
+        if (mounted) setState(() {});
+        if (!_sealed(widget.entry)) clock?.cancel();
+      });
+    }
+  }
+
+  @override
+  void dispose() {
+    clock?.cancel();
+    super.dispose();
+  }
+
   Future<void> confirmDelete() async {
     final ok = await showDialog<bool>(
       context: context,
@@ -1053,7 +1300,7 @@ class _ReaderState extends State<_Reader> {
             ),
             onPressed: () => setState(widget.onFavorite),
           ),
-          if (book != _Book.capsule)
+          if (book != _Book.capsule && !locked)
             IconButton(
               onPressed: () => Navigator.pop(context, 'edit'),
               tooltip: 'Edit',
@@ -1104,14 +1351,38 @@ class _ReaderState extends State<_Reader> {
                         _caption(context, entry),
                         style: TextStyle(color: color),
                       ),
-                      if (entry['tags'] != null && entry['tags'] != '')
+                      if (!locked &&
+                          entry['tags'] != null &&
+                          entry['tags'] != '')
                         Text(entry['tags'], style: theme.textTheme.bodySmall),
                       const Divider(height: 36),
-                      if (locked)
-                        Text(
-                          'Sealed until ${_dateText(context, entry['opens'])}. Come back together to read your message.',
-                        )
-                      else ...[
+                      if (locked) ...[
+                        if (letter)
+                          Text(
+                            'This letter arrives here on ${_arrival(context, entry['delivery'])}.',
+                            style: TextStyle(color: color),
+                          )
+                        else if (canOpen(entry, DateTime.now()))
+                          FilledButton.icon(
+                            icon: const Icon(Icons.lock_open_rounded),
+                            label: const Text('We’re ready · Open together'),
+                            onPressed: () => setState(() {
+                              entry['opened'] = true;
+                              widget.onChange();
+                            }),
+                          )
+                        else
+                          Text(
+                            'Sealed until ${_dateText(context, entry['opens'])}. ${DateTime.parse(entry['opens']).difference(DateTime.now()).inDays} full days to go. Come back together to read your message.',
+                          ),
+                      ] else ...[
+                        if (entry['video'] != null)
+                          ClipViewer(
+                            video: entry['video'],
+                            type: entry['videoType'],
+                          ),
+                        if (entry['voice'] != null)
+                          VoicePlayer(voice: entry['voice']),
                         if (entry['photo'] != null) ...[
                           ClipRRect(
                             borderRadius: BorderRadius.circular(16),
@@ -1136,6 +1407,25 @@ class _ReaderState extends State<_Reader> {
                     ],
                   ),
                 ),
+                if (!locked)
+                  Wrap(
+                    spacing: 8,
+                    alignment: WrapAlignment.center,
+                    children: [
+                      for (final reaction in ['❤️', '🥰', '😂', '✨', '🤗'])
+                        ChoiceChip(
+                          label: Text(
+                            reaction,
+                            style: const TextStyle(fontSize: 21),
+                          ),
+                          selected: entry['reaction'] == reaction,
+                          onSelected: (on) => setState(() {
+                            entry['reaction'] = on ? reaction : null;
+                            widget.onChange();
+                          }),
+                        ),
+                    ],
+                  ),
               ],
             ),
           ),

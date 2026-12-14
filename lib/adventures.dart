@@ -1,3 +1,5 @@
+import 'package:intl/intl.dart';
+import 'languages.dart';
 import 'package:flutter/material.dart';
 
 import 'catalog.dart';
@@ -126,7 +128,9 @@ class _AdventuresState extends State<Adventures> {
 
   Widget heading(String title, {Widget? action}) => Row(
     children: [
-      Expanded(child: Text(title, style: fonts.titleLarge?.merge(_bold))),
+      Expanded(
+        child: Text(context.tr(title), style: fonts.titleLarge?.merge(_bold)),
+      ),
       if (action != null) action,
     ],
   );
@@ -218,7 +222,7 @@ class _AdventuresState extends State<Adventures> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'Adventures',
+                      context.tr('Adventures'),
                       style: fonts.headlineMedium?.merge(_bold),
                     ),
                     const SizedBox(height: 12),
@@ -228,7 +232,7 @@ class _AdventuresState extends State<Adventures> {
                       children: [
                         for (int n = 0; n < titles.length; n++)
                           ChoiceChip(
-                            label: Text(titles[n]),
+                            label: Text(context.tr(titles[n])),
                             labelPadding: const EdgeInsets.symmetric(
                               horizontal: 2,
                             ),
@@ -259,17 +263,28 @@ class _AdventuresState extends State<Adventures> {
     _ => badge(Icons.local_activity_rounded, _violet),
   };
 
-  String price(int dollars) => dollars == 0 ? 'Free' : '\$$dollars';
+  String price(int dollars) {
+    if (dollars == 0) return context.tr('Free');
+    final lang = Localizations.localeOf(context).languageCode;
+    return NumberFormat.currency(
+      locale: lang,
+      name: 'USD',
+      symbol: lang == 'en' ? r'$' : 'USD',
+      decimalDigits: 0,
+    ).format(dollars);
+  }
 
   String dateInfo(int i) {
     final d = dates[i];
-    return '${d.setting}  ·  ${d.minutes} min  ·  ${price(d.cost)}';
+    return '${context.tr(d.setting == 'Home' ? 'At home' : d.setting)}  ·  ${d.minutes} min  ·  ${price(d.cost)}';
   }
 
   Widget favorite(int id) {
     final saved = favorites.contains(id);
     return IconButton(
-      tooltip: saved ? 'Remove from saved' : 'Save date idea',
+      tooltip: saved
+          ? context.tr('Remove from saved')
+          : context.tr('Save date idea'),
       color: colors.primary,
       icon: Icon(
         saved ? Icons.favorite_rounded : Icons.favorite_border_rounded,
@@ -289,17 +304,19 @@ class _AdventuresState extends State<Adventures> {
     // Prefer mutual picks that have not been planned yet. Then fall back to
     // the first fresh idea in the selected collection (entirely on-device).
     final previous = plans.map((p) => p['title']).toSet();
-    final fresh = ideas.where((i) => !previous.contains(dates[i].title));
+    final fresh = ideas.where(
+      (i) => !previous.contains(context.tr(dates[i].title)),
+    );
     final id = ideas.contains(currentIdea)
         ? currentIdea!
         : fresh.where(matches.contains).firstOrNull ??
               fresh.firstOrNull ??
               ideas.firstOrNull;
     final filters = [
-      if (setting != null) setting,
+      if (setting != null) context.tr(setting == 'Home' ? 'At home' : setting!),
       if (budget != null) budget == 0 ? 'Free' : 'Up to ${price(budget!)}',
       if (minutes != null) '≤ $minutes min',
-      if (list != null) list,
+      if (list != null) context.tr(list!),
     ];
     return [
       () => heading(
@@ -307,7 +324,7 @@ class _AdventuresState extends State<Adventures> {
         action: OutlinedButton.icon(
           onPressed: editFilters,
           icon: const Icon(Icons.tune_rounded),
-          label: const Text('Filters'),
+          label: Text(context.tr('Filters')),
         ),
       ),
       if (filters.isNotEmpty)
@@ -315,12 +332,12 @@ class _AdventuresState extends State<Adventures> {
           Text(filters.join('  ·  '), style: _bold),
           TextButton(
             onPressed: clearFilters,
-            child: const Text('Clear filters'),
+            child: Text(context.tr('Clear filters')),
           ),
         ]),
       if (id == null)
         () => box([
-          const Text('No dates here yet', style: _bold),
+          Text(context.tr('No dates here yet'), style: _bold),
           const SizedBox(height: 6),
           Text(
             list == 'Matches'
@@ -338,7 +355,9 @@ class _AdventuresState extends State<Adventures> {
               const SizedBox(width: 10),
               Expanded(
                 child: Text(
-                  matches.contains(id) ? 'A mutual favorite' : 'Cupid’s pick',
+                  matches.contains(id)
+                      ? context.tr('A mutual favorite')
+                      : context.tr('Cupid’s pick'),
                   style: fonts.titleMedium?.merge(_bold),
                 ),
               ),
@@ -346,16 +365,19 @@ class _AdventuresState extends State<Adventures> {
             ],
           ),
           const SizedBox(height: 14),
-          Text(dates[id].title, style: fonts.headlineSmall?.merge(_bold)),
+          Text(
+            context.tr(dates[id].title),
+            style: fonts.headlineSmall?.merge(_bold),
+          ),
           const SizedBox(height: 5),
           Text(dateInfo(id), style: _bold),
           const SizedBox(height: 10),
-          Text(dates[id].detail, style: fonts.bodyLarge),
+          Text(context.tr(dates[id].detail), style: fonts.bodyLarge),
           const SizedBox(height: 18),
           row([
             FilledButton.icon(
               onPressed: () => schedule(index: id),
-              label: const Text('Plan date'),
+              label: Text(context.tr('Plan date')),
               icon: const Icon(Icons.event_available_rounded),
             ),
             if (ideas.length > 1)
@@ -365,22 +387,26 @@ class _AdventuresState extends State<Adventures> {
                       (ideas.where((i) => i != id).toList()..shuffle()).first,
                 ),
                 icon: const Icon(Icons.shuffle_rounded),
-                label: const Text('Surprise me'),
+                label: Text(context.tr('Surprise me')),
               ),
           ]),
         ], color: _peach),
         () => tile(
           badge(Icons.favorite_rounded, _rose),
-          'Date match',
-          'Vote in secret on one device. Reveal the ideas you both love.',
+          context.tr('Date match'),
+          context.tr(
+            'Vote in secret on one device. Reveal the ideas you both love.',
+          ),
           null,
           () => vote(ideas),
         ),
-        () => heading('Browse ${ideas.length} ideas'),
+        () => heading(
+          context.tr('Browse {count} ideas', {'count': ideas.length}),
+        ),
         for (final i in ideas)
           () => tile(
             settingIcon(i),
-            dates[i].title,
+            context.tr(dates[i].title),
             dateInfo(i),
             favorite(i),
             () => openIdea(i),
@@ -411,11 +437,15 @@ class _AdventuresState extends State<Adventures> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(label, style: _bold),
+                Text(context.tr(label), style: _bold),
                 row([
                   for (final option in options.entries)
                     ChoiceChip(
-                      label: Text(option.value),
+                      label: Text(
+                        context.tr(
+                          option.value == 'Home' ? 'At home' : option.value,
+                        ),
+                      ),
                       selected: selected == option.key,
                       showCheckmark: false,
                       onSelected: (_) => set(() => pick(option.key)),
@@ -426,7 +456,7 @@ class _AdventuresState extends State<Adventures> {
           );
           return AlertDialog(
             scrollable: true,
-            title: const Text('Find a date'),
+            title: Text(context.tr('Find a date')),
             content: SizedBox(
               width: 440,
               child: Column(
@@ -472,7 +502,7 @@ class _AdventuresState extends State<Adventures> {
             actions: [
               TextButton(
                 onPressed: () => Navigator.pop(ctx),
-                child: const Text('Cancel'),
+                child: Text(context.tr('Cancel')),
               ),
               FilledButton(
                 onPressed: () {
@@ -485,7 +515,7 @@ class _AdventuresState extends State<Adventures> {
                   });
                   Navigator.pop(ctx);
                 },
-                child: const Text('Apply filters'),
+                child: Text(context.tr('Apply filters')),
               ),
             ],
           );
@@ -499,16 +529,16 @@ class _AdventuresState extends State<Adventures> {
       context: context,
       builder: (ctx) => AlertDialog(
         scrollable: true,
-        title: Text(dates[i].title),
-        content: Text('${dateInfo(i)}\n\n${dates[i].detail}'),
+        title: Text(context.tr(dates[i].title)),
+        content: Text('${dateInfo(i)}\n\n${context.tr(dates[i].detail)}'),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx),
-            child: const Text('Close'),
+            child: Text(context.tr('Close')),
           ),
           FilledButton(
             onPressed: () => Navigator.pop(ctx, true),
-            child: const Text('Plan date'),
+            child: Text(context.tr('Plan date')),
           ),
         ],
       ),
@@ -557,8 +587,10 @@ class _AdventuresState extends State<Adventures> {
             scrollable: true,
             title: Text(
               player == 2
-                  ? (both.isEmpty ? 'No matches this round' : 'It’s a date!')
-                  : '$person’s turn',
+                  ? (both.isEmpty
+                        ? context.tr('No matches this round')
+                        : context.tr('It’s a date!'))
+                  : context.tr('{name}, your turn', {'name': person}),
             ),
             content: SizedBox(
               width: 380,
@@ -567,9 +599,11 @@ class _AdventuresState extends State<Adventures> {
                 children: [
                   if (player == 2) ...[
                     if (both.isEmpty)
-                      const Text('Try a fresh set of ideas together.')
+                      Text(context.tr('Try a fresh set of ideas together.'))
                     else ...[
-                      const Text('Saved to Matches. Choose one to plan it.'),
+                      Text(
+                        context.tr('Saved to Matches. Choose one to plan it.'),
+                      ),
                       for (final i in both)
                         TextButton.icon(
                           onPressed: () {
@@ -577,7 +611,7 @@ class _AdventuresState extends State<Adventures> {
                             openIdea(i);
                           },
                           icon: const Icon(Icons.favorite_rounded),
-                          label: Text(dates[i].title),
+                          label: Text(context.tr(dates[i].title)),
                         ),
                     ],
                   ] else if (id == null)
@@ -594,14 +628,14 @@ class _AdventuresState extends State<Adventures> {
                         ),
                         const SizedBox(height: 12),
                         Text(
-                          dates[id].title,
+                          context.tr(dates[id].title),
                           style: fonts.titleLarge?.merge(_bold),
                         ),
                         const SizedBox(height: 8),
-                        Text(dates[id].detail),
+                        Text(context.tr(dates[id].detail)),
                         const SizedBox(height: 14),
-                        const Text(
-                          'Swipe left to pass, right to like.',
+                        Text(
+                          context.tr('Swipe left to pass, right to like.'),
                           style: _bold,
                         ),
                       ], color: _rose),
@@ -612,22 +646,24 @@ class _AdventuresState extends State<Adventures> {
             actions: [
               TextButton(
                 onPressed: () => Navigator.pop(ctx),
-                child: Text(player == 2 ? 'Done' : 'Exit'),
+                child: Text(
+                  player == 2 ? context.tr('Done') : context.tr('Exit'),
+                ),
               ),
               if (player < 2)
                 if (id == null)
                   FilledButton(
                     onPressed: () => set(() => position = 0),
-                    child: const Text('I’m ready'),
+                    child: Text(context.tr('I’m ready')),
                   )
                 else ...[
                   OutlinedButton(
                     onPressed: () => choose(false),
-                    child: const Text('Pass'),
+                    child: Text(context.tr('Pass')),
                   ),
                   FilledButton(
                     onPressed: () => choose(true),
-                    child: const Text('Like'),
+                    child: Text(context.tr('Like')),
                   ),
                 ],
             ],
@@ -808,7 +844,7 @@ class _AdventuresState extends State<Adventures> {
         goal ? 'Bucket list' : 'Date plans',
         action: FilledButton.icon(
           icon: const Icon(Icons.add_rounded),
-          label: Text(goal ? 'Add goal' : 'Add date'),
+          label: Text(goal ? context.tr('Add goal') : context.tr('Add date')),
           onPressed: () => schedule(goal: goal),
         ),
       ),
@@ -817,17 +853,19 @@ class _AdventuresState extends State<Adventures> {
           ChoiceChip(
             label: Text(
               finished
-                  ? 'Completed'
+                  ? context.tr('Completed')
                   : goal
-                  ? 'In progress'
-                  : 'Planned',
+                  ? context.tr('In progress')
+                  : context.tr('Planned'),
             ),
             selected: finished == showFinished,
             onSelected: (_) => setState(() => showFinished = finished),
           ),
         if (!goal)
           IconButton(
-            tooltip: calendarOpen ? 'Close calendar' : 'Show calendar',
+            tooltip: calendarOpen
+                ? context.tr('Close calendar')
+                : context.tr('Show calendar'),
             onPressed: () => setState(() => calendarOpen = !calendarOpen),
             icon: Icon(
               calendarOpen
@@ -864,10 +902,10 @@ class _AdventuresState extends State<Adventures> {
           const SizedBox(height: 12),
           Text(
             showFinished
-                ? 'Nothing completed yet'
+                ? context.tr('Nothing completed yet')
                 : goal
-                ? 'What do you dream of doing?'
-                : 'Make time for each other',
+                ? context.tr('What do you dream of doing?')
+                : context.tr('Make time for each other'),
             style: fonts.titleLarge?.merge(_bold),
           ),
           const SizedBox(height: 6),
@@ -875,13 +913,17 @@ class _AdventuresState extends State<Adventures> {
             showFinished
                 ? 'Your completed ${goal ? 'goals' : 'dates'} will appear here.'
                 : goal
-                ? 'Add a shared dream and break it into little steps.'
-                : 'Add your own date, or choose one from the collection.',
+                ? context.tr(
+                    'Add a shared dream and break it into little steps.',
+                  )
+                : context.tr(
+                    'Add your own date, or choose one from the collection.',
+                  ),
           ),
           if (!goal && !showFinished)
             TextButton(
               onPressed: () => switchTab(0),
-              child: const Text('Explore ideas'),
+              child: Text(context.tr('Explore ideas')),
             ),
         ], color: _sky),
       for (final item in items)
@@ -914,8 +956,9 @@ class _AdventuresState extends State<Adventures> {
     DateTime? when = existing?['when'] == null
         ? null
         : DateTime.parse(existing!['when']);
-    String title = existing?['title'] ?? d?.title ?? '';
-    String notes = existing?['detail'] ?? d?.detail ?? '';
+    String title = existing?['title'] ?? (d == null ? '' : context.tr(d.title));
+    String notes =
+        existing?['detail'] ?? (d == null ? '' : context.tr(d.detail));
     String cost = (existing?['cost'] ?? d?.cost ?? '').toString();
     String group = existing?['category'] ?? 'Experiences';
     bool pinned = existing?['pinned'] ?? false;
@@ -976,7 +1019,9 @@ class _AdventuresState extends State<Adventures> {
                       initialValue: title,
                       maxLength: 90,
                       onChanged: (v) => title = v,
-                      decoration: const InputDecoration(labelText: 'Title'),
+                      decoration: InputDecoration(
+                        labelText: context.tr('Title'),
+                      ),
                       validator: (v) =>
                           v == null || v.trim().isEmpty ? 'Add a title' : null,
                     ),
@@ -985,16 +1030,16 @@ class _AdventuresState extends State<Adventures> {
                       maxLines: 3,
                       maxLength: 900,
                       onChanged: (v) => notes = v,
-                      decoration: const InputDecoration(
-                        labelText: 'Notes or supplies',
+                      decoration: InputDecoration(
+                        labelText: context.tr('Notes or supplies'),
                       ),
                     ),
                     TextFormField(
                       initialValue: cost,
                       maxLength: 8,
                       onChanged: (v) => cost = v.trim(),
-                      decoration: const InputDecoration(
-                        labelText: 'Budget for two (USD)',
+                      decoration: InputDecoration(
+                        labelText: context.tr('Budget for two (USD)'),
                       ),
                       keyboardType: TextInputType.number,
                       validator: (_) =>
@@ -1020,20 +1065,20 @@ class _AdventuresState extends State<Adventures> {
                             DropdownMenuItem(value: name, child: Text(name)),
                         ],
                         onChanged: (v) => group = v!,
-                        decoration: const InputDecoration(
-                          labelText: 'Category',
+                        decoration: InputDecoration(
+                          labelText: context.tr('Category'),
                         ),
                       ),
                       CheckboxListTile(
                         contentPadding: EdgeInsets.zero,
-                        title: const Text('Pin to top'),
+                        title: Text(context.tr('Pin to top')),
                         value: pinned,
                         onChanged: (v) => set(() => pinned = v!),
                       ),
                     ] else
                       CheckboxListTile(
                         contentPadding: EdgeInsets.zero,
-                        title: const Text('Reunion countdown'),
+                        title: Text(context.tr('Reunion countdown')),
                         value: reunion,
                         onChanged: (v) => set(() => reunion = v!),
                       ),
@@ -1051,9 +1096,10 @@ class _AdventuresState extends State<Adventures> {
                     if (goal && when != null)
                       TextButton(
                         onPressed: () => set(() => when = null),
-                        child: const Text('Remove target date'),
+                        child: Text(context.tr('Remove target date')),
                       ),
-                    if (when != null) const Text('Local time on this device'),
+                    if (when != null)
+                      Text(context.tr('Local time on this device')),
                   ],
                 ),
               ),
@@ -1061,7 +1107,7 @@ class _AdventuresState extends State<Adventures> {
             actions: [
               TextButton(
                 onPressed: () => Navigator.pop(ctx),
-                child: const Text('Cancel'),
+                child: Text(context.tr('Cancel')),
               ),
               FilledButton(
                 onPressed: !goal && when == null
@@ -1071,7 +1117,7 @@ class _AdventuresState extends State<Adventures> {
                           Navigator.pop(ctx, true);
                         }
                       },
-                child: const Text('Save'),
+                child: Text(context.tr('Save')),
               ),
             ],
           );
@@ -1163,25 +1209,25 @@ class _AdventuresState extends State<Adventures> {
                           context: ctx,
                           builder: (c) => AlertDialog(
                             scrollable: true,
-                            title: const Text('New step'),
+                            title: Text(context.tr('New step')),
                             content: TextField(
                               autofocus: true,
                               maxLength: 120,
-                              decoration: const InputDecoration(
-                                labelText: 'Step',
+                              decoration: InputDecoration(
+                                labelText: context.tr('Step'),
                               ),
                               onChanged: (v) => text = v.trim(),
                             ),
                             actions: [
                               TextButton(
                                 onPressed: () => Navigator.pop(c),
-                                child: const Text('Cancel'),
+                                child: Text(context.tr('Cancel')),
                               ),
                               FilledButton(
                                 onPressed: () {
                                   if (text.isNotEmpty) Navigator.pop(c, text);
                                 },
-                                child: const Text('Add'),
+                                child: Text(context.tr('Add')),
                               ),
                             ],
                           ),
@@ -1193,11 +1239,11 @@ class _AdventuresState extends State<Adventures> {
                         }
                       },
                       icon: const Icon(Icons.add_rounded),
-                      label: const Text('Add step'),
+                      label: Text(context.tr('Add step')),
                     ),
                   ],
                   if (!goal && completed) ...[
-                    const Text('How was the date?'),
+                    Text(context.tr('How was the date?')),
                     row([
                       for (int n = 1; n <= 5; n++)
                         IconButton(
@@ -1221,10 +1267,10 @@ class _AdventuresState extends State<Adventures> {
                       onPressed: () => Navigator.pop(ctx, 'done'),
                       label: Text(
                         goal
-                            ? 'Complete goal'
+                            ? context.tr('Complete goal')
                             : eligible
-                            ? 'Complete date  +50 XP'
-                            : 'Complete date',
+                            ? context.tr('Complete date  +50 XP')
+                            : context.tr('Complete date'),
                       ),
                       icon: const Icon(Icons.check_rounded),
                     ),
@@ -1234,16 +1280,16 @@ class _AdventuresState extends State<Adventures> {
             actions: [
               TextButton(
                 onPressed: () => Navigator.pop(ctx, 'delete'),
-                child: const Text('Delete'),
+                child: Text(context.tr('Delete')),
               ),
               if (!completed)
                 TextButton(
                   onPressed: () => Navigator.pop(ctx, 'edit'),
-                  child: const Text('Edit'),
+                  child: Text(context.tr('Edit')),
                 ),
               TextButton(
                 onPressed: () => Navigator.pop(ctx),
-                child: const Text('Close'),
+                child: Text(context.tr('Close')),
               ),
             ],
           );
@@ -1277,11 +1323,11 @@ class _AdventuresState extends State<Adventures> {
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(ctx),
-              child: const Text('Cancel'),
+              child: Text(context.tr('Cancel')),
             ),
             FilledButton(
               onPressed: () => Navigator.pop(ctx, true),
-              child: const Text('Delete'),
+              child: Text(context.tr('Delete')),
             ),
           ],
         ),
@@ -1316,18 +1362,18 @@ class _AdventuresState extends State<Adventures> {
             const SizedBox(width: 10),
             Expanded(
               child: Text(
-                '${challenge.category}  ·  ${challenge.minutes} min',
+                '${context.tr(challenge.category)}  ·  ${challenge.minutes} min',
                 style: _bold,
               ),
             ),
           ],
         ),
         const SizedBox(height: 12),
-        Text(challenge.text, style: fonts.titleLarge?.merge(_bold)),
+        Text(context.tr(challenge.text), style: fonts.titleLarge?.merge(_bold)),
         const SizedBox(height: 18),
         row([
           if (done)
-            const Text('Completed today', style: _bold)
+            Text(context.tr('Completed today'), style: _bold)
           else
             FilledButton.icon(
               onPressed: () {
@@ -1336,7 +1382,7 @@ class _AdventuresState extends State<Adventures> {
                 setState(() {});
               },
               icon: const Icon(Icons.check_rounded),
-              label: const Text('Complete  +30 XP'),
+              label: Text(context.tr('Complete  +30 XP')),
             ),
           if (all.length > 1)
             OutlinedButton.icon(
@@ -1350,18 +1396,21 @@ class _AdventuresState extends State<Adventures> {
                 );
               },
               icon: const Icon(Icons.refresh_rounded),
-              label: const Text('Try another'),
+              label: Text(context.tr('Try another')),
             ),
         ]),
       ], color: done ? _mint : _violet),
       () => DropdownButtonFormField<String>(
         initialValue: category ?? '',
-        decoration: const InputDecoration(labelText: 'Category'),
+        decoration: InputDecoration(labelText: context.tr('Category')),
         isExpanded: true,
         items: [
-          const DropdownMenuItem(value: '', child: Text('All challenges')),
+          DropdownMenuItem(
+            value: '',
+            child: Text(context.tr('All challenges')),
+          ),
           for (final c in categories)
-            DropdownMenuItem(value: c, child: Text(c)),
+            DropdownMenuItem(value: c, child: Text(context.tr(c))),
         ],
         onChanged: (v) {
           setState(() => category = v == '' ? null : v);
@@ -1374,8 +1423,8 @@ class _AdventuresState extends State<Adventures> {
             earned(i)
                 ? badge(Icons.check_rounded, _mint)
                 : badge(Icons.bolt_rounded, _peach),
-            challenges[i].text,
-            '${challenges[i].category}  ·  ${challenges[i].minutes} min${earned(i) ? '  ·  Done' : ''}',
+            context.tr(challenges[i].text),
+            '${context.tr(challenges[i].category)}  ·  ${challenges[i].minutes} min${earned(i) ? '  ·  Done' : ''}',
             null,
             () {
               setState(() => featured = i);

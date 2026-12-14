@@ -42,7 +42,7 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    expect(find.text('Badges  ·  0 of 50'), findsOneWidget);
+    expect(find.text('Badges  ·  0 / 50'), findsOneWidget);
     await tester.tap(find.text('Unlocked'));
     await tester.pumpAndSettle();
     expect(find.textContaining('Try a daily'), findsOneWidget);

@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter/gestures.dart';
 import 'game_decks.dart';
+import 'languages.dart';
 
 class RoundClock extends StatefulWidget {
   const RoundClock(this.seconds, {super.key});
@@ -32,7 +33,9 @@ class _RoundClockState extends State<RoundClock> {
 
   @override
   Widget build(BuildContext context) => Text(
-    left == 0 ? 'Time! Finish at your own pace.' : '$left seconds',
+    left == 0
+        ? context.tr('Time! Finish at your own pace.')
+        : context.tr('{n} seconds', {'n': left}),
     textAlign: TextAlign.center,
     style: TextStyle(
       color: Theme.of(context).colorScheme.primary,
@@ -112,7 +115,7 @@ class _SketchPadState extends State<SketchPad> {
           children: [
             for (final (i, c) in inks.indexed)
               IconButton(
-                tooltip: ['Ink', 'Rose', 'Blue', 'Green'][i],
+                tooltip: context.tr(['Ink', 'Rose', 'Blue', 'Green'][i]),
                 onPressed: () => setState(() => ink = c),
                 icon: Icon(
                   ink == c ? Icons.check_circle : Icons.circle,
@@ -120,7 +123,7 @@ class _SketchPadState extends State<SketchPad> {
                 ),
               ),
             IconButton(
-              tooltip: 'Undo stroke',
+              tooltip: context.tr('Undo stroke'),
               onPressed: widget.lines.isEmpty
                   ? null
                   : () => setState(() => widget.lines.removeLast()),
@@ -200,19 +203,19 @@ class _SpinWheelState extends State<SpinWheel> {
       const SizedBox(height: 20),
       if (index >= 0 && !busy) ...[
         Text(
-          wheelOptions[index],
+          context.tr(wheelOptions[index]),
           textAlign: TextAlign.center,
           style: Theme.of(context).textTheme.titleLarge,
         ),
         const SizedBox(height: 12),
         FilledButton(
-          onPressed: () => widget.onDone(wheelOptions[index]),
-          child: const Text('We did it!'),
+          onPressed: () => widget.onDone(context.tr(wheelOptions[index])),
+          child: Text(context.tr('We did it!')),
         ),
       ],
       OutlinedButton(
         onPressed: busy ? null : spin,
-        child: Text(index < 0 ? 'Spin the wheel' : 'Spin again'),
+        child: Text(context.tr(index < 0 ? 'Spin the wheel' : 'Spin again')),
       ),
     ],
   );

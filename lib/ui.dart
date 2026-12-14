@@ -11,13 +11,22 @@ const butter = Color(0xffffefbd);
 const sky = Color(0xffdcf0ff);
 const palette = [lilac, peach, mint, butter, blush, sky];
 
-ThemeData style(bool dark) {
+const themeAccents = [
+  rose,
+  Color(0xff7749b8),
+  Color(0xff09786a),
+  Color(0xffa04a16),
+  Color(0xff295bb6),
+  Color(0xff9a396f),
+];
+ThemeData style(bool dark, {int accent = 0}) {
+  final tint = themeAccents[accent.clamp(0, themeAccents.length - 1)];
   final scheme =
       ColorScheme.fromSeed(
-        seedColor: rose,
+        seedColor: tint,
         brightness: dark ? Brightness.dark : Brightness.light,
       ).copyWith(
-        primary: dark ? const Color(0xffff93b0) : rose,
+        primary: dark ? Color.lerp(tint, Colors.white, .56) : tint,
         surface: dark ? const Color(0xff2b2133) : Colors.white,
         onSurface: dark ? Colors.white : ink,
       );

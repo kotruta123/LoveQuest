@@ -91,6 +91,8 @@ void main() {
         switch (action) {
           case 'couple_status':
             return respond(status);
+          case 'preview_invite':
+            return respond(params['code'] == code ? {'name': 'Sky'} : {});
           case 'join_couple':
             if (params['code'] != code) return respond(false);
             status['partner'] = 'Sky';
@@ -110,6 +112,7 @@ void main() {
       }),
     );
     Future<void> tap(String label) async {
+      await tester.ensureVisible(find.text(label));
       await tester.tap(find.text(label));
       await tester.pumpAndSettle();
     }
@@ -130,6 +133,11 @@ void main() {
           '$calls | ${tester.widgetList<Text>(find.byType(Text)).map((t) => t.data)}',
     );
     await tester.enterText(find.byType(TextField), 'f0f0-f0f0-f0f0-f0f0');
+    await tap('Join your partner');
+    expect(find.textContaining('Sky'), findsOneWidget);
+    expect(calls['join_couple'], isNull);
+    await tap('Cancel');
+    expect(calls['join_couple'], isNull);
     await tap('Join your partner');
     await tap('Connect');
     expect(calls['join_couple'], {'code': code});

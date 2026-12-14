@@ -1,0 +1,4 @@
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:layout_width="match_parent" android:layout_height="match_parent" android:id="@+id/card" android:gravity="center_vertical" android:orientation="vertical" android:background="@drawable/widget_card" android:padding="14dp">
+<TextView android:id="@+id/name" android:layout_width="match_parent" android:layout_height="wrap_content" android:textStyle="bold" android:textColor="#B92C56" android:text="♥ HugShuffle"/>
+<TextView android:id="@+id/detail" android:layout_width="match_parent" android:layout_height="wrap_content" android:textSize="15sp" android:textColor="#36253E" android:maxLines="4" android:ellipsize="end" android:text="Time for two"/>
+</LinearLayout>

@@ -1,3 +1,9 @@
+import 'package:flutter_localizations/flutter_localizations.dart';
+import 'connect.dart';
+import 'languages.dart';
+import 'privacy.dart';
+import 'alerts.dart';
+import 'together.dart';
 import 'dart:math';
 import 'dart:async';
 import 'package:flutter/material.dart';
@@ -21,6 +27,22 @@ Future<void> main() async {
   try {
     await Hive.initFlutter();
     final local = Quest(await Hive.openBox<String>('hugshuffle'));
+    if (nativeMobile) {
+      void openReminder() {
+        final path = Reminders.pending.value;
+        if (path == null || !(paths.contains(path) || path == '/connect')) {
+          return;
+        }
+        Reminders.pending.value = null;
+        router.go(path);
+      }
+
+      Reminders.pending.addListener(openReminder);
+      local.addListener(() => Reminders.refresh(local));
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        Reminders.refresh(local);
+      });
+    }
     runApp(
       ProviderScope(
         overrides: [quest.overrideWith((ref) => local)],
@@ -54,6 +76,12 @@ const icons = [
 ];
 final router = GoRouter(
   routes: [
+    GoRoute(
+      path: '/connect',
+      builder: (ctx, state) => Consumer(
+        builder: (context, ref, _) => ConnectScreen(name: ref.watch(quest).a),
+      ),
+    ),
     for (var i = 0; i < paths.length; i++)
       GoRoute(
         path: paths[i],
@@ -70,12 +98,24 @@ class HugShuffle extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final dark = ref.watch(quest.select((q) => q.data['dark'] == true));
-    return MaterialApp.router(
-      title: 'HugShuffle',
-      theme: style(dark),
-      scaffoldMessengerKey: messenger,
-      routerConfig: router,
-      debugShowCheckedModeBanner: false,
+    final accent = ref.watch(
+      quest.select((q) => q.data['accent'] as int? ?? 0),
+    );
+    final locale = Locale(ref.watch(quest.select((q) => q.language)));
+    return AppGate(
+      child: ConnectLinks(
+        onConnect: () => router.go('/connect'),
+        child: MaterialApp.router(
+          locale: locale,
+          supportedLocales: appLocales,
+          localizationsDelegates: GlobalMaterialLocalizations.delegates,
+          title: 'HugShuffle',
+          theme: style(dark, accent: accent),
+          scaffoldMessengerKey: messenger,
+          routerConfig: router,
+          debugShowCheckedModeBanner: false,
+        ),
+      ),
     );
   }
 }
@@ -186,7 +226,7 @@ class _ShellState extends ConsumerState<Shell> {
                                         ),
                                       ),
                                       icon: Icon(icons[i], size: 21),
-                                      label: Text(labels[i]),
+                                      label: Text(context.tr(labels[i])),
                                     ),
                                   ),
                               ],
@@ -211,7 +251,7 @@ class _ShellState extends ConsumerState<Shell> {
                       ),
                       const SizedBox(width: 10),
                       IconButton(
-                        tooltip: 'Settings',
+                        tooltip: context.tr('Settings'),
                         onPressed: () => open(context, const Settings()),
                         icon: const Icon(Icons.settings_outlined),
                       ),
@@ -237,7 +277,7 @@ class _ShellState extends ConsumerState<Shell> {
                 for (int i = 0; i < 5; i++)
                   NavigationDestination(
                     icon: Icon(icons[i], color: t == i ? active : inactive),
-                    label: labels[i],
+                    label: context.tr(labels[i]),
                   ),
               ],
             ),
@@ -252,10 +292,10 @@ class _ShellState extends ConsumerState<Shell> {
               spacing: 12,
               runSpacing: 6,
               children: [
-                Text('Game night', style: font(32)),
+                Text(context.tr('Game night'), style: font(32)),
                 FilledButton.icon(
                   icon: const Icon(Icons.shuffle_rounded),
-                  label: const Text('Shuffle games'),
+                  label: Text(context.tr('Shuffle games')),
                   onPressed: () {
                     final unplayed = [
                       for (var i = 0; i < gameTitles.length; i++)
@@ -274,8 +314,10 @@ class _ShellState extends ConsumerState<Shell> {
               ],
             ),
             const SizedBox(height: 6),
-            const Text(
-              'Two players, one device. Pick a game and pass it back and forth.',
+            Text(
+              context.tr(
+                'Two players, one device. Pick a game and pass it back and forth.',
+              ),
             ),
             const SizedBox(height: 22),
             gameGrid(context, q, gameTitles.length),
@@ -301,7 +343,7 @@ Widget home(BuildContext context, Quest q) {
       MediaQuery.sizeOf(context).width >= 850 &&
       MediaQuery.textScalerOf(context).scale(16) < 19;
   final setup = q.data['ready'] == true;
-  final name = setup ? '${q.a} & ${q.b}' : 'Hello, you two!';
+  final name = setup ? '${q.a} & ${q.b}' : context.tr('Hello, you two!');
   final info = Row(
     children: [
       Expanded(
@@ -312,7 +354,7 @@ Widget home(BuildContext context, Quest q) {
             if (setup)
               Text(
                 q.data['anniversary'] == null
-                    ? 'A little time for each other.'
+                    ? context.tr('A little time for each other.')
                     : '${daysSince(q.data['anniversary'])} days together',
                 style: font(15, null, FontWeight.w600),
               )
@@ -322,7 +364,7 @@ Widget home(BuildContext context, Quest q) {
                 child: Padding(
                   padding: const EdgeInsets.symmetric(vertical: 6),
                   child: Text(
-                    'Playing as guests  ·  Set up profiles  ›',
+                    context.tr('Playing as guests  ·  Set up profiles  ›'),
                     style: font(
                       14,
                       Theme.of(context).colorScheme.primary,
@@ -340,7 +382,7 @@ Widget home(BuildContext context, Quest q) {
         IconButton.filledTonal(
           onPressed: () => open(context, const Progress()),
           icon: const Icon(Icons.emoji_events_rounded),
-          tooltip: 'Level and XP',
+          tooltip: context.tr('Level and XP'),
         ),
     ],
   );
@@ -369,17 +411,33 @@ Widget home(BuildContext context, Quest q) {
       cards[1],
     ],
     const SizedBox(height: 24),
-    line('Play together', 'All games', () => context.go('/play')),
+    line(
+      context.tr('Play together'),
+      context.tr('All games'),
+      () => context.go('/play'),
+    ),
     const SizedBox(height: 12),
     gameGrid(context, q, 4),
-    const SizedBox(height: 26),
-    Text('More for you', style: font(23)),
+    const SizedBox(height: 24),
+    TogetherBanner(q: q),
+    const SizedBox(height: 24),
+    Text(context.tr('More for you'), style: font(23)),
     const SizedBox(height: 14),
     Wrap(
       spacing: 12,
       runSpacing: 12,
       children: [
         for (final item in <(IconData, String, VoidCallback)>[
+          (
+            Icons.devices_rounded,
+            'Connect online',
+            () => open(context, ConnectScreen(name: q.a)),
+          ),
+          (
+            Icons.settings_suggest_rounded,
+            'Our preferences',
+            () => open(context, const Preferences()),
+          ),
           (
             Icons.auto_awesome_rounded,
             'Ask Cupid',
@@ -409,7 +467,7 @@ Widget home(BuildContext context, Quest q) {
           OutlinedButton.icon(
             onPressed: item.$3,
             icon: Icon(item.$1),
-            label: Text(item.$2),
+            label: Text(context.tr(item.$2)),
           ),
       ],
     ),
@@ -498,7 +556,14 @@ Widget daily(BuildContext context, Quest q, double width) {
         Positioned(
           right: small ? 2 : 6,
           bottom: small ? 6 : 22,
-          child: pair(small ? (width * .47).clamp(0.0, 170.0) : width * .49),
+          child: pair(
+            small
+                ? (width * (done || q.language != 'en' ? .38 : .47)).clamp(
+                    0.0,
+                    170.0,
+                  )
+                : width * .49,
+          ),
         ),
         Padding(
           padding: EdgeInsets.fromLTRB(small ? 20 : 32, 26, 12, 26),
@@ -508,14 +573,14 @@ Widget daily(BuildContext context, Quest q, double width) {
             children: [
               tag(
                 Icons.chat_bubble_rounded,
-                'Daily question',
+                context.tr('Daily question'),
                 const Color(0xffa32d61),
               ),
               const SizedBox(height: 16),
               SizedBox(
                 width: width * (small ? 0.91 : .46),
                 child: Text(
-                  questions[id].text,
+                  context.tr(questions[id].text),
                   style: font(
                     small
                         ? 22
@@ -537,10 +602,10 @@ Widget daily(BuildContext context, Quest q, double width) {
                 ),
                 label: Text(
                   done
-                      ? 'See answers'
+                      ? context.tr('See answers')
                       : tight
-                      ? 'Answer'
-                      : 'Answer now',
+                      ? context.tr('Answer')
+                      : context.tr('Answer now'),
                 ),
                 icon: const Icon(Icons.arrow_forward_rounded, size: 19),
               ),
@@ -585,7 +650,7 @@ Widget mission(BuildContext context, Quest q) {
               Expanded(
                 child: tag(
                   Icons.bolt_rounded,
-                  'Daily challenge',
+                  context.tr('Daily challenge'),
                   const Color(0xff994417),
                 ),
               ),
@@ -594,7 +659,7 @@ Widget mission(BuildContext context, Quest q) {
           ),
           Padding(
             padding: const EdgeInsets.symmetric(vertical: 10),
-            child: Text(ch.text, style: font(20, ink)),
+            child: Text(context.tr(ch.text), style: font(20, ink)),
           ),
           Row(
             children: [
@@ -619,7 +684,9 @@ Widget mission(BuildContext context, Quest q) {
               done ? Icons.check_circle_rounded : Icons.arrow_forward_rounded,
               size: 18,
             ),
-            label: Text(done ? 'Completed' : 'View challenge'),
+            label: Text(
+              done ? context.tr('Completed') : context.tr('View challenge'),
+            ),
           ),
         ],
       ),
@@ -686,7 +753,7 @@ Widget gameGrid(BuildContext context, Quest q, int count) => LayoutBuilder(
                           children: [
                             Expanded(
                               child: Text(
-                                gameTitles[i],
+                                context.tr(gameTitles[i]),
                                 style: font(w < 190 ? 15 : 18, ink),
                               ),
                             ),
@@ -737,7 +804,12 @@ void launchGame(BuildContext context, Quest q, int i) {
         });
         q.save();
       },
-      onWin: () => q.award('game:$i:$today', 20),
+      onWin: () {
+        final List log = q.data['gameHistory'] ??= [];
+        log.insert(0, {'game': i, 'date': DateTime.now().toIso8601String()});
+        if (log.length > 300) log.removeLast();
+        q.award('game:$i:$today', 20);
+      },
     ),
   );
 }

@@ -1,3 +1,9 @@
+import 'languages.dart';
+import 'privacy.dart';
+import 'alerts.dart';
+import 'together.dart';
+import 'billing.dart';
+import 'share_result.dart';
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
@@ -19,7 +25,7 @@ class Profile extends ConsumerWidget {
     final d = q.data;
     final List moods = d['moods'];
     return page([
-      Text('Our space', style: font(30)),
+      Text(context.tr('Our space'), style: font(30)),
       const SizedBox(height: 16),
       panel(context, [
         Center(child: pair(200)),
@@ -38,12 +44,28 @@ class Profile extends ConsumerWidget {
               style: font(16, ink),
             ),
           ),
+        if (d['anniversary'] != null)
+          Center(
+            child: TextButton.icon(
+              icon: const Icon(Icons.ios_share_rounded),
+              onPressed: () => open(
+                context,
+                ResultCard(
+                  title: 'Our journey',
+                  detail: '${daysSince(d['anniversary'])} days together',
+                ),
+              ),
+              label: Text('Preview anniversary card'),
+            ),
+          ),
         const SizedBox(height: 12),
         Center(
           child: FilledButton(
             onPressed: () => open(context, const Settings(edit: true)),
             child: Text(
-              d['ready'] == true ? 'Edit profiles' : 'Set up profiles',
+              d['ready'] == true
+                  ? context.tr('Edit profiles')
+                  : context.tr('Set up profiles'),
             ),
           ),
         ),
@@ -51,6 +73,24 @@ class Profile extends ConsumerWidget {
       const SizedBox(height: 18),
       panel(context, [
         for (final item in <(IconData, String, String, Widget)>[
+          (
+            Icons.devices_rounded,
+            'Connect online',
+            'Partner codes, remote games and postcards',
+            ConnectScreen(name: q.a),
+          ),
+          (
+            Icons.tune_rounded,
+            'Our preferences',
+            'Interests, avatars and questions',
+            const Preferences(),
+          ),
+          (
+            Icons.local_activity_rounded,
+            'Together club',
+            'Missions, game history and rewards',
+            const Together(),
+          ),
           (
             Icons.emoji_events_rounded,
             'Level ${q.level + 1} · ${levels[q.level]}',
@@ -76,10 +116,22 @@ class Profile extends ConsumerWidget {
             const CupidScreen(),
           ),
           (
-            Icons.devices_rounded,
-            'Connect online',
-            'Pair two devices for daily questions',
-            ConnectScreen(name: q.a),
+            Icons.lock_outline,
+            'Private journal',
+            'Personal, passphrase-protected reflections',
+            const JournalScreen(),
+          ),
+          (
+            Icons.notifications_outlined,
+            'Reminders & widgets',
+            'Calendar and alert preferences',
+            const AlertsScreen(),
+          ),
+          (
+            Icons.workspace_premium_outlined,
+            'HugShuffle Plus',
+            'Plans and game packs',
+            const BillingScreen(),
           ),
           (
             Icons.settings_rounded,
@@ -93,16 +145,22 @@ class Profile extends ConsumerWidget {
               item.$1,
               color: Theme.of(context).colorScheme.primary,
             ),
-            title: Text(item.$2, style: font(17)),
-            subtitle: Text(item.$3),
+            title: Text(context.tr(item.$2), style: font(17)),
+            subtitle: Text(context.tr(item.$3)),
             trailing: const Icon(Icons.chevron_right),
             onTap: () => open(context, item.$4),
           ),
       ], pad: 8),
       const SizedBox(height: 18),
-      line('Shared check-ins', 'Add', () => mood(context, q)),
-      const Text(
-        'Anyone with this device can read these notes. Only share what you’re comfortable with.',
+      line(
+        context.tr('Shared check-ins'),
+        context.tr('Add'),
+        () => mood(context, q),
+      ),
+      Text(
+        context.tr(
+          'Anyone with this device can read these notes. Only share what you’re comfortable with.',
+        ),
       ),
       const SizedBox(height: 12),
       for (final m in moods)
@@ -146,7 +204,7 @@ Future<void> mood(BuildContext context, Quest q) async {
     context: context,
     builder: (ctx) => StatefulBuilder(
       builder: (ctx, update) => AlertDialog(
-        title: const Text('Shared check-in'),
+        title: Text(context.tr('Shared check-in')),
         content: SingleChildScrollView(
           child: Column(
             mainAxisSize: MainAxisSize.min,
@@ -163,7 +221,7 @@ Future<void> mood(BuildContext context, Quest q) async {
                     ),
                 ],
               ),
-              const Text('I feel…'),
+              Text(context.tr('I feel…')),
               Wrap(
                 spacing: 6,
                 children: [
@@ -181,13 +239,13 @@ Future<void> mood(BuildContext context, Quest q) async {
                     'Loved',
                   ])
                     ChoiceChip(
-                      label: Text(name),
+                      label: Text(context.tr(name)),
                       selected: feeling == name,
                       onSelected: (_) => update(() => feeling = name),
                     ),
                 ],
               ),
-              const Text('I could use…'),
+              Text(context.tr('I could use…')),
               Wrap(
                 spacing: 6,
                 children: [
@@ -201,7 +259,7 @@ Future<void> mood(BuildContext context, Quest q) async {
                     'A distraction',
                   ])
                     ChoiceChip(
-                      label: Text(name),
+                      label: Text(context.tr(name)),
                       selected: need == name,
                       onSelected: (_) => update(() => need = name),
                     ),
@@ -213,7 +271,7 @@ Future<void> mood(BuildContext context, Quest q) async {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx),
-            child: const Text('Cancel'),
+            child: Text(context.tr('Cancel')),
           ),
           FilledButton(
             onPressed: () {
@@ -226,7 +284,7 @@ Future<void> mood(BuildContext context, Quest q) async {
               q.save();
               Navigator.pop(ctx);
             },
-            child: const Text('Share on device'),
+            child: Text(context.tr('Share on device')),
           ),
         ],
       ),
@@ -297,37 +355,45 @@ class _SettingsState extends ConsumerState<Settings> {
   Widget build(BuildContext context) {
     final q = ref.watch(quest);
     return Scaffold(
-      appBar: AppBar(title: Text(widget.edit ? 'Our profiles' : 'Settings')),
+      appBar: AppBar(
+        title: Text(
+          widget.edit ? context.tr('Our profiles') : context.tr('Settings'),
+        ),
+      ),
       body: SafeArea(
         child: page(
           widget.edit
               ? [
                   Center(child: pair(210)),
                   const SizedBox(height: 16),
-                  Text('One device, two players', style: font(26)),
+                  Text(context.tr('One device, two players'), style: font(26)),
                   const SizedBox(height: 8),
-                  const Text(
-                    'Take turns answering, then reveal your picks together. Your scrapbook and history are shared on this device.',
+                  Text(
+                    context.tr(
+                      'Take turns answering, then reveal your picks together. Your scrapbook and history are shared on this device.',
+                    ),
                   ),
                   const SizedBox(height: 22),
                   TextField(
                     controller: a,
                     maxLength: 20,
-                    decoration: const InputDecoration(
-                      labelText: 'Your nickname',
+                    decoration: InputDecoration(
+                      labelText: context.tr('Your nickname'),
                     ),
                   ),
                   TextField(
                     controller: b,
                     maxLength: 20,
-                    decoration: const InputDecoration(
-                      labelText: 'Partner’s nickname',
+                    decoration: InputDecoration(
+                      labelText: context.tr('Partner’s nickname'),
                     ),
                   ),
                   ListTile(
                     contentPadding: EdgeInsets.zero,
                     leading: const Icon(Icons.calendar_month),
-                    title: Text(start ?? 'Add anniversary (optional)'),
+                    title: Text(
+                      start ?? context.tr('Add anniversary (optional)'),
+                    ),
                     trailing: start == null
                         ? null
                         : IconButton(
@@ -350,7 +416,7 @@ class _SettingsState extends ConsumerState<Settings> {
                   ),
                   CheckboxListTile(
                     contentPadding: EdgeInsets.zero,
-                    title: const Text('We are both 18 or older.'),
+                    title: Text(context.tr('We are both 18 or older.')),
                     value: adults,
                     onChanged: (v) => setState(() => adults = v == true),
                   ),
@@ -373,37 +439,55 @@ class _SettingsState extends ConsumerState<Settings> {
                             Navigator.pop(context);
                           }
                         : null,
-                    child: const Text('Save profiles'),
+                    child: Text(context.tr('Save profiles')),
                   ),
                 ]
               : [
                   panel(context, [
                     ListTile(
-                      title: const Text('Edit profiles'),
+                      title: Text(context.tr('Language')),
+                      leading: const Icon(Icons.language),
+                      trailing: Text(q.language.toUpperCase()),
+                      onTap: () => open(context, const LanguageScreen()),
+                    ),
+                    ListTile(
+                      title: Text('Security & backup'),
+                      leading: const Icon(Icons.lock_outline),
+                      trailing: const Icon(Icons.chevron_right),
+                      onTap: () => open(context, const SafetyScreen()),
+                    ),
+                    ListTile(
+                      title: Text('Reminders & widgets'),
+                      leading: const Icon(Icons.notifications_outlined),
+                      trailing: const Icon(Icons.chevron_right),
+                      onTap: () => open(context, const AlertsScreen()),
+                    ),
+                    ListTile(
+                      title: Text(context.tr('Edit profiles')),
                       trailing: const Icon(Icons.chevron_right),
                       onTap: () => open(context, const Settings(edit: true)),
                     ),
                     SwitchListTile(
                       value: q.data['dark'] == true,
-                      title: const Text('Dark mode'),
+                      title: Text(context.tr('Dark mode')),
                       onChanged: (v) {
                         q.data['dark'] = v;
                         q.save();
                       },
                     ),
                     ListTile(
-                      title: const Text('Connect online'),
+                      title: Text('Connect online'),
                       trailing: const Icon(Icons.chevron_right),
                       onTap: () => open(context, ConnectScreen(name: q.a)),
                     ),
                     ListTile(
-                      title: const Text('Export local data'),
+                      title: Text(context.tr('Export local data')),
                       trailing: const Icon(Icons.ios_share),
                       onTap: () => export(q),
                     ),
                     ListTile(
                       title: Text(
-                        'Erase local data',
+                        context.tr('Erase local data'),
                         style: TextStyle(
                           color: Theme.of(context).colorScheme.error,
                         ),
@@ -413,7 +497,7 @@ class _SettingsState extends ConsumerState<Settings> {
                         if (!await confirm(
                           context,
                           'Erase this device?',
-                          'Both profiles, progress, memories and answers will be lost. This does not delete your online account.',
+                          'Both profiles, journals, app lock, progress, memories, recordings and answers will be lost. This does not delete your online account.',
                           'Erase',
                         )) {
                           return;
@@ -424,6 +508,9 @@ class _SettingsState extends ConsumerState<Settings> {
                           note('Sign out of online play before erasing.');
                           return;
                         }
+                        if (q.box != null) {
+                          await q.box!.clear();
+                        }
                         q.data = Quest.fresh();
                         q.save();
                         if (context.mounted) Navigator.pop(context);
@@ -431,18 +518,21 @@ class _SettingsState extends ConsumerState<Settings> {
                     ),
                   ], pad: 8),
                   const SizedBox(height: 24),
-                  Text('Privacy on a shared device', style: font(21)),
+                  Text(
+                    context.tr('Privacy on a shared device'),
+                    style: font(21),
+                  ),
                   const SizedBox(height: 8),
-                  const Text(
-                    'HugShuffle is designed for adults. Guest mode saves data locally without additional encryption. Anyone who can access this browser or device can see it. Clearing site or app data may erase everything. Online pairing is optional and separate. It only shares your online profile and daily answers with a confirmed partner after the reveal. No advertising or analytics SDKs are enabled.',
+                  Text(
+                    'HugShuffle is designed for adults. Guest mode saves data locally without additional encryption. Anyone who can access this browser or device can see it. Clearing site or app data may erase everything. Online pairing is optional and separate. It only shares online information you submit. A paired partner sees shared activities, messages and photos. Daily answers are hidden until both submit. Your password-protected journals stay separate. No advertising SDKs are enabled.',
                   ),
                   TextButton(
                     onPressed: () => showLicensePage(
                       context: context,
                       applicationName: 'HugShuffle',
-                      applicationVersion: '0.1.0',
+                      applicationVersion: '0.2.0',
                     ),
-                    child: const Text('Open source licenses'),
+                    child: Text(context.tr('Open source licenses')),
                   ),
                 ],
           width: 560,

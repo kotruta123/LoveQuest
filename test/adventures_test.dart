@@ -77,7 +77,7 @@ void main() {
     for (var n = 0; n < 5; n++) {
       await tap(tester, n == 0 ? 'Like' : 'Pass');
     }
-    expect(find.text('Lee’s turn'), findsOneWidget);
+    expect(find.text('Lee, your turn'), findsOneWidget);
     expect(data['adventureMatches'] ?? [], isEmpty);
     await tap(tester, 'I’m ready');
     for (var n = 0; n < 5; n++) {

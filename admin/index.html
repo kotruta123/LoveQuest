@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src https://*.supabase.co http://localhost:54321 http://127.0.0.1:54321; base-uri 'none'; form-action 'none'">
+<title>HugShuffle · Staff</title>
+<link rel="stylesheet" href="./styles.css">
+<script type="module" src="./dashboard.js"></script>
+</head>
+<body>
+<header><div class="shell"><b class="brand"><em>♥</em> Hug<span>Shuffle</span></b><small>Staff</small>
+<div class="right"><span id="role"></span><button id="exit" hidden>Sign out</button></div></div></header>
+<main class="shell">
+<section id="login" class="paper">
+<p class="kicker">Operations</p>
+<h1>Staff sign-in</h1>
+<p id="hint">Use your assigned staff account and authenticator.</p>
+<form id="signin" hidden>
+<label>Email<input type="email" name="email" required autocomplete="username"></label>
+<label>Password<input type="password" name="password" required autocomplete="current-password"></label>
+<button class="fill">Continue</button>
+</form>
+<div id="setup" hidden>
+<p>Set up your staff account with a time-based authenticator. Enrollment requires a separate access grant from the project owner.</p>
+<button type="button" id="enroll">Set up authenticator</button>
+</div>
+<form id="verify" hidden>
+<p id="secret" hidden></p>
+<label>Authenticator code<input name="code" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="one-time-code" required></label>
+<button class="fill">Verify and sign in</button>
+</form>
+</section>
+<nav hidden></nav>
+<p id="message" role="status" aria-live="polite"></p>
+<div id="view"></div>
+</main>
+<dialog id="editor"></dialog>
+<noscript>Enable JavaScript to access staff tools.</noscript>
+</body>
+</html>
