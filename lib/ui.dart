@@ -34,6 +34,7 @@ ThemeData style(bool dark, {int accent = 0}) {
     useMaterial3: true,
     colorScheme: scheme,
     fontFamily: 'Nunito',
+    fontFamilyFallback: const ['Roboto', 'HugShuffleEmoji'],
     scaffoldBackgroundColor: dark
         ? const Color(0xff1e1726)
         : const Color(0xfffffaf8),
@@ -43,6 +44,7 @@ ThemeData style(bool dark, {int accent = 0}) {
     ),
     textTheme: Typography.material2021().black.apply(
       fontFamily: 'Nunito',
+      fontFamilyFallback: const ['Roboto', 'HugShuffleEmoji'],
       bodyColor: scheme.onSurface,
       displayColor: scheme.onSurface,
     ),
@@ -68,6 +70,7 @@ TextStyle font(
   FontWeight weight = FontWeight.w900,
 ]) => TextStyle(
   fontFamily: 'Nunito',
+  fontFamilyFallback: const ['Roboto', 'HugShuffleEmoji'],
   fontSize: size,
   fontWeight: weight,
   height: 1.21,

@@ -39,4 +39,4 @@ Shared guest records are readable from device storage. Use one tab per device, o
 
 [Release checklist](TASKS.md) · [Roadmap](ROADMAP.md) · [Changes](CHANGELOG.md) · [Architecture](ARCHITECTURE.md) · [Design](DESIGN_SYSTEM.md) · [Costs](COSTS.md)
 
-Bundled fonts use the [SIL Open Font License for Nunito](assets/OFL.txt) and the [Apache license for Roboto](assets/Roboto_LICENSE.txt).
+Bundled fonts use the [SIL Open Font License for Nunito](assets/OFL.txt), the [SIL Open Font License for the Noto Color Emoji subset](assets/Emoji_LICENSE.txt) and the [Apache license for Roboto](assets/Roboto_LICENSE.txt).

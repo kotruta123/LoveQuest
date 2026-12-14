@@ -31,7 +31,7 @@ String _pretty(String raw, int kind, int seat, String partner) {
     return 'Squares ${raw.split('').map((n) => int.parse(n) + 1).join(', ')}';
   }
   if (kind == 15) return '$raw coins';
-  if (kind == 17) return raw.split('\n').join(' → ');
+  if (kind == 17) return raw.split('\n').join(' › ');
   return raw;
 }
 

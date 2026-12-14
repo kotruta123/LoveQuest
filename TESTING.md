@@ -28,6 +28,19 @@ Use an unprivileged **non-root** account on Linux or macOS with Node.js, npm, wr
 
 The [runner](tool/db-check/verify.mjs) initializes a temporary cluster on a private Unix socket, installs an Auth fixture, applies all migrations and runs the SQL suites. It races simultaneous joins, answers and disconnects, then stops and removes its cluster. No database URL or hosted credentials are needed. Avoid the midnight UTC question change. See [DATABASE.md](DATABASE.md) for individual SQL checks.
 
+## Two-phone web regression
+
+After building web with the default guest settings, use Python 3.11+ with Playwright and its Chromium browser in a test environment. The script uses the system clipboard for synthetic game codes. Save any clipboard contents you need beforehand. To use an installed Chromium executable, set `CHROME_EXECUTABLE` to its full path.
+
+```sh
+python3 -m venv .venv
+.venv/bin/python -m pip install playwright
+.venv/bin/python -m playwright install chromium
+.venv/bin/python tool/check_guest_web.py
+```
+
+The [browser check](tool/check_guest_web.py) creates a temporary loopback server and two isolated profiles. It exchanges all three chat codes, reloads the first player offline, verifies both reveals and checks that clearing one round leaves the other player's result intact.
+
 ## Hands-on checks
 
 - Serve the [web release](DEPLOYMENT.md). Check a narrow phone and desktop, complete a daily reveal, save it and reload. Verify one award and one memory. Test offline guest reload after the worker activates. Use a fresh browser profile between builds.

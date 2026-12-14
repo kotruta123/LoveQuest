@@ -162,7 +162,7 @@ class _CommunityState extends State<CommunityScreen> {
       await SharePlus.instance.share(
         ShareParams(
           text:
-              'Try HugShuffle! After completing your first online daily question with your partner, open Community → Friends and enter $code for five bonus questions. $link'
+              'Try HugShuffle! After completing your first online daily question with your partner, open Community › Friends and enter $code for five bonus questions. $link'
                   .trim(),
           sharePositionOrigin: bounds.localToGlobal(Offset.zero) & bounds.size,
         ),

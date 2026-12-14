@@ -64,3 +64,6 @@ flutter:
     - family: Roboto
       fonts:
         - asset: assets/Roboto-Regular.ttf
+    - family: HugShuffleEmoji
+      fonts:
+        - asset: assets/HugShuffleEmoji.ttf

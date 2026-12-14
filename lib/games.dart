@@ -799,7 +799,7 @@ class _GameScreenState extends State<GameScreen> {
           if (!checked.add(i)) checked.remove(i);
         }),
         child: Text(
-          '${done ? '✓ ' : ''}${context.tr(options[i])}',
+          '${done ? '✔ ' : ''}${context.tr(options[i])}',
           textAlign: TextAlign.center,
           style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w800),
         ),

@@ -35,5 +35,30 @@
 </head>
 <body>
   <script src="flutter_bootstrap.js" async></script>
+  <script>
+    // Flutter precaches index.html, while a normal launch navigates to "/".
+    // Let the active worker cache that exact route on the first visit. The
+    // public shell and illustrations are the only extra requests here.
+    if ('serviceWorker' in navigator && 'caches' in window) {
+      async function cacheGuestAssets() {
+        const registration = await navigator.serviceWorker.ready;
+        if (!navigator.serviceWorker.controller ||
+            navigator.serviceWorker.controller !== registration.active) return;
+        const paths = [
+          './', 'assets/assets/pair.png', 'assets/assets/letter.svg',
+          'assets/assets/pet.svg', ...[0, 1, 2, 3].map(i => `assets/assets/${i}.svg`)
+        ];
+        await Promise.allSettled(paths.map(async path => {
+          const url = new URL(path, document.baseURI);
+          if (url.origin !== location.origin || await caches.match(url)) return;
+          const response = await fetch(url, {referrerPolicy: 'no-referrer'});
+          if (response.ok) await response.arrayBuffer();
+        }));
+      }
+      const warmCache = () => cacheGuestAssets().catch(() => {});
+      navigator.serviceWorker.addEventListener('controllerchange', warmCache);
+      if (navigator.serviceWorker.controller) warmCache();
+    }
+  </script>
 </body>
 </html>

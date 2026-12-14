@@ -290,7 +290,7 @@ class _PlayByChatState extends ConsumerState<PlayByChat> {
               Text(
                 revealed
                     ? 'Your partner needs this last code to see your answer.'
-                    : 'Ask your partner to open Us → Play apart → Play by chat and ${current!.initiator ? "choose Join a round" : "paste your reply"}.',
+                    : 'Ask your partner to open Us › Play apart › Play by chat and ${current!.initiator ? "choose Join a round" : "paste your reply"}.',
               ),
               const SizedBox(height: 12),
               Wrap(
