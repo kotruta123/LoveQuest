@@ -22,6 +22,7 @@ What tiny moment would you relive together? Write your answer, pass the phone an
 
 HugShuffle gives you a reason to put one phone down and play together on the other. Plan a game night with two to five games, or try one round while you wait for dinner.
 
+- Have a few minutes? Choose a Pocket date by time and mood. Build a silly invention or celebrate a tiny win. Share a card code on a call, or pass the phone to find a game you both want.
 - Choose from 24 games. Match cards in Pocket Pairs, remember a pattern, give clues in Secret Signals or race to grow four flowers in a row.
 - Explore 210 conversation starters. Skip any question, choose your favorite topics and reveal both answers together.
 - Try a challenge, filter 100 date ideas by budget or vote separately to see which dates you both like.
@@ -33,11 +34,12 @@ For two consenting adults aged 18 or older. Guest play needs no account. Your sh
 ## Review route
 
 1. Launch a clean guest install. **Home › Answer** opens the private handoff. Read the local-history disclosure. Complete both turns, save a memory and check the shared XP.
-2. **Play › Couples arcade › Four in Bloom** opens a two-player board. Try columns 1, 2, 1, 2, 1, 2, 1 for a vertical win. Replay to verify the one-award-per-day limit.
-3. **Play › Plan a game night › Teamwork** builds a preset. Change the selection and check the between-game resume card on Home after starting.
-4. Open **Us › Love notes**. Compose a synthetic note, fold it, open it, send a reply and check the confirmation before copying it to the scrapbook.
-5. Open **Us › Privacy & help** for device storage, optional features and clearing data. Use synthetic data for all testing. Use two separate profiles for [Play by chat](../DISTANCE.md).
-6. Guest builds have no live purchases. For a paired release add working reviewer instructions, staging accounts and a separate [billing review](../MONETIZATION.md). Keep credentials in the store’s confidential review form.
+2. Open **Play › Pocket dates › Match privately**. Choose Little things as both players. Pass the phone and confirm that only a shared choice appears. Open the PD1 code from the card on another phone. The steps are independent.
+3. **Play › Couples arcade › Four in Bloom** opens a two-player board. Try columns 1, 2, 1, 2, 1, 2, 1 for a vertical win. Replay to verify the one-award-per-day limit.
+4. **Play › Plan a game night › Teamwork** builds a preset. Change the selection and check the between-game resume card on Home after starting.
+5. Open **Us › Love notes**. Compose a synthetic note, fold it, open it, send a reply and check the confirmation before copying it to the scrapbook.
+6. Open **Us › Privacy & help** for device storage, optional features and clearing data. Use synthetic data for all testing. Use two separate profiles for [Play by chat](../DISTANCE.md).
+7. Guest builds have no live purchases. For a paired release add working reviewer instructions, staging accounts and a separate [billing review](../MONETIZATION.md). Keep credentials in the store’s confidential review form.
 
 ## Media shot list
 

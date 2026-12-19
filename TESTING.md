@@ -42,6 +42,7 @@ python3 -m venv .venv
 .venv/bin/python -m playwright install chromium
 .venv/bin/python tool/check_guest_web.py
 .venv/bin/python tool/check_play_web.py
+.venv/bin/python tool/check_pocket_web.py
 .venv/bin/python tool/check_release_review.py
 ```
 
@@ -55,21 +56,31 @@ CHROME_EXECUTABLE=/usr/bin/chromium .venv/bin/python tool/check_play_web.py --sc
 
 The [offline review test](tool/check_release_review.py) uses the release checker and temporary synthetic configurations. It checks the guest platform lists, all 22 review areas, invalid inputs and an exported file at a 320-pixel width. The command-line checker must reject a partial draft and accept the completed fixture. These fixtures do not represent real approvals.
 
+The [Pocket dates browser test](tool/check_pocket_web.py) uses two independent profiles. It puts both offline after loading, checks that the handoff conceals picks, exchanges the public card code, and verifies that one person can advance or leave independently. Pass `--screenshots NEW_DIRECTORY` to save six review images.
+
 ## Upgrading an existing guest diary
 
-Keep an extracted, trusted web release of [0.2.0](https://github.com/kotruta123/LoveQuest/commit/df699fb) in a separate directory, such as `../web-02`. The current checkout needs a built 0.3.0 guest web release. To run the [upgrade check](tool/check_upgrade_web.py) use
+Keep an extracted, trusted web release of [0.3.0](https://github.com/kotruta123/LoveQuest/commit/8bb2ddd) or [0.2.0](https://github.com/kotruta123/LoveQuest/commit/df699fb) in a separate directory, such as `../web-02`. The current checkout needs a built 0.4.0 guest web release. To run the [upgrade check](tool/check_upgrade_web.py) use
 
 ```sh
 .venv/bin/python tool/check_upgrade_web.py ../web-02
 ```
 
-The script starts a temporary loopback server, creates a diary using synthetic answers, checks that the first answer is hidden on handoff and saves the revealed pair. It switches the same origin to 0.3, waits until the new Flutter service worker controls the tab and checks both answers, scrapbook state, XP and new navigation. Run outside the local midnight rollover. A fresh browser profile keeps this test separate from real data.
+The script starts a temporary loopback server, creates a diary using synthetic answers, checks that the first answer is hidden on handoff and saves the revealed pair. It switches the same origin to 0.4, waits until the new Flutter service worker controls the tab and checks both answers, scrapbook state, XP and new navigation. Run outside the local midnight rollover. A fresh browser profile keeps this test separate from real data.
 
 ## Hands-on checks
 
 - Serve the [web release](DEPLOYMENT.md). Check a narrow phone and desktop, complete a daily reveal, save it and reload. Verify one award and one memory. Test offline guest reload after the worker activates. Use a fresh browser profile between builds.
 - Test on Android and iOS devices. Check denied permissions, QR scanning, photos, microphone, playback, PIN and biometrics, backup restoration, reminders, widget updates, offline recovery, text scaling and screen readers. The mobile workflow builds the guest binaries, launches them on virtual devices and records the first screen. It cannot verify physical-device behavior.
 - Use [two staging accounts](AUTH.md) to test pairing, hidden answers, [remote play](DISTANCE.md), account switching, export, blocking and deletion. Check [staff roles and MFA](ADMIN.md), provider callbacks, notification delivery, AI consent and budget limits, and store sandbox purchases, restores and refunds before enabling each service.
+
+## 0.4 verification record
+
+- The [guest workflow](https://github.com/kotruta123/LoveQuest/actions/runs/50488014697) passed on [6d07681](https://github.com/kotruta123/LoveQuest/commit/6d07681), including 20 Node.js tests, guest configuration checks on Android, iOS and web, a fresh temporary database, Flutter analysis and tests, offline chat and the three browser layouts. The dedicated Pocket dates browser test and two upgrade checks ran separately in the development workspace.
+- Formatting and analysis passed. The Flutter suite includes 98 tests with all 48 card identifiers, duplicate-free draws from a fresh deck, private handoff and no-match behavior, compact and enlarged layouts, a mock paired invitation and role-specific controls.
+- All nine migrations and eight SQL suites ran on PostgreSQL 17. Concurrency tests covered simultaneous joins, answer submission, competing Pocket date invitations, four mutual readiness advances and disconnects. Only one invitation succeeded and each pair of Ready actions advanced exactly once.
+- Two Chromium profiles followed the same public card offline. The original sealed chat exchange, arcade, game night and mailbox checks also passed. Both 0.2.0 and 0.3.0 guest web upgrades retained answers, the saved memory and 25 XP on 0.4.0.
+- Paired play needs staging verification with real accounts, connectivity changes, scheduled purge and revocation tests. No production credentials or live payments were used.
 
 ## 0.3 verification record
 

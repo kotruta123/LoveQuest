@@ -1,9 +1,12 @@
-# HugShuffle 0.3 release checklist
+# HugShuffle 0.4 release checklist
 
 The guest app works without a subscription, backend or external AI service. This checklist distinguishes implementation and engineering tests from production approvals.
 
 ## Implemented and locally verified
 
+- [x] Review nine comparable apps, relationship research and service terms. Map findings to [specific activities and constraints](RESEARCH.md).
+- [x] Add six Pocket dates activities with 48 public prompts, time and mood filters, matching by a private handoff, an independent exit and a two-phone card code.
+- [x] Implement optional paired invitations, mutual readiness, withdrawal, clearing and expiry. Verify isolation and simultaneous actions on a local database.
 - [x] Flutter Android, iOS and web projects with a shared local diary, profile setup, anniversary, themes and settings.
 - [x] 210 questions, 100 challenges, 100 date ideas, 20 original pass-and-play games and 50 achievements.
 - [x] Add Pocket Pairs, Pattern Relay, Secret Signals and Four in Bloom for 24 local games.
@@ -11,7 +14,7 @@ The guest app works without a subscription, backend or external AI service. This
 - [x] Write, fold, pass, open, react and reply to Love Notes. Require explicit confirmation to copy a note into the shared scrapbook.
 - [x] Hidden reveals, check-ins, date planning and voting, goals, pet, themes, media memories, PDF, time capsules, sharing and calendar files.
 - [x] Play apart by guest chat, with no server, by exchanging three codes. Verify independent clearing and offline resume between two isolated browser profiles.
-- [x] Validate upgrades from 0.2 to 0.3 in Chromium. Confirm an existing daily answer pair, saved memory and XP survive.
+- [x] Validate upgrades from both 0.2 and 0.3 to 0.4 in Chromium. Confirm an existing daily answer pair, saved memory and XP survive.
 - [x] Complete the [local privacy engineering review](PRIVACY_REVIEW.md). Stream and bound backup reads, validate the diary, exclude installation-specific records and reject stale chat and journal writes.
 - [x] Implement a PIN, device biometrics, separate encrypted journals, shared encrypted backups, local reminders and native widget code.
 - [x] Add [accessibility and language checks](LOCALIZATION.md), reduced motion, 44 translation rows, compact layouts, large text, selected semantics and tap-target tests.
@@ -33,10 +36,10 @@ The guest app works without a subscription, backend or external AI service. This
 
 ## Required only for enabled online features
 
-- [ ] On a dedicated staging project test two real accounts and an unrelated third account. Check email and OTP delivery, OAuth, QR links, separation and blocking, export, deletion and revoked access.
+- [ ] On a dedicated staging project test two real accounts and an unrelated third account. Check a paired Pocket date, configure and verify expiry cleanup, and check email and OTP delivery, OAuth, QR links, separation and blocking, export, deletion and revoked access.
 - [ ] Verify staff MFA and access revocation, actual push opt-in and delivery, model consent and limits, hosting quotas, monitoring, retention, incident response and abuse handling.
 - [ ] Confirm merchant approvals, product IDs, final regional prices and policy links. Run both store sandboxes for purchases, pending states, partner access, restores, expiration, transfers and refunds. Keep checkout disabled until approval.
 
 ## Boundaries
 
-The shared local diary is separate from server data. There is no automatic full-diary sync or cross-tab conflict resolution. Audio and videos are local. Paired games are asynchronous and use the original 20 game types. The four arcade games, lineups and Love Notes run on one device. Some content falls back to English. No signing accounts, public launch or real payments are implied by passing automated checks.
+The shared local diary is separate from server data. There is no automatic full-diary sync or cross-tab conflict resolution. Audio and videos are local. Paired play includes the original 20 turn-based games and the new shared Pocket dates. PD1 guest codes select a card without synchronizing the steps. The four arcade games, lineups and Love Notes run on one device. Some content falls back to English. No signing accounts, public launch or real payments are implied by passing automated checks.

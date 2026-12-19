@@ -2,6 +2,8 @@
 
 For development without paid services, run the guest build locally with the defaults in [.env.example](.env.example). Shared-device games, the local scrapbook, reminders and Cupid templates require no paid API. A compatible browser can use an already installed model. Public hosting, bandwidth, hardware and distribution are separate expenses.
 
+See the [service comparison and pricing snapshot](RESEARCH.md#online-services-and-cost-decisions). A guest Pocket date can use a public card code on a call. Players handle communication independently. No new app service, email sender or paid AI credits are needed for guest use.
+
 ## Before enabling online services
 
 | Service | What to budget for |

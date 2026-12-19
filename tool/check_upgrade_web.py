@@ -1,11 +1,11 @@
-"""Exercise a real 0.2 → 0.3 diary upgrade at a single local origin."""
+"""Exercise a real 0.2 or 0.3 → 0.4 diary upgrade at a single local origin."""
 
 import argparse
-from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 import json
 import os
-from pathlib import Path
 import re
+from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
 from threading import Thread
 
 from playwright.sync_api import expect, sync_playwright
@@ -75,16 +75,25 @@ def upgrade(page, origin, switch, previous_worker, current_worker):
     assert "Pancakes" in result and "A picnic" in result
     tap("Done")
     page.get_by_role("tab", name="Us", exact=True).click()
-    expect(page.get_by_role("button", name=re.compile("Love notes")).first).to_be_attached()
+    expect(
+        page.get_by_role("button", name=re.compile("Love notes")).first
+    ).to_be_attached()
     assert "25 XP" in page.locator("body").aria_snapshot()
+    page.get_by_role("tab", name="Play", exact=True).click()
+    expect(
+        page.get_by_role("button", name=re.compile("Pocket dates")).first
+    ).to_be_attached()
     assert not errors, errors
     print("PASS worker update, both answers, saved memory and 25 XP")
 
 
 def check(previous):
     current = Path(__file__).resolve().parents[1] / "build" / "web"
-    old_worker = worker_version(previous, "0.2.0")
-    new_worker = worker_version(current, "0.3.0")
+    previous_version = json.loads((previous / "version.json").read_text())["version"]
+    if previous_version not in ("0.2.0", "0.3.0"):
+        raise ValueError("Supply a trusted 0.2.0 or 0.3.0 web release")
+    old_worker = worker_version(previous, previous_version)
+    new_worker = worker_version(current, "0.4.0")
     assert old_worker != new_worker
     root = previous
 
@@ -105,8 +114,13 @@ def check(previous):
                 args=["--enable-unsafe-swiftshader"],
             ) as browser:
                 page = browser.new_page(viewport={"width": 390, "height": 854})
-                upgrade(page, f"http://127.0.0.1:{server.server_port}/", switch,
-                        old_worker, new_worker)
+                upgrade(
+                    page,
+                    f"http://127.0.0.1:{server.server_port}/",
+                    switch,
+                    old_worker,
+                    new_worker,
+                )
         finally:
             server.shutdown()
             thread.join()
@@ -114,5 +128,7 @@ def check(previous):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("previous", type=Path, help="Trusted 0.2.0 web build directory")
+    parser.add_argument(
+        "previous", type=Path, help="Trusted 0.2.0 or 0.3.0 web build directory"
+    )
     check(parser.parse_args().previous.resolve())

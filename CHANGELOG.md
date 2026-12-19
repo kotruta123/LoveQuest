@@ -1,5 +1,12 @@
 # Changes
 
+## 0.4.0 · Pocket dates
+
+- Added six guided activities and 48 original cards. Filter by time and mood or hand the phone over and show one shared choice. No conversation recording, scores or penalties in these activities.
+- Added PD1 codes for independent play on two phones and an optional synchronized mode with explicit invitations, readiness from both players, pause, cancellation and expiry.
+- Added [research and product decisions](RESEARCH.md), 17 translated navigation and title rows, an account export update, pairing checks, double-submit tests and guest browser coverage.
+- The previous 24 games remain available. The existing paired game library and XP rules are unchanged.
+
 ## 0.3.0 · Game night
 
 - Added Pocket Pairs, Pattern Relay, Secret Signals and Four in Bloom on a shared phone. Players can replay for fun with one XP award per game per day.

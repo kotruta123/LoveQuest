@@ -1,5 +1,15 @@
 # Play & stay close
 
+## Pocket dates
+
+For a shared device, choose **Play → Pocket dates**. Filter by time or mood, or use **Match privately**. The two lists exist in screen memory and are discarded on a match, a mismatch or leaving the picker. No spoken content is requested or saved. Participants can still infer a selection from a match or mismatch.
+
+For a call, one player opens an activity and copies the public PD1 code. The partner chooses **Play → Pocket dates → Enter card code**. The sender begins. Move through the four steps at your own pace. There is no progress sync for codes. Anyone with the code can identify the prompt. A code never grants access to the couple, a chat, a diary or answers. The existing three-code game below uses a separate format.
+
+For linked accounts, open **Us → Play apart → Play & stay close → Pocket dates**. After the [database migration](DATABASE.md), one person proposes a card. The partner can decline or accept. Each player taps **Ready** after a step. Before the other player is ready you can withdraw your own readiness with **I need more time**. Either player can end the session for both. A stale action will prompt a refresh. No one receives XP. Leaving the screen by itself leaves the shared room available to resume.
+
+The paired screen polls roughly every eight seconds while active. Use refresh if a partner's update is slow. A second invitation cannot replace an active room. After 24 hours without a change, an old room stops appearing. Its row is cleared by a scheduled owner cleanup, a new invitation, explicit clearing or unpairing. No inactivity notification is sent.
+
 ## Play by chat without an account
 
 1. On the first phone, choose **Us → Play apart → Play by chat**, write an answer and create an invitation. Send only the resulting code through a private chat.

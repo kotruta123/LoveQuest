@@ -21,8 +21,26 @@ The one-device game runs without a server. **Play apart** uses Supabase Auth and
 | [006 cupid](supabase/migrations/20261213000600_cupid.sql) | [AI usage limits and reservations](AI.md) |
 | [007 push](supabase/migrations/20261213000700_push.sql) | [Device preferences and notification queue](NOTIFICATIONS.md) |
 | [009 preview](supabase/migrations/20261213000900_preview.sql) | Invite preview before pairing |
+| [Pocket dates](supabase/migrations/20261219000100_pocket_dates.sql) | Paired activity rooms, shared progress and viewer-specific export |
 
 Migrations install the database objects only. Deploy each optional [Edge Function](supabase/functions/) separately following its guide. Keep service credentials server-side. Only trusted services may submit purchases, reserve AI usage, or claim and finish notification jobs. Staff use their own Auth sessions with MFA and an explicit database grant.
+
+## Paired Pocket dates
+
+Apply the migration after the invitation preview. Older servers omit the `pocket` field, so the client keeps the previous three paired tabs. Guest activity cards work on either configuration.
+
+The `distance_state` and `export_my_data` wrappers add a nullable `pocket` object with a room identifier, public card index, step, caller's host and ready flags and expiry. The server stores at most one row per pair. No text, private match lists, audio or score is stored. The database owner can see which seat is ready. Neither partner can request the other person's readiness directly.
+
+Use `change_pocket_date(expected_couple, operation, room_id, expected_step, activity)`. An invite accepts only the public card number 0–47. Other operations require the returned room ID and exact current step. Only the invited seat may join at step −1. During steps 0–3 each seat may mark itself ready, withdraw its own readiness or leave. The second distinct ready action advances once. Step 4 is complete. Either partner may clear the room. The couple lock serializes changes with separation. See [the SQL tests](supabase/tests/pocket_dates.sql).
+
+Snapshots exclude rooms after 24 hours without a change. For physical removal schedule `select hugshuffle_private.purge_expired_dates();` as the database owner, for example once an hour. If pg_cron is enabled, run the following once and check job execution in staging.
+
+```sql
+select cron.schedule('hugshuffle-pocket-cleanup','17 * * * *',
+  'select hugshuffle_private.purge_expired_dates()');
+```
+
+Do not grant this function to app roles. Without a job the expired row may persist until the next invitation or separation. Backups follow the provider's retention schedule.
 
 ## Core API contract
 

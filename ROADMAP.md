@@ -1,6 +1,8 @@
 # Product roadmap
 
-## 0.3 development build
+## 0.4 development build
+
+[Research and design decisions](RESEARCH.md) connects competitor observations and published studies to six guided activities. Evaluate whether each person felt able to choose, speak and stop. The next practical validation is a voluntary two-person test in person and on a call.
 
 The arcade and Love Notes add short local activities. A lineup saves progress between games. A couple can complete a first reveal on one device, play apart by chat and keep a scrapbook without hosting. Optional server integrations expand that experience. The [checklist](TASKS.md) separates working code from service activation and launch requirements.
 

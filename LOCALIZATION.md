@@ -2,6 +2,8 @@
 
 The language picker offers English, Spanish, Portuguese, French, German and Italian. Original user text stays as written. The base language is English and missing translations fall back to the English key.
 
+The 0.4 update adds 17 navigation, filter and title rows for Pocket dates. Instructions, public card prompts, help sections and the new paired controls currently use English. Keep public card IDs stable if translating a prompt. Phones in the same round must still show equivalent content.
+
 The 0.3 changes add 44 translation rows for game-night setup and recap, favorites, arcade progress, the mailbox, safety and settings. New game instructions, note prompts, longer help sections and some service screens still use English. User-selected market languages and professional review are pending.
 
 Run `flutter test test/release_ui_test.dart test/hugshuffle_test.dart test/arcade_test.dart test/love_notes_test.dart`. The tests check placeholder consistency, home prompts and navigation, compact layouts, selected semantics and tap targets, identical nicknames, dark mode and enlarged text. **Settings › Reduce motion** also honors the operating system preference.

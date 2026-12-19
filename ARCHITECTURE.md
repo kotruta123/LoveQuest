@@ -8,6 +8,7 @@ The `diary` JSON record holds shared profiles, progress and media. Hive uses Ind
 
 | Area | Main files under `lib/` |
 | --- | --- |
+| Pocket dates | [Activity deck and PD1 format](lib/pocket_deck.dart), [local and paired views](lib/pocket_dates.dart), [remote controls](lib/distance.dart) |
 | Design and translations | `ui.dart`, `languages.dart`, `translations.dart` |
 | Daily reveal and games | `questions.dart`, `games.dart`, `game_decks.dart`, `game_widgets.dart` |
 | Dates, challenges and progress | `adventures.dart`, `progress.dart`, `together.dart` |
