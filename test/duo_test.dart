@@ -1,4 +1,7 @@
 import 'dart:convert';
+import 'package:hugshuffle/room_cipher.dart';
+import 'package:hugshuffle/spaces.dart';
+import 'package:hugshuffle/places.dart';
 import 'package:hugshuffle/pocket_deck.dart';
 import 'package:hugshuffle/store.dart';
 import 'package:hugshuffle/catalog.dart';
@@ -108,6 +111,61 @@ void main() {
       expect(q.question, original);
     },
   );
+  test('paired puzzle rules and no early completion', () {
+    for (final seed in [1, 2, 4732, 65534]) {
+      final line = DuoGame(6, seed);
+      for (final pos in [0, 3, 1, 4, 2]) {
+        line.play(pos);
+      }
+      expect(line.done, true);
+      expect(line.draw, false);
+      final draw = DuoGame(6, seed);
+      for (final pos in [0, 1, 2, 4, 3, 5, 7, 6, 8]) {
+        draw.play(pos);
+      }
+      expect(draw.draw, true);
+      final slide = DuoGame(7, seed);
+      expect(slide.can(0), false);
+      for (final pos in seed.isOdd ? [3, 6, 7, 8] : [5, 8, 7, 4, 5, 8]) {
+        slide.play(pos);
+      }
+      expect(slide.done, true);
+      final code = DuoGame(8, seed);
+      code.play((code.solution + 1) % 4);
+      expect(code.hit, false);
+      for (int i = 0; i < 4; i++) {
+        code.play(code.solution);
+      }
+      expect(code.done, true);
+      final petals = DuoGame(9, seed);
+      final pairs = List.generate(16, (i) => i)
+        ..sort((i, j) => petals.face(i).compareTo(petals.face(j)));
+      for (final n in pairs) {
+        petals.play(n);
+      }
+      expect(petals.done, true);
+    }
+  });
+  test(
+    'a second device can read a message only in the correct room, seat and context',
+    () async {
+      final code = roomSecret();
+      final a = await RoomCipher.from(code),
+          b = await RoomCipher.from(code),
+          elsewhere = await RoomCipher.from(roomSecret());
+      expect(a.locator, isNot(code));
+      expect(a.locator, b.locator);
+      for (final kind in ['message', 'location', 'pin']) {
+        final data = {'text': 'Test ✨ Привет • Bună'};
+        final cipher = await a.seal(kind, 0, data);
+        expect(cipher, isNot(contains('Test')));
+        expect(await b.read(kind, 0, cipher), data);
+        await expectLater(b.read(kind, 1, cipher), throwsA(anything));
+        await expectLater(b.read('other', 0, cipher), throwsA(anything));
+        await expectLater(elsewhere.read(kind, 0, cipher), throwsA(anything));
+      }
+    },
+  );
   for (final locale in appLocales) {
     testWidgets('compact games in ${locale.languageCode}', (t) async {
       t.view.devicePixelRatio = 1;
@@ -120,7 +178,26 @@ void main() {
         find.text(translate(locale.languageCode, 'Join a room')),
         findsOneWidget,
       );
-      for (int id = 0; id < 6; id++) {
+      for (final extra in [
+        const ChatLobby(),
+        const Reflection(),
+        DiaryMap(Quest()),
+        const ConnectionTray(),
+      ]) {
+        await t.pumpWidget(
+          app(
+            Scaffold(
+              body: SingleChildScrollView(
+                child: SizedBox(height: 730, child: extra),
+              ),
+            ),
+            locale,
+          ),
+        );
+        await t.pumpAndSettle();
+        expect(t.takeException(), isNull);
+      }
+      for (int id = 0; id < duoTitles.length; id++) {
         await t.pumpWidget(
           app(DuoTable(key: ValueKey(id), id: id, local: true), locale),
         );

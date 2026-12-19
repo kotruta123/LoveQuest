@@ -78,3 +78,98 @@ test('new rounds require matching requests from two different players',async()=>
   assert.equal(result.game.game,2);
   assert.equal(result.game.turn,1);
 });
+test('four puzzle types, turn checks, draw and paired game selection',async()=>{
+ const {run}=setup();
+ const {id}=await run({op:'create',token,game:6});
+ const two=await run({op:'join',id,token:guest});
+ assert.equal(two.game.game,6);
+ const ask=await run({op:'switch',value:8,id,token,round:0});
+ assert.equal(ask.game.game,6);
+ assert.equal(await run({op:'switch',value:8,id,token,round:0,accept:ask.offer.id}),409);
+ const yes=await run({op:'switch',value:8,id,token:guest,round:0,accept:ask.offer.id});
+ assert.equal(yes.game.game,8);assert.equal(yes.game.turn,1);assert.equal(yes.round,1);
+ for(const seed of [2,3,184,333,65534]){
+   const circle=initial(6,seed);
+   for(const pos of [0,3,1,4,2])move(circle,pos);
+   assert.equal(circle.done,true);assert.equal(circle.draw,false);
+   const draw=initial(6,seed);
+   for(const pos of [0,1,2,4,3,5,7,6,8])move(draw,pos);
+   assert.ok(draw.draw&&draw.done);
+   const slide=initial(7,seed);
+   const path=seed%2?[3,6,7,8]:[5,8,7,4,5,8];
+   for(const pos of path)move(slide,pos);
+   assert.ok(slide.done);
+   const code=initial(8,seed);
+   for(let i=0;i<4;i++)move(code,(seed>>(2*i))&3);
+   assert.ok(code.done);
+   const petals=initial(9,seed);
+   const pairs=Array.from({length:16},(_,x)=>x);
+   const face=x=>(((x+seed%16)*[3,5,7,11][(seed>>4)%4])%16)>>1;
+   pairs.sort((x,y)=>face(x)-face(y));
+   for(const p of pairs)move(petals,p);
+   assert.ok(petals.done);
+ }
+});
+test('chat author controls, read receipts, latest 40 and per-message reactions',async()=>{
+ const {run}=setup();const t=Date.now();
+ const {id}=await run({op:'create',game:0,token,roomId:'e'.repeat(32)},t);
+ await run({op:'join',id,token:guest},t);
+ const v='Z'.repeat(100);
+ const first=await run({op:'message',id,token,value:v},t);
+ assert.equal(first.messages[0].value,v);assert.equal(first.read,0);
+ const item=first.messages[0].id;
+ for(const op of ['remove','edit'])assert.equal(await run({op,id,token:guest,value:v,item},t),403);
+ assert.equal((await run({op:'edit',id,token,value:v,item},t)).messages[0].edited,true);
+ assert.equal((await run({op:'star',id,token:guest,item,value:1},t)).messages[0].stars[1],1);
+ const reply=await run({op:'message',id,token:guest,value:v,reply:item},t);
+ assert.equal(reply.messages[1].reply,item);
+ await run({op:'signals',token:guest,id,seq:1,read:item,typing:true,online:true},t);
+ const a=await run({op:'poll',token,id},t+1);
+ assert.equal(a.read,item);assert.ok(a.typing&&a.online);
+ const b=await run({op:'poll',token,id},t+16800);
+ assert.ok(!b.typing&&!b.online);assert.equal(b.expires,first.expires);
+ await run({op:'signals',token:guest,id,seq:2},t+17000);
+ assert.equal((await run({op:'poll',id,token},t+17001)).read,0);
+ assert.equal(await run({op:'message',id,token,value:'plain text'},t+20000),400);
+ for(let i=0;i<42;i++)await run({op:'message',id,token,value:v},t+21000+i*400);
+ const z=await run({op:'poll',token,id},t+48000);
+ assert.equal(z.messages.length,40);assert(!z.messages.some(m=>m.id===item));
+ assert.equal((await run({op:'remove',token,id,item:z.messages[0].id},t+49000)).messages.length,39);
+});
+test('separate sharing, consent withdrawal wins over delayed locations',async()=>{
+ const {run}=setup();const t=Date.now();
+ const {id}=await run({op:'create',game:0,token},t);
+ const paired=await run({op:'join',id,token:guest},t);
+ assert.deepEqual(paired.positions,[null,null]);
+ const v='B'.repeat(120);
+ const pin=await run({op:'pin',value:v,token,id},t);
+ assert.equal(await run({op:'unpin',id,item:pin.pins[0].id,token:guest},t),403);
+ assert.equal((await run({op:'unpin',id,item:pin.pins[0].id,token},t)).pins.length,0);
+ const loc={op:'locate',id,token,value:v,seq:1,until:t+899000};
+ assert.equal(await run({...loc,until:t+900001},t),400);
+ await run(loc,t);
+ const poll=ms=>run({op:'poll',id,token:guest},t+ms);
+ assert.equal((await poll(44000)).positions[0].value,v);
+ assert.equal((await poll(45000)).positions[0],null);
+ await run({...loc,seq:2},t+50000);
+ await run({op:'stop',token,id,seq:4},t+52000);
+ assert.equal(await run({...loc,seq:3},t+53000),409);
+ assert.equal((await poll(53001)).positions[0],null);
+ await run({...loc,seq:5},t+890000);
+ assert.equal((await poll(899000)).positions[0],null);
+});
+test('profile operations use the platform identity and require same-origin writes',async()=>{
+ const {DB}=fixtures();
+ async function user(id,options,origin='https://duo.test'){
+ const r=await worker.fetch(new Request('https://duo.test/api/account',{method:options?'POST':'GET',body:options?JSON.stringify(options):null,headers:{origin,'content-type':'application/json',...(id?{'oai-authenticated-user-id':id}:{})}}),{DB});
+ return r.status===200?r.json():r.status;
+ }
+ const save={op:'save',locale:'ru',avatar:9,owner:'b'};
+ assert.deepEqual(await user(''),{signedIn:false});
+ assert.equal(await user('',save),401);
+ assert.equal(await user('a',save,'https://outside.test'),403);
+ await user('a',save);
+ assert.equal((await user('a')).profile.avatar,9);
+ assert.equal((await user('b')).profile,null);
+ await user('a',{op:'delete'});assert.equal((await user('a')).profile,null);
+});

@@ -59,6 +59,7 @@ class RoomCipher {
         final id = row['value'] as String;
         final item = await read(kind, by, id);
         if (kind == 'message') {
+          if (item.length != 1) return;
           final t = item['text'], s = item['sticker'], quick = item['quick'];
           if (!(t is String && t.isNotEmpty && t.length <= 640) &&
               !(s is int && s >= 0 && s < 12) &&
