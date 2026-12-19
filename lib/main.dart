@@ -1,3 +1,4 @@
+import 'pocket_dates.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'connect.dart';
 import 'languages.dart';
@@ -399,6 +400,8 @@ Widget home(BuildContext context, Quest q) {
       const NightBanner(),
     ],
     const SizedBox(height: 24),
+    const PocketBanner(),
+    const SizedBox(height: 14),
     notesBanner(context, q),
     const SizedBox(height: 14),
     TogetherBanner(q: q),

@@ -1,3 +1,4 @@
+import 'pocket_dates.dart';
 import 'dart:async';
 import 'dart:convert';
 import 'dart:math' as math;
@@ -198,7 +199,7 @@ class _DistanceState extends State<DistanceScreen> with WidgetsBindingObserver {
         setState(() {
           _snapshot = state;
         });
-        if (_tab == 0) _top();
+        if (_tab == 0 || _tab == 3) _top();
       }
     } catch (e) {
       if (!mounted || version != _revision) return;
@@ -316,11 +317,27 @@ class _DistanceState extends State<DistanceScreen> with WidgetsBindingObserver {
         ], color: lilac),
         _space,
       ],
+      if (_tab != 3 && state['pocket'] != null) ...[
+        OutlinedButton.icon(
+          icon: const Icon(Icons.favorite_border_rounded),
+          onPressed: () {
+            setState(() => _tab = 3);
+            _top();
+          },
+          label: const Text('Open shared pocket date'),
+        ),
+        _space,
+      ],
       Wrap(
         spacing: 10,
         runSpacing: 6,
         children: [
-          for (final (i, label) in ['Games', 'Postcards', 'Plans'].indexed)
+          for (final (i, label) in [
+            'Games',
+            'Postcards',
+            'Plans',
+            if (state.containsKey('pocket')) 'Pocket dates',
+          ].indexed)
             ChoiceChip(
               label: Text(label),
               selected: _tab == i,
@@ -333,7 +350,14 @@ class _DistanceState extends State<DistanceScreen> with WidgetsBindingObserver {
         ],
       ),
       _space,
-      if (_tab == 0) ...[
+      if (_tab == 3 && state.containsKey('pocket')) ...[
+        PocketRoom(
+          room: state['pocket'] as _Data?,
+          partner: partner,
+          act: (op, arguments) =>
+              _change('change_pocket_date', {'operation': op, ...arguments}),
+        ),
+      ] else if (_tab == 0) ...[
         if (game != null) ...[
           _OnlineRound(
             key: ValueKey("${game['id']}:${game['turn']}:${game['played']}"),

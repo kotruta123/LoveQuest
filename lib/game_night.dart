@@ -1,3 +1,4 @@
+import 'pocket_dates.dart';
 import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -259,6 +260,8 @@ class _GameLibraryState extends ConsumerState<GameLibrary> {
         ],
       ),
       const SizedBox(height: 16),
+      const PocketBanner(),
+      const SizedBox(height: 12),
       if (width > 840)
         const Row(
           crossAxisAlignment: CrossAxisAlignment.start,

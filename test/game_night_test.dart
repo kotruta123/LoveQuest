@@ -55,6 +55,8 @@ void main() {
         await tester.pumpAndSettle();
       }
 
+      await tester.drag(find.byType(ListView).first, const Offset(0, -280));
+      await tester.pumpAndSettle();
       await tap(find.byTooltip('Add favorite').first);
       expect(favoriteGames(q), [0]);
       await tap(find.text('Favorites'));

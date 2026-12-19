@@ -33,6 +33,7 @@ void main() {
         'seat': 1,
         'partner': 'Ivy',
         'xp': 40,
+        'pocket': null,
         'history': [],
         'mail': [],
         'game': <String, dynamic>{
@@ -85,6 +86,21 @@ void main() {
           switch (action) {
             case 'distance_state':
               return respond(state);
+            case 'change_pocket_date':
+              if (params['operation'] == 'invite') {
+                state['pocket'] = {
+                  'id': 'room-1',
+                  'activity': params['activity'],
+                  'step': -1,
+                  'host': true,
+                  'ready': false,
+                };
+              } else if (params['operation'] == 'leave') {
+                state['pocket'] = null;
+              } else {
+                throw StateError('Unexpected date action');
+              }
+              return http.Response('', 204, request: request);
             case 'play_turn':
               state['game']['played'] = true;
               return http.Response('', 204, request: request);
@@ -137,6 +153,21 @@ void main() {
       });
       expect(find.text('Waiting for Ivy'), findsOneWidget);
       expect(find.text('Cake'), findsNothing);
+      await tap('Pocket dates');
+      await tap('Good news club');
+      expect(calls.containsKey('change_pocket_date'), false);
+      await tap('Invite partner');
+      expect(calls['change_pocket_date']['operation'], 'invite');
+      expect(calls['change_pocket_date']['expected_couple'], 'pair-id');
+      expect(calls['change_pocket_date']['activity'], inInclusiveRange(0, 7));
+      expect(find.text('Invitation sent'), findsOneWidget);
+      await tap('Cancel invitation');
+      expect(calls['change_pocket_date'], {
+        'expected_couple': 'pair-id',
+        'operation': 'leave',
+        'room_id': 'room-1',
+        'expected_step': -1,
+      });
       await tap('Postcards');
       await tap('Write a postcard');
       await tester.enterText(find.byType(TextField), 'A warm hello');

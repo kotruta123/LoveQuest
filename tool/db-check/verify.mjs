@@ -51,6 +51,22 @@ async function checkConcurrency() {
   assert.equal(sb.partner_answer, 'message A');
   console.log('PASS concurrent answers and single XP award');
 
+  const propose = (f, card) => f("change_pocket_date($1,'invite',null,null,$2)", [couple_id, card]);
+  const invitations = await Promise.allSettled([propose(a, 3), propose(b, 12)]);
+  assert.equal(invitations.filter(i => i.status === 'fulfilled').length, 1);
+  const room = (await a('distance_state($1)', [couple_id])).pocket;
+  const guest = room.host ? b : a;
+  await guest("change_pocket_date($1,'join',$2,-1)", [couple_id, room.id]);
+  for (let i = 0; i < 4; i++) {
+    await Promise.all([a, b].map(f => f("change_pocket_date($1,'ready',$2,$3)", [couple_id, room.id, i])));
+    for (const f of [a, b]) {
+      const r = (await f('distance_state($1)', [couple_id])).pocket;
+      assert.equal(r.step, i + 1);
+      assert.equal(r.ready, false);
+    }
+  }
+  console.log('PASS competing date invitations and simultaneous step advances');
+
   const outs = await Promise.allSettled([a, b].map(f => f('disconnect_partner($1)', [couple_id])));
   assert.equal(outs.filter(o => o.status === 'fulfilled').length, 1);
   for (const f of [a, b]) assert.equal((await f('couple_status()')).couple_id, null);
