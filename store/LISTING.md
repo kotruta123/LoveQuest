@@ -23,7 +23,8 @@ What tiny moment would you relive together? Write your answer, pass the phone an
 HugShuffle gives you a reason to put one phone down and play together on the other. Plan a game night with two to five games, or try one round while you wait for dinner.
 
 - Have a few minutes? Choose a Pocket date by time and mood. Build a silly invention or celebrate a tiny win. Share a card code on a call, or pass the phone to find a game you both want.
-- Choose from 24 games. Match cards in Pocket Pairs, remember a pattern, give clues in Secret Signals or race to grow four flowers in a row.
+- Choose from 30 games. Play six on one screen or in a temporary online room, each in your own language. Draw with shapes in Pixel duet or make up a story together.
+- Prefer a local game? Match cards in Pocket Pairs, remember a pattern, give clues in Secret Signals or race to grow four flowers in a row.
 - Explore 210 conversation starters. Skip any question, choose your favorite topics and reveal both answers together.
 - Try a challenge, filter 100 date ideas by budget or vote separately to see which dates you both like.
 - Write a love note, choose a stamp and pass the folded card to your partner. Keep a reply in your shared scrapbook.

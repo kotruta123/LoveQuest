@@ -56,6 +56,9 @@ docs = {
 }
 attachments = {
     "research/review-counts.json",
+    "research/duo-ru.png",
+    "research/games-ru.png",
+    "research/duo-ro.png",
     "print/Pocket-dates.pdf",
     "tool/release_review.html",
     "assets/pair.png",
@@ -93,7 +96,16 @@ for name in sorted(docs | attachments):
     dest.write_bytes(data)
 for name in ["Nunito400.ttf", "Nunito800.ttf", "OFL.txt"]:
     (fonts / name).write_bytes(git("show", f"{revision}:assets/{name}"))
-(base / "research.html").write_text(render((base / "RESEARCH.md").read_text()))
+reports = {
+    "RESEARCH.md": "research.html",
+    "RESEARCH05.md": "games.html",
+    "LIVE.md": "rooms.html",
+}
+for article, output in reports.items():
+    content = (base / article).read_text()
+    for doc, page in reports.items():
+        content = content.replace(f"]({doc})", f"]({page})")
+    (base / output).write_text(render(content))
 version = (
     git("show", f"{revision}:pubspec.yaml").decode().split("version: ")[1].split("+")[0]
 )
@@ -138,6 +150,7 @@ nav a{display:block;background:white;padding:10px 16px;border-radius:30px;text-d
 a:focus-visible{outline:3px solid #4c207c;outline-offset:4px}
 nav a:hover{background:#ad244f;color:white}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,215px),1fr));gap:24px}
+.duo{display:grid;grid-template-columns:1.6fr 1fr;gap:20px}.duo a{display:block;margin-bottom:12px}
 figure{margin:0;max-width:340px;justify-self:center}
 figcaption{text-align:center;margin-top:9px;font-weight:800}
 img{width:100%;height:auto;border-radius:20px;border:1px solid #efdee4;background:white;box-shadow:0 5px 18px #67416a0c;display:block}
@@ -145,11 +158,18 @@ figure a{display:block;border-radius:20px}
 footer{margin-top:36px;border-top:1px solid #e4dbe0;font-size:15px}
 @media(max-width:520px){.grid{grid-template-columns:1fr 1fr;gap:16px 10px}figcaption{font-size:15px}small{font-size:12px}}
 </style></head><body id="top"><header><span>HugShuffle · APP_VERSION</span><h1>Play for two</h1>
-<p>Browse a guest game night from the daily question to a folded love note. Select any screenshot to open it at full size.</p>
-<nav><a href="#pocket">Pocket dates</a><a href="print/Pocket-dates.pdf">Print 48 cards</a><a href="research.html">Research &amp; pricing</a><a href="#phone390">390 px</a><a href="#phone360">360 px</a><a href="#phone440">440 px</a>"""
+<p>See two people play in different languages, then browse a guest game night from the daily question to a folded love note. Select any screenshot to open it at full size.</p>
+<nav><a href="games.html">New games &amp; research</a><a href="rooms.html">Online play guide</a><a href="#pocket">Pocket dates</a><a href="print/Pocket-dates.pdf">Print 48 cards</a><a href="research.html">Research &amp; pricing</a><a href="#phone390">390 px</a><a href="#phone360">360 px</a><a href="#phone440">440 px</a>"""
 if native_cards:
     intro += '<a href="#native">Native builds</a>'
 intro += '<a href="#docs">Review guides</a><a href="tool/release_review.html">Checklist</a></nav></header>'
+intro += """<section id="duo"><h2>One room, two languages</h2>
+<p>The person playing in Russian chooses a game. The other person joins in Romanian. Each sees the same board and can suggest a time to meet.</p>
+<div class="duo">
+<div><a href="research/duo-ru.png"><img src="research/duo-ru.png" alt="Home in Russian"></a>
+<a href="research/games-ru.png"><img src="research/games-ru.png" alt="Six games in Russian"></a></div>
+<a href="research/duo-ro.png"><img src="research/duo-ro.png" alt="Berry basket and date invitation in Romanian"></a>
+</div></section>"""
 intro += '<section id="pocket"><h2>Pocket dates</h2><p>Private matching and a shared card code across two independent guest profiles.</p><div class="grid">'
 for key, caption in [
     ("dates", "Find an activity"),

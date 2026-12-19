@@ -4,6 +4,8 @@ Complete [setup](SETUP.md) and [verification](TESTING.md) before distribution. C
 
 ## Installable web app
 
+The [public test](https://hugshuffle-play.honeyloach1024.chatgpt.site) serves this Flutter build and the [room API](LIVE.md) on one origin. Local static hosting supports the one-screen games. To host online play, deploy the Worker with its D1 binding and migration alongside the web assets. Mobile clients default to the public test. Set `--dart-define=DUO_ORIGIN=https://your-host.example` when building for a different service. Account-based play uses separate settings.
+
 ```sh
 flutter build web --release --no-web-resources-cdn
 python3 -m http.server 3000 --bind 127.0.0.1 --directory build/web
@@ -24,4 +26,4 @@ Check name and identifier availability before release. If replacing `app.hugshuf
 
 ## Optional services and release checks
 
-Apply [database migrations](DATABASE.md) in staging before enabling online builds. Configure and test [notifications](NOTIFICATIONS.md), [AI](AI.md) and [billing](MONETIZATION.md) individually. Deploying the app alone leaves those server integrations unconfigured. Confirm physical device permissions, accessibility, privacy disclosures, support and deletion flows, store review requirements and signed artifacts before submission.
+Apply [database migrations](DATABASE.md) in staging before enabling paired accounts. Configure and test [notifications](NOTIFICATIONS.md), [AI](AI.md) and [billing](MONETIZATION.md) individually. Deploying the app alone leaves those server integrations unconfigured. Confirm physical device permissions, accessibility, privacy disclosures, support and deletion flows, store review requirements and signed artifacts before submission.

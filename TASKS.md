@@ -1,8 +1,13 @@
-# HugShuffle 0.4 release checklist
+# HugShuffle 0.5 release checklist
 
 The guest app works without a subscription, backend or external AI service. This checklist distinguishes implementation and engineering tests from production approvals.
 
 ## Implemented and locally verified
+
+- [x] Publish the [public test](https://hugshuffle-play.honeyloach1024.chatgpt.site) with a same-origin game service. Finish all six games with two synthetic seats, including mutual rematches. Check reactions, date invitation, acceptance and close.
+- [x] Add six [games](RESEARCH05.md) with one-screen and online play, bringing the total to 30 games plus six Pocket dates activities. Check legal moves, turn changes and completion.
+- [x] Support eight languages in Play for two and Pocket dates. Check each board at 320 logical pixels and play a mixed Russian and Romanian session using separate browser profiles.
+- [x] Upgrade a 0.4 browser diary to 0.5 and verify both answers, a memory and XP.
 
 - [x] Review nine comparable apps, a sample of 300 public US reviews, relationship research and service terms. Map findings to [specific activities and constraints](RESEARCH.md).
 - [x] Add six Pocket dates activities with 48 public prompts, time and mood filters, matching by a private handoff, an independent exit and a two-phone card code.
@@ -28,7 +33,7 @@ The guest app works without a subscription, backend or external AI service. This
 - [x] Add a [review checklist](tool/release_review.html) for offline planning, configuration-specific references, saved drafts and export to the release checker.
 - [x] Prepare [listing and review instructions](store/LISTING.md), preview screenshots, draft [privacy](store/PRIVACY.md), [terms](store/TERMS.md) and [support and deletion](store/SUPPORT.md) materials.
 
-## Required before an external release
+## Required before a production release
 
 - [ ] Verify actual Android and iPhone installations, upgrade and low-storage handling, denied permissions, interrupted recordings, background locking, backup restoration, biometrics, notifications and signed widget behavior on hardware.
 - [ ] Verify TalkBack and VoiceOver, including hidden content on handoff, motion, larger text and keyboard focus. Obtain an independent security review of guest exchange and device storage before handling sensitive data.
@@ -37,10 +42,12 @@ The guest app works without a subscription, backend or external AI service. This
 
 ## Required only for enabled online features
 
+- [ ] Before accepting personal information, define [guest room retention](LIVE.md), schedule cleanup independently of new visits, add production rate limits and verify support and deletion procedures.
+
 - [ ] On a dedicated staging project test two real accounts and an unrelated third account. Check a paired Pocket date, configure and verify expiry cleanup, and check email and OTP delivery, OAuth, QR links, separation and blocking, export, deletion and revoked access.
 - [ ] Verify staff MFA and access revocation, actual push opt-in and delivery, model consent and limits, hosting quotas, monitoring, retention, incident response and abuse handling.
 - [ ] Confirm merchant approvals, product IDs, final regional prices and policy links. Run both store sandboxes for purchases, pending states, partner access, restores, expiration, transfers and refunds. Keep checkout disabled until approval.
 
 ## Boundaries
 
-The shared local diary is separate from server data. There is no automatic full-diary sync or cross-tab conflict resolution. Audio and videos are local. Paired play includes the original 20 turn-based games and the new shared Pocket dates. PD1 guest codes select a card without synchronizing the steps. The four arcade games, lineups and Love Notes run on one device. Some content falls back to English. No signing accounts, public launch or real payments are implied by passing automated checks.
+The shared local diary is separate from server data. There is no automatic full-diary sync or cross-tab conflict resolution. Audio and videos are local. The public guest service handles six new games. Optional paired accounts include the original 20 turn-based games and the new shared Pocket dates. PD1 guest codes select a card without synchronizing the steps. The four arcade games, lineups and Love Notes run on one device. Some content falls back to English. The public test has no checkout. Production distribution needs separate approvals.

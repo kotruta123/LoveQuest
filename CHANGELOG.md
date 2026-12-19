@@ -1,5 +1,12 @@
 # Changes
 
+## 0.5.0 · Play for two
+
+- Added six [games](RESEARCH05.md) for one screen or two devices, with optional hints in Star lights, picture prompts in Story dice and shape choices in Pixel duet.
+- Published [guest rooms](LIVE.md) with turn checks, reactions, mutual rematches, date proposals in local time, one-hour calendar exports and an option to end the session for both.
+- Added Russian and Romanian to the six existing languages. Translated all Pocket dates cards and steps, exposed the language picker on Home and added a question filter for translated prompts.
+- Updated responsive game cards, board illustrations and the Home shortcut. Added compact-layout, browser, server and saved-progress checks.
+
 ## 0.4.0 · Pocket dates
 
 - Added six guided activities and 48 original cards. Filter by time and mood or hand the phone over and show one shared choice. No conversation recording, scores or penalties in these activities.

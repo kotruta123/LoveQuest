@@ -1,5 +1,9 @@
 # Product roadmap
 
+## 0.5 public test
+
+The [new games](RESEARCH05.md) support two languages in a single session and work on one device as well. Ask each player to describe the next move, propose a time and explain how to end a room. Record where the language or controls make that hard. Finish translating older activities and test the full journey with fluent readers before marketing each locale.
+
 ## 0.4 development build
 
 [Research and design decisions](RESEARCH.md) connects competitor observations and published studies to six guided activities. Evaluate whether each person felt able to choose, speak and stop. The next practical validation is a voluntary two-person test in person and on a call.
@@ -12,4 +16,4 @@ The arcade and Love Notes add short local activities. A lineup saves progress be
 2. Test real devices and an isolated service environment. Prioritize private data handling, delivery delays, partner separation and account deletion.
 3. Finish accessibility and translations in the selected launch languages. Pilot the free experience before choosing how much premium content to produce.
 4. Test subscription renewal, one-time downloads, cancellation, partner access and support with store sandboxes. Recheck the [cost model](COSTS.md) using measured usage.
-5. Evaluate optional shared media and live play only after defining explicit permissions, conflict rules and retention.
+5. Review permissions, conflict rules and retention before expanding the guest service to shared media.

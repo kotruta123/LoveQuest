@@ -1,12 +1,15 @@
 # Language and accessibility checks
 
-The language picker offers English, Spanish, Portuguese, French, German and Italian. Original user text stays as written. The base language is English and missing translations fall back to the English key.
+The app reads preferred device languages at first launch. A choice made with the translation icon or in Settings takes precedence. Choose **English**, **Español**, **Português**, **Français**, **Deutsch**, **Italiano**, **Русский** or **Română**. A language change updates the web page language. Nicknames and answers stay as written.
 
-The 0.4 update adds 17 navigation, filter and title rows for Pocket dates. Instructions, public card prompts, help sections and the new paired controls currently use English. Keep public card IDs stable if translating a prompt. Phones in the same round must still show equivalent content.
+## Coverage in 0.5
 
-The 0.3 changes add 44 translation rows for game-night setup and recap, favorites, arcade progress, the mailbox, safety and settings. New game instructions, note prompts, longer help sections and some service screens still use English. User-selected market languages and professional review are pending.
+- The [catalog](lib/translations.dart) has 738 English entries, each with seven translations. The picker falls back to English for unsupported languages. Missing copy uses the source text.
+- All six [Play for two](LIVE.md) games use the same moves and board positions in each language. Each player reads the rules, turn, invitation, reactions and date controls in their own language. The other device receives values such as a move or time, so the players can use different languages.
+- All 48 Pocket dates prompts, six summaries and 24 steps have translations. Keep PD1 codes stable so two phones can open the same card. The printable PDF is in English.
+- The daily selection favors translated prompts in the chosen topics. Use **In my language** in the question library. Currently 18 of 210 questions and 18 of 100 challenges have seven translations. Topics with no localized match can still show English. Some older games, date ideas, help and account screens also use English. Independent fluent review remains open.
 
-Run `flutter test test/release_ui_test.dart test/hugshuffle_test.dart test/arcade_test.dart test/love_notes_test.dart`. The tests check placeholder consistency, home prompts and navigation, compact layouts, selected semantics and tap targets, identical nicknames, dark mode and enlarged text. **Settings › Reduce motion** also honors the operating system preference.
+Run `flutter test test/duo_test.dart test/release_ui_test.dart test/hugshuffle_test.dart test/arcade_test.dart test/love_notes_test.dart`. Check placeholders, the 320-pixel layouts, labels, tap targets, contrasting themes and enlarged text. **Settings › Reduce motion** also honors the operating system preference. See [testing](TESTING.md) for the mixed-language browser check.
 
 ## Native review route
 

@@ -1,6 +1,6 @@
 # Application structure
 
-[main.dart](lib/main.dart) opens the `hugshuffle` Hive box and provides a [Quest](lib/store.dart) change notifier through Riverpod. A storage startup error stops loading so a failed read cannot silently replace an existing profile. GoRouter handles Home, Play, Adventures, Memories, Us and `/connect`. Detail views use the current Navigator. [Language selection](lib/languages.dart) supports six locales with English fallback for untranslated content.
+[main.dart](lib/main.dart) opens the `hugshuffle` Hive box and provides a [Quest](lib/store.dart) change notifier through Riverpod. A storage startup error stops loading so a failed read cannot silently replace an existing profile. GoRouter handles Home, Play, Adventures, Memories, Us and `/connect`. Detail views use the current Navigator. [Language selection](lib/languages.dart) supports [eight locales](LOCALIZATION.md) with English fallback for untranslated content.
 
 ## Shared device
 
@@ -8,6 +8,7 @@ The `diary` JSON record holds shared profiles, progress and media. Hive uses Ind
 
 | Area | Main files under `lib/` |
 | --- | --- |
+| Play for two | [Room and local play screens](lib/duo.dart), [boards](lib/duo_board.dart), [game state](lib/duo_state.dart), [guest service outside lib](live/index.mjs) |
 | Pocket dates | [Activity deck and PD1 format](lib/pocket_deck.dart), [local and paired views](lib/pocket_dates.dart), [remote controls](lib/distance.dart) |
 | Design and translations | `ui.dart`, `languages.dart`, `translations.dart` |
 | Daily reveal and games | `questions.dart`, `games.dart`, `game_decks.dart`, `game_widgets.dart` |

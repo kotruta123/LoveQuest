@@ -12,6 +12,10 @@ Each private journal uses its own passphrase. The optional encrypted backup cont
 
 ## Playing apart
 
+**Play for two** can run on one screen or in a temporary online room. The online option sends random room and seat identifiers, a game seed, board state, turns, timestamps, reactions, rematch decisions and an optional proposed date and response to a Cloudflare Worker and D1 database. The operator can read the record. Hosting may process IP addresses and request details. The game sends no profile, diary, contact list, voice or story text. Keep invitations private. The first person with the code can join within 15 minutes.
+
+**End for both** deletes the room from the active database. Closing the tab loses your seat without deleting the record. Access ends after one hour without changes or two hours after creation, whichever comes first. Expired rows are removed in batches as new rooms are created and can remain stored without new sessions. Provider backups can last longer. Calendar exports and messages containing the code are separate copies. See the [room guide](../LIVE.md).
+
 **Pocket dates** on one phone do not record your conversation. The optional private selection lists are held temporarily on the screen in memory. A code copied to another app identifies a public activity. Other people with access to your clipboard or messages may see the topic. The code does not connect accounts.
 
 In paired mode the service stores a room identifier, couple, host seat, public card, step, a readiness flag for one seat and expiration. Both people can see the shared activity and progress. Readiness is needed to advance, and each person can withdraw their own pending readiness. Ending the room clears it for both. Leaving the screen alone does not clear it. After 24 hours without a change the room becomes unavailable. Confirm the scheduled removal and backup retention periods before publishing this notice.

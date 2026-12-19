@@ -1,5 +1,7 @@
 # What to build for two people with ten minutes
 
+See [the 0.5 follow-up](RESEARCH05.md) for six games, mixed-language play and date invitations.
+
 **HugShuffle 0.4 · Research and design decisions · 19 December 2026**
 
 Start with a short, mutual choice. Give both players a role, make room for a real conversation and let them stop without losing points. In this release **Play → Pocket dates** takes couples through that experience in person or on a call. They can also keep using the original games, diary and date planner.

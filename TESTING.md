@@ -1,6 +1,6 @@
 # Verification
 
-Use the pinned Flutter SDK in [SETUP.md](SETUP.md). Run from the repository root. The JavaScript worker suites use Node.js 22 or later with simulated network services.
+Use the pinned Flutter SDK in [SETUP.md](SETUP.md). Run from the repository root. The JavaScript worker suites use Node.js 22.13 or later with simulated network services.
 
 ```sh
 flutter pub get --enforce-lockfile
@@ -34,6 +34,8 @@ The [runner](tool/db-check/verify.mjs) initializes a temporary cluster on a priv
 
 ## Two-phone web regression
 
+The [Play for two test](tool/check_duo_web.py) starts the real game Worker against a disposable local SQL database. It plays Berry basket in Russian and Romanian, checks reactions and ends the game for both profiles. The separate `node --test test/live_room.test.mjs` suite exercises session, move and expiry rules. See the [room guide](LIVE.md) for hosted behavior.
+
 After building web with the default guest settings, use Python 3.11+ with Playwright and its Chromium browser in a test environment. The script uses the system clipboard for synthetic game codes. Save any clipboard contents you need beforehand. To use an installed Chromium executable, set `CHROME_EXECUTABLE` to its full path.
 
 ```sh
@@ -43,6 +45,7 @@ python3 -m venv .venv
 .venv/bin/python tool/check_guest_web.py
 .venv/bin/python tool/check_play_web.py
 .venv/bin/python tool/check_pocket_web.py
+.venv/bin/python tool/check_duo_web.py
 .venv/bin/python tool/check_release_review.py
 ```
 
@@ -68,7 +71,7 @@ Use the virtual environment above from the repository root, after building web. 
 .venv/bin/python tool/build_review.py ../screens-main ../screens-dates ../review-kit
 ```
 
-Open `index.html` for the gallery, `research.html` for the sources and pricing calculator, or `tool/release_review.html` to work with review files. Documentation is taken from the current commit. Optional `--android SCREEN.png` and `--ios SCREEN.png` include native guest screenshots. Keep personal test results and store signing inputs outside the kit. For the hosted version, download and extract the manual run's `HugShuffle-review` artifact. The separate `HugShuffle-web` artifact contains the deployable web root.
+Open `index.html` for the gallery, `games.html` for the new research, `rooms.html` for online play, `research.html` for the earlier sources and pricing calculator, or `tool/release_review.html` to work with review files. Documentation is taken from the current commit. Optional `--android SCREEN.png` and `--ios SCREEN.png` include native guest screenshots. Keep personal test results and store signing inputs outside the kit. For the hosted version, download and extract the manual run's `HugShuffle-review` artifact. The separate `HugShuffle-web` artifact contains the deployable web root.
 
 ### Printable Pocket dates
 
@@ -76,19 +79,26 @@ The kit includes the checked-in [PDF](print/Pocket-dates.pdf). To regenerate it 
 
 ## Upgrading an existing guest diary
 
-Keep an extracted, trusted web release of [0.3.0](https://github.com/kotruta123/LoveQuest/commit/8bb2ddd) or [0.2.0](https://github.com/kotruta123/LoveQuest/commit/df699fb) in a separate directory, such as `../web-02`. The current checkout needs a built 0.4.0 guest web release. To run the [upgrade check](tool/check_upgrade_web.py) use
+Keep an extracted, trusted web release of [0.4.0](https://github.com/kotruta123/LoveQuest/commit/f91981a), [0.3.0](https://github.com/kotruta123/LoveQuest/commit/8bb2ddd) or [0.2.0](https://github.com/kotruta123/LoveQuest/commit/df699fb) in a separate directory, such as `../web-02`. The current checkout needs a built 0.5.0 guest web release. To run the [upgrade check](tool/check_upgrade_web.py) use
 
 ```sh
 .venv/bin/python tool/check_upgrade_web.py ../web-02
 ```
 
-The script starts a temporary loopback server, creates a diary using synthetic answers, checks that the first answer is hidden on handoff and saves the revealed pair. It switches the same origin to 0.4, waits until the new Flutter service worker controls the tab and checks both answers, scrapbook state, XP and new navigation. Run outside the local midnight rollover. A fresh browser profile keeps this test separate from real data.
+The script starts a temporary loopback server, creates a diary using synthetic answers, checks that the first answer is hidden on handoff and saves the revealed pair. It switches the same origin to 0.5, waits until the new Flutter service worker controls the tab and checks both answers, scrapbook state, XP and new navigation. Run outside the local midnight rollover. A fresh browser profile keeps this test separate from real data.
 
 ## Hands-on checks
 
 - Serve the [web release](DEPLOYMENT.md). Check a narrow phone and desktop, complete a daily reveal, save it and reload. Verify one award and one memory. Test offline guest reload after the worker activates. Use a fresh browser profile between builds.
 - Test on Android and iOS devices. Check denied permissions, QR scanning, photos, microphone, playback, PIN and biometrics, backup restoration, reminders, widget updates, offline recovery, text scaling and screen readers. The mobile workflow builds the guest binaries, launches them on virtual devices and records the first screen. It cannot verify physical-device behavior.
 - Use [two staging accounts](AUTH.md) to test pairing, hidden answers, [remote play](DISTANCE.md), account switching, export, blocking and deletion. Check [staff roles and MFA](ADMIN.md), provider callbacks, notification delivery, AI consent and budget limits, and store sandbox purchases, restores and refunds before enabling each service.
+
+## 0.5 verification record
+
+- The [guest workflow](https://github.com/kotruta123/LoveQuest/actions/runs/50543522182) passed on [57c4884](https://github.com/kotruta123/LoveQuest/commit/57c4884). Checks included formatting, Flutter analysis, 112 Flutter tests, 24 Node.js tests, disposable PostgreSQL checks, release configuration, the web build, three mobile browser layouts and a two-profile session in Russian and Romanian.
+- In a separate Chromium upgrade from 0.4 to 0.5, both answers, the saved memory and 25 XP survived the service worker update. This verifies the synthetic diary used in the check.
+- The [public test](https://hugshuffle-play.honeyloach1024.chatgpt.site) served version 0.5.0+5. Its compiled JavaScript and berry illustration matched the local build. Two synthetic seats on the hosted API completed six games in sequence with mutual rematches and matching final boards. A second check covered a reaction, a date proposal and acceptance. Both rooms were closed. These were API checks. The two-language browser test used a local service fixture.
+- The [Android job](https://github.com/kotruta123/LoveQuest/actions/runs/50543475639/job/155956340194) built and launched the guest app on an Android 35 Pixel 6 emulator. The [debug download](https://github.com/kotruta123/LoveQuest/actions/runs/50543475639/artifacts/17332311901) requires GitHub sign-in and expires after seven days. The archive matched the workflow digest. The extracted APK reports `app.hugshuffle.couples`, version 0.5.0 and SHA-256 `be5e12ad77448dc601bc74259371f5f4659176b39f05c14594346ee4d76117f6`. Debug signing can differ between builds. Back up your shared records before an upgrade. Uninstalling removes local data including journals and chat rounds excluded from backups.
 
 ## 0.4 verification record
 

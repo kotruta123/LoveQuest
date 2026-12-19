@@ -1,5 +1,7 @@
 """Render the research article and pricing examples for the offline review kit."""
 
+from html import escape
+
 import markdown
 from bs4 import BeautifulSoup
 
@@ -8,7 +10,14 @@ def render(source):
     body = BeautifulSoup(
         markdown.markdown(source, extensions=["tables", "toc"]), "html.parser"
     )
+    title = escape(body.h1.get_text())
     body.h1.decompose()
+    estimate = body.find("h3", id="revenue-is-a-hypothesis")
+    labels = (
+        ["Games", "9 apps", "Research", "Services", "Next steps"]
+        if estimate
+        else [escape(heading.get_text()) for heading in body.find_all("h2")]
+    )
     for table in body.find_all("table"):
         names = [h.get_text() for h in table.select("thead th")]
         for r in table.select("tbody tr"):
@@ -22,14 +31,15 @@ def render(source):
         f'<a href="#{h["id"]}">{label}</a>'
         for h, label in zip(
             body.find_all("h2"),
-            ["Games", "9 apps", "Research", "Services", "Next steps"],
+            labels,
         )
     )
     if body.find("h3", id="what-300-public-reviews-mention"):
         nav += '<a href="#what-300-public-reviews-mention">300 reviews</a>'
-    body.find("h3", id="revenue-is-a-hypothesis").insert_after(
-        BeautifulSoup(
-            """
+    if estimate:
+        estimate.insert_after(
+            BeautifulSoup(
+                """
     <section id="estimate">
     <strong>Explore a monthly equivalent</strong>
     <p>Try your own subscriber counts. Defaults are fictional. The calculation spreads annual payments over 12 months.</p>
@@ -44,21 +54,22 @@ def render(source):
     <small>Illustrative estimate in USD. Fees are your own estimate. This excludes refunds, taxes and any costs you leave out. Nothing you enter is stored or sent.</small>
     </section>
     """,
-            "html.parser",
+                "html.parser",
+            )
         )
-    )
+        nav += '<a href="#estimate">Pricing calculator</a>'
     html = (
         """<!doctype html><html lang="en"><head>
     <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; font-src 'self'; base-uri 'none'">
-    <title>HugShuffle · Product research</title>
+    <title>HugShuffle · PAGE_HEADING</title>
     <style>
     @font-face{font-family:N;src:url(fonts/Nunito400.ttf)}@font-face{font-family:N;src:url(fonts/Nunito800.ttf);font-weight:700}
     *{box-sizing:border-box}
     html{scroll-padding-top:18px}body{font:17px/1.55 N,system-ui,sans-serif;color:#36253e;margin:auto;max-width:1010px;padding:clamp(14px,3vw,36px);background:#fffaf8}
     a{color:#98224c;font-weight:bold;text-underline-offset:.18em}a:focus-visible,input:focus-visible{outline:3px solid #602cc5;outline-offset:2px}
     header{padding:clamp(20px,4vw,40px);border-radius:30px;display:grid;grid-template-columns:1fr 28%;align-items:center;gap:5px;background:linear-gradient(125deg,#fce0ec,#e7defe)}
-    header img{width:100%}header strong{color:#902253}
+    main img{max-width:100%;height:auto}header img{width:100%}header strong{color:#902253}
     h1,h2,h3{letter-spacing:-.025em;line-height:1.18}h1{font-size:clamp(29px,4.7vw,50px);margin:8px 0 18px}
     h2{font-size:clamp(23px,3vw,32px);margin:46px 0 14px;border-top:1px solid #e7d8e4;padding-top:22px}
     h3{font-size:22px;margin:34px 0 12px}
@@ -90,13 +101,13 @@ def render(source):
     }
     @media print{header img,nav,footer{display:none}tr,li,#estimate{break-inside:avoid}body{font-size:11pt}}
     </style></head><body id="top"><header><div><strong>HugShuffle · Field notes</strong>
-    <h1>What to build for two people with ten minutes</h1>
+    <h1>PAGE_HEADING</h1>
     <nav>"""
         + nav
-        + """<a href="#estimate">Pricing calculator</a></nav></div><img src="assets/pair.png" alt=""></header><main>"""
+        + """</nav></div><img src="assets/pair.png" alt=""></header><main>"""
         + str(body)
         + """</main>
-    <footer><a href="#top">Back to top ↑</a> · <a href="index.html">Game screenshots</a> · <a href="tool/release_review.html">Release checklist</a></footer>
+    <footer><a href="#top">Back to top ↑</a> · <a href="games.html">New games</a> · <a href="rooms.html">Room guide</a> · <a href="index.html">Game screenshots</a> · <a href="tool/release_review.html">Release checklist</a></footer>
     <script>
     const get=id=>document.getElementById(id);
     const usd=new Intl.NumberFormat('en-US',{style:'currency',currency:'USD'});
@@ -112,4 +123,6 @@ def render(source):
     fields.forEach(n=>n.addEventListener('input',calculate)); calculate();
     </script></body></html>"""
     )
-    return html
+    if not estimate:
+        html = html.split("<script>", 1)[0] + "</body></html>"
+    return html.replace("PAGE_HEADING", title)

@@ -17,6 +17,8 @@ The active round is a separate readable device record with answers and temporary
 
 ## Online data
 
+The [Play for two guest service](LIVE.md) uses a random invitation, two in-memory seat credentials on the devices and a D1 record readable by the operator. The first person with the invitation can claim the open seat. Keep the code private. End the room before leaving the screen. Expiry blocks access immediately. Cleanup occurs in batches during subsequent room creation. Never use a room code as an account credential.
+
 [Supabase](DATABASE.md) receives account details, display names, pairing and activity records, game moves and content submitted online. The server enforces access rules and the daily reveal. Database operators remain trusted and online content has no end-to-end encryption.
 
 | Area | Handling and limits |

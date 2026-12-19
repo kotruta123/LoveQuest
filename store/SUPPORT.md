@@ -10,6 +10,7 @@ Use **Us › Privacy & help** for everyday questions. If you play online, open *
 
 | Goal | What to do |
 | --- | --- |
+| End a two-device game | In Play for two, use **End for both** before leaving. Closing the tab loses your seat. See [room expiry and deletion](../LIVE.md). |
 | Clear a guest chat | Open Play by chat, choose Clear this round and confirm. Ask your partner to clear their copy separately. |
 | Remove the shared diary | Export what you want to keep. Go to Settings › Erase local data. Confirm only if both people understand the loss of the diary and journals on this device. |
 | Disconnect or block | Open Us › Play apart on a paired account. Review the warning before confirming. Both partners lose the shared online activity. |
