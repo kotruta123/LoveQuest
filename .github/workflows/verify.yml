@@ -55,6 +55,8 @@ jobs:
         run: python tool/check_play_web.py --screenshots review-screens
       - name: Verify private matching and two offline card players
         run: python tool/check_pocket_web.py --screenshots date-screens
+      - name: Play in Russian and Romanian across two isolated profiles
+        run: python tool/check_duo_web.py
       - name: Verify release checklist drafts
         run: python tool/check_release_review.py
       - name: Assemble offline gallery and research

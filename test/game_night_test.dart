@@ -55,8 +55,15 @@ void main() {
         await tester.pumpAndSettle();
       }
 
-      await tester.drag(find.byType(ListView).first, const Offset(0, -280));
-      await tester.pumpAndSettle();
+      // The library is lazy and rail heights depend on locale and text scale.
+      for (
+        var n = 0;
+        n < 12 && find.byTooltip('Add favorite').evaluate().isEmpty;
+        n++
+      ) {
+        await tester.drag(find.byType(ListView).first, const Offset(0, -200));
+        await tester.pumpAndSettle();
+      }
       await tap(find.byTooltip('Add favorite').first);
       expect(favoriteGames(q), [0]);
       await tap(find.text('Favorites'));
