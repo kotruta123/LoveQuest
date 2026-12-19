@@ -6,6 +6,8 @@ A daily question, a small challenge and a game night for two adults. Play on one
 
 **New in 0.4** · [Why we built Pocket dates](RESEARCH.md) · [How to play apart](DISTANCE.md) · [Review checklist](TASKS.md) · [Rebuild the offline research and review kit](TESTING.md#rebuild-the-offline-review-kit)
 
+**Try a two-minute date.** In Play → Pocket dates → Enter card code, try `PD1-03` for “A tiny win nobody saw.” One person tells the story. The other invents a headline and asks a follow-up. Then swap. You can also [print the 48 cards](print/Pocket-dates.pdf) and play with the phones put away.
+
 ## Start playing
 
 Use Flutter 3.35.7 and Dart 3.9.2. From the project directory run

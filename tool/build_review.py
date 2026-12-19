@@ -56,6 +56,7 @@ docs = {
 }
 attachments = {
     "research/review-counts.json",
+    "print/Pocket-dates.pdf",
     "tool/release_review.html",
     "assets/pair.png",
     "assets/OFL.txt",
@@ -145,7 +146,7 @@ footer{margin-top:36px;border-top:1px solid #e4dbe0;font-size:15px}
 @media(max-width:520px){.grid{grid-template-columns:1fr 1fr;gap:16px 10px}figcaption{font-size:15px}small{font-size:12px}}
 </style></head><body id="top"><header><span>HugShuffle · APP_VERSION</span><h1>Play for two</h1>
 <p>Browse a guest game night from the daily question to a folded love note. Select any screenshot to open it at full size.</p>
-<nav><a href="#pocket">Pocket dates</a><a href="research.html">Research &amp; pricing</a><a href="#phone390">390 px</a><a href="#phone360">360 px</a><a href="#phone440">440 px</a>"""
+<nav><a href="#pocket">Pocket dates</a><a href="print/Pocket-dates.pdf">Print 48 cards</a><a href="research.html">Research &amp; pricing</a><a href="#phone390">390 px</a><a href="#phone360">360 px</a><a href="#phone440">440 px</a>"""
 if native_cards:
     intro += '<a href="#native">Native builds</a>'
 intro += '<a href="#docs">Review guides</a><a href="tool/release_review.html">Checklist</a></nav></header>'

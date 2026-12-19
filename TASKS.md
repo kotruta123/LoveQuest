@@ -23,7 +23,8 @@ The guest app works without a subscription, backend or external AI service. This
 - [x] Implement Plus, seven packs, entitlement checks, purchase restoration, individual downloads, webhook handling, sample decks and guest checkout restrictions. Validate simulated purchase events, loss of access and replay handling.
 - [x] Implement offline Cupid, optional model routes, staff roles, support, referrals, activity counts and partner push. Run isolated database and worker tests.
 - [x] Add [offline release checks](RELEASE.md), [repeatable guest verification](.github/workflows/verify.yml) and the [manual mobile build and launch workflow](.github/workflows/mobile.yml). See [verification](TESTING.md) for actual results.
-- [x] Launch the 0.3 guest build on an Android emulator and iPhone simulator. Inspect both first screens and verify the Android artifact digest.
+- [x] Launch the 0.4 guest build on an Android emulator and iPhone simulator. Inspect both first screens and verify artifact digests.
+- [x] Prepare [48 printable cards](print/Pocket-dates.pdf). Match each prompt, activity, duration and code against the app.
 - [x] Add a [review checklist](tool/release_review.html) for offline planning, configuration-specific references, saved drafts and export to the release checker.
 - [x] Prepare [listing and review instructions](store/LISTING.md), preview screenshots, draft [privacy](store/PRIVACY.md), [terms](store/TERMS.md) and [support and deletion](store/SUPPORT.md) materials.
 

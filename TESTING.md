@@ -70,6 +70,10 @@ Use the virtual environment above from the repository root, after building web. 
 
 Open `index.html` for the gallery, `research.html` for the sources and pricing calculator, or `tool/release_review.html` to work with review files. Documentation is taken from the current commit. Optional `--android SCREEN.png` and `--ios SCREEN.png` include native guest screenshots. Keep personal test results and store signing inputs outside the kit. For the hosted version, download and extract the manual run's `HugShuffle-review` artifact. The separate `HugShuffle-web` artifact contains the deployable web root.
 
+### Printable Pocket dates
+
+The kit includes the checked-in [PDF](print/Pocket-dates.pdf). To regenerate it from the app, install `reportlab==4.4.9` in the virtual environment and run `.venv/bin/python tool/print_dates.py`. The [generator](tool/print_dates.py) reads the ordered activities and prompts in [the PD1 deck](lib/pocket_deck.dart). Review the shorter printed directions whenever a game changes. Keep published codes stable. Print a single sheet at a time on A4, or use fit to page on US Letter.
+
 ## Upgrading an existing guest diary
 
 Keep an extracted, trusted web release of [0.3.0](https://github.com/kotruta123/LoveQuest/commit/8bb2ddd) or [0.2.0](https://github.com/kotruta123/LoveQuest/commit/df699fb) in a separate directory, such as `../web-02`. The current checkout needs a built 0.4.0 guest web release. To run the [upgrade check](tool/check_upgrade_web.py) use
@@ -89,10 +93,12 @@ The script starts a temporary loopback server, creates a diary using synthetic a
 ## 0.4 verification record
 
 - [Android build and launch](https://github.com/kotruta123/LoveQuest/actions/runs/50488011948/job/155784253861) passed on the API 35 Pixel 6 emulator. The debug APK reports 0.4.0 with package `app.hugshuffle.couples`. Extracted APK SHA-256 is `a3dc34688f5f896a848675e503d03887901496aa25dab79f061b77964bf0ac50`. A new development signature may prevent updating a previous install. Back up shared records first. Removing an install also removes journals and chat rounds excluded from backups.
+- The [iOS job](https://github.com/kotruta123/LoveQuest/actions/runs/50488847421/job/155786823777) built and launched [65dade0](https://github.com/kotruta123/LoveQuest/commit/65dade0) on an iPhone simulator on macOS 15. The mobile and Flutter app sources matched the Android build. Both captures showed the guest home screen. The iOS capture archive matched the workflow checksum. This test does not produce a signed iPhone installation.
 - The [guest workflow](https://github.com/kotruta123/LoveQuest/actions/runs/50488014697) passed on [6d07681](https://github.com/kotruta123/LoveQuest/commit/6d07681), including 20 Node.js tests, guest configuration checks on Android, iOS and web, a fresh temporary database, Flutter analysis and tests, offline chat and the three browser layouts. The dedicated Pocket dates browser test and two upgrade checks ran separately in the development workspace.
 - Formatting and analysis passed. The Flutter suite includes 98 tests with all 48 card identifiers, duplicate-free draws from a fresh deck, private handoff and no-match behavior, compact and enlarged layouts, a mock paired invitation and role-specific controls.
 - All nine migrations and eight SQL suites ran on PostgreSQL 17. Concurrency tests covered simultaneous joins, answer submission, competing Pocket date invitations, four mutual readiness advances and disconnects. Only one invitation succeeded and each pair of Ready actions advanced exactly once.
 - Two Chromium profiles followed the same public card offline. The original sealed chat exchange, arcade, game night and mailbox checks also passed. Both 0.2.0 and 0.3.0 guest web upgrades retained answers, the saved memory and 25 XP on 0.4.0.
+- Local PDF verification matched all 48 printed codes, activities, durations and prompts against the Dart deck, checked text bounds and rendered all eight pages for visual review.
 - Paired play needs staging verification with real accounts, connectivity changes, scheduled purge and revocation tests. No production credentials or live payments were used.
 
 ## 0.3 verification record

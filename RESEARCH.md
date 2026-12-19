@@ -15,6 +15,8 @@ Start with a short, mutual choice. Give both players a role, make room for a rea
 | We want to laugh | Odd inventions | Sell a peculiar invention together. Add a feature and turn its worst flaw into the selling point. |
 | We have ten minutes | Pocket museum | Choose nearby or imaginary objects. Trade three clues each, name the exhibits and invent the museum. No photos required. |
 
+**Away from the screen.** [Print any one of the eight sheets](print/Pocket-dates.pdf) for a six-card set. The cards have short rules and public app codes. Either person can pass. For a call, one partner can read the card while the other opens its code in the app.
+
 **Choosing privately.** On one phone, select any activities you would enjoy right now and wait for the handoff screen before passing the phone. The app draws one common choice. It discards the lists and allows a mismatch without naming anyone's choices. With very few options someone could infer preferences. This is a convenience for consenting adults, never a test of compatibility or consent to anything beyond that card.
 
 **Playing apart.** Read the six-character public card code aloud or copy it into a chat. Enter it on the other phone to get the same prompt. It carries no names, answers, account information or session state. A person who sees the code can discover the topic. For synchronized steps, the optional paired service requires explicit acceptance. Only the two current members can advance a shared date.
