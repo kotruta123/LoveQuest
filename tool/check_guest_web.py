@@ -1,6 +1,7 @@
 """Smoke test a guest release build on two isolated Chromium profiles."""
 
 import os
+import re
 import threading
 from contextlib import contextmanager
 from functools import partial
@@ -36,8 +37,17 @@ def answer(page, label, text):
     # asynchronously, particularly when returning from the other phone.
     editor = page.locator("textarea:focus, input:focus")
     expect(editor).to_be_editable()
+    # Allow the focus and keyboard-inset transition to finish. A check of
+    # the native DOM value alone can pass before Flutter commits the edit.
+    page.wait_for_timeout(250)
     editor.fill(text)
+    page.wait_for_timeout(250)
     expect(editor).to_have_value(text)
+    editor.press("Tab")
+    page.wait_for_timeout(250)
+    assert text in page.locator("body").aria_snapshot(), (
+        f"Uncommitted input for {label}"
+    )
 
 
 def copy_code(page, prefix):
@@ -100,9 +110,14 @@ def exercise(browser, url):
     assert snow in a.locator("body").aria_snapshot()
 
     b.bring_to_front()
+    # The previous copy confirmation may still cover the action below the
+    # multiline field when an offline reload takes less than three seconds.
+    expect(b.get_by_text(re.compile(r"Copied\. Send this code"))).to_be_hidden(
+        timeout=10000
+    )
     answer(b, "Final code", final_code)
     choose(b, "Reveal both answers")
-    expect(b.get_by_role("button", name="Copy code")).to_have_count(0)
+    expect(b.get_by_role("button", name="Copy code")).to_have_count(0, timeout=15000)
     text = b.locator("body").aria_snapshot()
     assert picnic in text and snow in text
     choose(b, "Clear this round")
@@ -111,7 +126,9 @@ def exercise(browser, url):
     assert snow not in b.locator("body").aria_snapshot()
     assert snow in a.locator("body").aria_snapshot()
     assert not errors, errors
-    print("PASS two guest phones, offline resume, sealed replies and independent clearing")
+    print(
+        "PASS two guest phones, offline resume, sealed replies and independent clearing"
+    )
 
 
 if __name__ == "__main__":
