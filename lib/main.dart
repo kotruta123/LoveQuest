@@ -391,6 +391,8 @@ Widget home(BuildContext context, Quest q) {
       ),
     ),
     SizedBox(height: wide ? 22 : 12),
+    const ConnectionTray(),
+    const SizedBox(height: 16),
     if (wide)
       IntrinsicHeight(
         child: Row(
@@ -536,7 +538,7 @@ Widget daily(BuildContext context, Quest q, double width) {
     constraints: BoxConstraints(minHeight: small ? 230 : 285),
     decoration: BoxDecoration(
       gradient: const LinearGradient(
-        colors: [Color(0xffffe1eb), Color(0xfff8dcf2), Color(0xffe3d9ff)],
+        colors: [Color(0xffffdcec), Color(0xffffdef4), Color(0xffe5d9ff)],
         begin: Alignment.topLeft,
         end: Alignment.bottomRight,
       ),
@@ -658,7 +660,7 @@ Widget mission(BuildContext context, Quest q) {
   final done = q.earned.containsKey(challengeKey(q.challenge, DateTime.now()));
   return DecoratedBox(
     decoration: BoxDecoration(
-      color: const Color(0xffffeedb),
+      color: const Color(0xfff1e5ff),
       borderRadius: BorderRadius.circular(28),
     ),
     child: Padding(
@@ -673,7 +675,7 @@ Widget mission(BuildContext context, Quest q) {
                 child: tag(
                   Icons.bolt_rounded,
                   context.tr('Daily challenge'),
-                  const Color(0xff994417),
+                  const Color(0xff723697),
                 ),
               ),
               art('letter', 68),

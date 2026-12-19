@@ -9,6 +9,7 @@ import worker from '../live/index.mjs';
 export function fixtures(){
   const sql=new DatabaseSync(':memory:');
   sql.exec(readFileSync(new URL('../live/drizzle/0000_rooms.sql',import.meta.url),'utf8'));
+  sql.exec(readFileSync(new URL('../live/drizzle/0001_profiles.sql',import.meta.url),'utf8'));
   const DB={prepare(q){return {bind(...args){
     const stmt=sql.prepare(q);
     return { first(){return stmt.get(...args)},run(){return {meta:stmt.run(...args)}} };

@@ -26,7 +26,9 @@ const _symbols = [
 extension _Boards on _DuoTableState {
   String name(int who) => tr(who == 0 ? 'Player 1' : 'Player 2');
   Widget board(DuoGame g) {
-    final title = g.done
+    final title = g.draw
+        ? tr("It’s a draw!")
+        : g.done
         ? (g.competitive
               ? (online
                     ? tr(myMove ? 'Your partner wins!' : 'You win!')
@@ -63,7 +65,64 @@ extension _Boards on _DuoTableState {
         if (g.done && g.id == 5)
           Text(tr('Give your picture a name.'), style: font(17, ink)),
         _gap,
-        if (g.id == 1) ...[
+        if (g.id >= 6) ...[
+          Text(
+            g.id == 9
+                ? '${tr("Pairs found")}  ${g.tiles.length ~/ 2} / 8'
+                : '${tr("Moves")}  ${g.count}',
+            style: font(16, ink),
+          ),
+          _gap,
+        ],
+        if (g.id == 8) ...[
+          Row(
+            children: [
+              for (int i = 0; i < 4; i++)
+                Expanded(
+                  child: Padding(
+                    padding: const EdgeInsets.all(4),
+                    child: CircleAvatar(
+                      backgroundColor: i < g.tiles.length ? mint : Colors.white,
+                      child: Icon(
+                        i < g.tiles.length
+                            ? _stamps[g.tiles[i]]
+                            : Icons.question_mark_rounded,
+                        color: ink,
+                      ),
+                    ),
+                  ),
+                ),
+            ],
+          ),
+          _gap,
+          if (!g.done)
+            Wrap(
+              spacing: 7,
+              runSpacing: 6,
+              children: [
+                for (int n = 0; n < 4; n++)
+                  IconButton.filled(
+                    tooltip: tr(inks[n]),
+                    style: IconButton.styleFrom(
+                      backgroundColor: [
+                        rose,
+                        _tones[0],
+                        _tones[5],
+                        _tones[3],
+                      ][n],
+                      minimumSize: const Size(49, 49),
+                    ),
+                    onPressed: enabled ? () => play(n) : null,
+                    icon: Icon(_stamps[n]),
+                  ),
+              ],
+            ),
+          if (g.last >= 0 && !g.done)
+            Text(
+              tr(g.hit ? 'Correct' : 'Try another symbol'),
+              style: font(16, ink),
+            ),
+        ] else if (g.id == 1) ...[
           Center(child: Text('${g.berries}', style: font(37, ink))),
           Center(
             child: Wrap(
@@ -157,13 +216,13 @@ extension _Boards on _DuoTableState {
               child: AspectRatio(
                 aspectRatio: 1,
                 child: GridView.count(
-                  crossAxisCount: g.id == 0 ? 3 : 4,
+                  crossAxisCount: g.square3 ? 3 : 4,
                   crossAxisSpacing: 7,
                   mainAxisSpacing: 7,
                   physics: const NeverScrollableScrollPhysics(),
                   padding: EdgeInsets.zero,
                   children: [
-                    for (var n = 0; n < (g.id == 0 ? 9 : 16); n++) tile(g, n),
+                    for (var n = 0; n < (g.square3 ? 9 : 16); n++) tile(g, n),
                   ],
                 ),
               ),
@@ -261,6 +320,40 @@ extension _Boards on _DuoTableState {
           icon = _stamps[stamp];
           fg = _tones[[1, 2, 5, 3][stamp]];
           label = tr(inks[stamp]);
+        }
+      case 6:
+        if (g.tiles.contains(i)) {
+          icon = Icons.favorite_rounded;
+          fg = rose;
+          bg = blush;
+          label = tr("Heart");
+        }
+        if (g.tiles.contains(i + 9)) {
+          icon = Icons.nightlight_round;
+          fg = Colors.white;
+          bg = _tones[0];
+          label = tr("Moon");
+        }
+      case 7:
+        if (g.tiles[i] == 0) {
+          icon = Icons.star_border;
+          bg = _tones[0];
+          fg = Colors.white;
+          label = tr("Empty square");
+        } else {
+          text = g.tiles[i].toString();
+          label = text;
+          if (g.tiles[i] == i + 1) bg = mint;
+        }
+      case 9:
+        if (g.tiles.contains(i) || g.flips.contains(i)) {
+          icon = _symbols[g.face(i)];
+          label = tr(pictures[g.face(i)]);
+          bg = g.tiles.contains(i) ? mint : butter;
+        } else {
+          icon = Icons.local_florist;
+          bg = _tones[0];
+          fg = Colors.white;
         }
     }
     return Semantics(

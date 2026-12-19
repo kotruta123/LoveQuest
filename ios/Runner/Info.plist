@@ -3,6 +3,7 @@
 <plist version="1.0">
 <dict>
     <key>FirebaseMessagingAutoInitEnabled</key><false/>
+    <key>NSLocationWhenInUseUsageDescription</key><string>Share your approximate location in a room for up to 15 minutes when you choose.</string>
     <key>NSCameraUsageDescription</key><string>Scan a partner invitation code.</string>
     <key>NSMicrophoneUsageDescription</key><string>Record a voice note in your scrapbook.</string>
     <key>NSFaceIDUsageDescription</key><string>Unlock HugShuffle when you enable biometric access.</string>

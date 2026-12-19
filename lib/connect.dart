@@ -17,6 +17,7 @@ import 'community.dart';
 import 'distance.dart';
 import 'invitation.dart';
 import 'play_by_chat.dart';
+import 'languages.dart';
 
 export 'auth_links.dart' show ConnectLinks;
 
@@ -37,14 +38,22 @@ enum _Page { login, register, confirm, requestReset, reset }
 /// The online space has independent accounts, XP and questions. We never sync
 /// this device's offline history, guest profile or memories to a new account.
 class ConnectScreen extends StatefulWidget {
-  const ConnectScreen({super.key, required this.name}) : _testClient = null;
+  const ConnectScreen({
+    super.key,
+    required this.name,
+    this.authFirst = false,
+    this.register = false,
+  }) : _testClient = null;
 
   @visibleForTesting
   const ConnectScreen.testing({
     super.key,
     required this.name,
     required SupabaseClient client,
-  }) : _testClient = client;
+  }) : authFirst = false,
+       register = false,
+       _testClient = client;
+  final bool authFirst, register;
   final SupabaseClient? _testClient;
   final String name;
 
@@ -94,6 +103,7 @@ class _ConnectScreenState extends State<ConnectScreen>
   @override
   void initState() {
     super.initState();
+    if (widget.register) _page = _Page.register;
     if (!_available) return;
     WidgetsBinding.instance.addObserver(this);
     pendingConnection.addListener(_handleConnection);
@@ -231,7 +241,11 @@ class _ConnectScreenState extends State<ConnectScreen>
     try {
       await work();
     } on AuthException catch (e) {
-      _error = e.message;
+      _error = switch (e.code) {
+        'invalid_credentials' => 'Check your email and password.',
+        'otp_expired' => 'Check the code and try again.',
+        _ => e.message,
+      };
     } on PostgrestException catch (e) {
       _error = e.code == 'P0001'
           ? e.message
@@ -251,7 +265,7 @@ class _ConnectScreenState extends State<ConnectScreen>
         if (notice != null) {
           ScaffoldMessenger.of(context)
             ..hideCurrentSnackBar()
-            ..showSnackBar(SnackBar(content: Text(notice)));
+            ..showSnackBar(SnackBar(content: Text(context.tr(notice))));
         }
       }
     }
@@ -356,11 +370,34 @@ class _ConnectScreenState extends State<ConnectScreen>
         if (mounted) _go(_Page.reset);
         return;
       case _Page.reset:
-        await auth.verifyOTP(
-          email: email,
-          token: _token.text.trim(),
-          type: OtpType.recovery,
-        );
+        final pasted = _token.text.trim();
+        if (pasted.startsWith('https://')) {
+          final link = Uri.tryParse(pasted);
+          if (link == null ||
+              link.host.isEmpty ||
+              link.origin != Uri.parse(_url).origin ||
+              link.path != '/auth/v1/verify' ||
+              link.queryParameters['type'] != 'recovery' ||
+              (link.queryParameters['token'] ?? '').isEmpty) {
+            _error = 'Check the link and try again.';
+            return;
+          }
+          final result = await auth.verifyOTP(
+            type: OtpType.recovery,
+            tokenHash: link.queryParameters['token'],
+          );
+          if (result.user?.email?.toLowerCase() != email.toLowerCase()) {
+            await auth.signOut(scope: SignOutScope.local);
+            _error = 'Use the same email address as the recovery request.';
+            return;
+          }
+        } else {
+          await auth.verifyOTP(
+            email: email,
+            token: _token.text.trim(),
+            type: OtpType.recovery,
+          );
+        }
         try {
           await auth.updateUser(UserAttributes(password: password));
         } catch (_) {
@@ -643,33 +680,41 @@ class _ConnectScreenState extends State<ConnectScreen>
     return [
       _box(
         Icons.favorite_outline,
-        'Stay close on two phones',
-        'Pair with your partner to answer at your own pace. Your offline memories, answers and XP stay on this device.',
+        context.tr('Stay close on two phones'),
+        context.tr(
+          'Pair with your partner to answer at your own pace. Your offline memories, answers and XP stay on this device.',
+        ),
       ),
       if (_pendingInvite != null)
-        const Text(
-          'Invitation received. Sign in to review your partner’s name before you connect.',
+        Text(
+          context.tr(
+            'Invitation received. Sign in to review your partner’s name before you connect.',
+          ),
         ),
       if (_page == _Page.login && oauthRedirect() != null) ...[
         if (googleOAuth)
           OutlinedButton(
             onPressed: () => _run(() => _oauth(OAuthProvider.google)),
-            child: const Text('Continue with Google'),
+            child: Text(context.tr('Continue with Google')),
           ),
         if (appleOAuth)
           OutlinedButton.icon(
             onPressed: () => _run(() => _oauth(OAuthProvider.apple)),
             icon: const Icon(Icons.apple),
-            label: const Text('Continue with Apple'),
+            label: Text(context.tr('Continue with Apple')),
           ),
       ],
       if (_page == _Page.confirm)
-        const Text(
-          'Check your inbox for a confirmation link. Open it, then come back here to sign in.',
+        Text(
+          context.tr(
+            'Check your inbox for a confirmation link. Open it, then come back here to sign in.',
+          ),
         ),
       if (reset)
-        const Text(
-          'If an account exists for this address, check your inbox for a recovery code.',
+        Text(
+          context.tr(
+            'If an account exists, copy the recovery link from your email without opening it. Paste it here or enter your recovery code.',
+          ),
         ),
       TextField(
         controller: _email,
@@ -677,14 +722,17 @@ class _ConnectScreenState extends State<ConnectScreen>
         keyboardType: TextInputType.emailAddress,
         autofillHints: const [AutofillHints.email],
         autocorrect: false,
-        decoration: const InputDecoration(labelText: 'Email address'),
+        decoration: InputDecoration(labelText: context.tr('Email address')),
       ),
       if (reset)
         TextField(
           controller: _token,
-          keyboardType: TextInputType.number,
+          keyboardType: TextInputType.text,
+          obscureText: true,
+          autocorrect: false,
+          enableSuggestions: false,
           autofillHints: const [AutofillHints.oneTimeCode],
-          decoration: const InputDecoration(labelText: 'Recovery code'),
+          decoration: InputDecoration(labelText: context.tr('Recovery code')),
         ),
       if (_page != _Page.requestReset)
         TextField(
@@ -696,10 +744,14 @@ class _ConnectScreenState extends State<ConnectScreen>
             login ? AutofillHints.password : AutofillHints.newPassword,
           ],
           decoration: InputDecoration(
-            labelText: reset ? 'New password' : 'Password',
-            helperText: login ? null : 'At least 10 characters',
+            labelText: reset
+                ? context.tr('New password')
+                : context.tr('Password'),
+            helperText: login ? null : context.tr('At least 10 characters'),
             suffixIcon: IconButton(
-              tooltip: _showPassword ? 'Hide password' : 'Show password',
+              tooltip: _showPassword
+                  ? context.tr('Hide password')
+                  : context.tr('Show password'),
               onPressed: () => setState(() => _showPassword = !_showPassword),
               icon: Icon(
                 _showPassword ? Icons.visibility_off : Icons.visibility,
@@ -708,10 +760,10 @@ class _ConnectScreenState extends State<ConnectScreen>
           ),
         ),
       _action(switch (_page) {
-        _Page.register => 'I’m 18+ · Create account',
-        _Page.requestReset => 'Send recovery code',
-        _Page.reset => 'Change password',
-        _ => 'Sign in',
+        _Page.register => context.tr('I’m 18+ · Create account'),
+        _Page.requestReset => context.tr('Send recovery code'),
+        _Page.reset => context.tr('Change password'),
+        _ => context.tr('Sign in'),
       }, _authenticate),
       if (_page == _Page.confirm)
         TextButton(
@@ -722,26 +774,32 @@ class _ConnectScreenState extends State<ConnectScreen>
             );
             _message = 'Check your inbox for the new link.';
           }),
-          child: const Text('Resend confirmation'),
+          child: Text(context.tr('Resend confirmation')),
         ),
       if (login)
         TextButton(
           onPressed: () => _go(_Page.requestReset),
-          child: const Text('Forgot your password?'),
+          child: Text(context.tr('Forgot your password?')),
         ),
       OutlinedButton(
         onPressed: () =>
             _go(_page == _Page.login ? _Page.register : _Page.login),
         child: Text(
-          _page == _Page.login ? 'Create an account' : 'Back to sign in',
+          _page == _Page.login
+              ? context.tr('Create an account')
+              : context.tr('Back to sign in'),
         ),
       ),
       if (registering)
-        const Text(
-          'Online accounts store your email, chosen name, pairing and online answers in Supabase. Only register on a device you trust.',
+        Text(
+          context.tr(
+            'Online accounts store your email, chosen name, pairing and online answers in Supabase. Only register on a device you trust.',
+          ),
         ),
-      const Text(
-        'Sign out before sharing this device. Your session ends when this app closes completely.',
+      Text(
+        context.tr(
+          'Sign out before sharing this device. Your session ends when this app closes completely.',
+        ),
       ),
     ];
   }
@@ -921,7 +979,7 @@ class _ConnectScreenState extends State<ConnectScreen>
     final canGoBack = Navigator.of(context).canPop();
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Play apart'),
+        title: Text(context.tr('Play apart')),
         leading: canGoBack
             ? null
             : IconButton(
@@ -959,7 +1017,7 @@ class _ConnectScreenState extends State<ConnectScreen>
                   padding: const EdgeInsets.all(22),
                   physics: const AlwaysScrollableScrollPhysics(),
                   children: [
-                    if (!online) ...[
+                    if (!online && !widget.authFirst) ...[
                       _box(
                         Icons.mark_email_unread_outlined,
                         'Two phones, no accounts',
@@ -988,12 +1046,12 @@ class _ConnectScreenState extends State<ConnectScreen>
                     ] else ...[
                       if (_error != null)
                         Text(
-                          _error!,
+                          context.tr(_error!),
                           style: TextStyle(
                             color: Theme.of(context).colorScheme.error,
                           ),
                         ),
-                      if (_message != null) Text(_message!),
+                      if (_message != null) Text(context.tr(_message!)),
                       if (_client == null) ...[
                         if (!_busy) _action('Retry', _start),
                       ] else if (online)

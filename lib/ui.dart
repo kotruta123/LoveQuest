@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
 const ink = Color(0xff36253e);
-const rose = Color(0xffbf2454);
+const rose = Color(0xffb92063);
 const blush = Color(0xffffe3ec);
 const peach = Color(0xffffead7);
 const lilac = Color(0xffebe2ff);
@@ -27,7 +27,7 @@ ThemeData style(bool dark, {int accent = 0}) {
         brightness: dark ? Brightness.dark : Brightness.light,
       ).copyWith(
         primary: dark ? Color.lerp(tint, Colors.white, .56) : tint,
-        surface: dark ? const Color(0xff2b2133) : Colors.white,
+        surface: dark ? const Color(0xff30203c) : Colors.white,
         onSurface: dark ? Colors.white : ink,
       );
   return ThemeData(
@@ -37,7 +37,7 @@ ThemeData style(bool dark, {int accent = 0}) {
     fontFamilyFallback: const ['Roboto', 'HugShuffleEmoji'],
     scaffoldBackgroundColor: dark
         ? const Color(0xff1e1726)
-        : const Color(0xfffff9fc),
+        : const Color(0xfffff7fc),
     appBarTheme: const AppBarTheme(
       centerTitle: false,
       scrolledUnderElevation: 0,

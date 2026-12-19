@@ -10,6 +10,15 @@ import 'alerts.dart' show calendarFile;
 import 'duo_state.dart';
 import 'languages.dart';
 import 'ui.dart';
+import 'spaces.dart';
+import 'room_cipher.dart';
+import 'room_audio.dart';
+import 'places.dart';
+import 'package:geolocator/geolocator.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'store.dart' show quest;
+
+part 'room.dart';
 
 part 'duo_board.dart';
 
@@ -20,6 +29,10 @@ const _games = [
   Icons.waves_rounded,
   Icons.casino_rounded,
   Icons.grid_view_rounded,
+  Icons.favorite_rounded,
+  Icons.view_module_rounded,
+  Icons.palette_rounded,
+  Icons.local_florist,
 ];
 const _tones = [
   Color(0xff63479d),
@@ -28,8 +41,23 @@ const _tones = [
   Color(0xff126680),
   Color(0xff88498b),
   Color(0xff136752),
+  rose,
+  Color(0xff604198),
+  Color(0xff804080),
+  Color(0xff4a3065),
 ];
-const _backgrounds = [lilac, blush, peach, sky, Color(0xfff7dff8), mint];
+const _backgrounds = [
+  lilac,
+  blush,
+  peach,
+  sky,
+  Color(0xfff7dff8),
+  mint,
+  blush,
+  lilac,
+  Color(0xfff9e0fb),
+  lilac,
+];
 const _gap = SizedBox(height: 14);
 const _pings = [
   Icons.favorite_rounded,
@@ -54,9 +82,9 @@ class DuoBanner extends StatelessWidget {
             decoration: const BoxDecoration(
               gradient: LinearGradient(
                 colors: [
-                  Color(0xff392660),
-                  Color(0xff664699),
-                  Color(0xff493476),
+                  Color(0xff512d82),
+                  Color(0xff8448ad),
+                  Color(0xffb54380),
                 ],
               ),
             ),
@@ -66,7 +94,7 @@ class DuoBanner extends StatelessWidget {
                 Positioned(
                   right: wide ? 12 : -7,
                   bottom: 0,
-                  child: art('night', wide ? 235 : box.maxWidth * .45),
+                  child: art('hughero', wide ? 235 : box.maxWidth * .45),
                 ),
                 Padding(
                   padding: EdgeInsets.fromLTRB(
@@ -88,7 +116,7 @@ class DuoBanner extends StatelessWidget {
                           const SizedBox(width: 7),
                           Expanded(
                             child: Text(
-                              context.tr('6 new games'),
+                              context.tr('10 games for two'),
                               style: font(
                                 14,
                                 const Color(0xffffdf98),
@@ -162,7 +190,7 @@ class DuoHub extends StatelessWidget {
                 spacing: 14,
                 runSpacing: 14,
                 children: [
-                  for (int i = 0; i < 6; i++)
+                  for (int i = 0; i < duoTitles.length; i++)
                     SizedBox(
                       width: (box.maxWidth - 14 * (cols - 1)) / cols,
                       child: panel(context, [
@@ -220,8 +248,15 @@ class DuoHub extends StatelessWidget {
 class DuoTable extends StatefulWidget {
   final int? id;
   final bool local;
+  final bool chat;
   final http.Client? client;
-  const DuoTable({super.key, this.id, this.local = false, this.client});
+  const DuoTable({
+    super.key,
+    this.id,
+    this.local = false,
+    this.chat = false,
+    this.client,
+  });
   @override
   State<DuoTable> createState() => _DuoTableState();
 }
@@ -235,6 +270,42 @@ class _DuoTableState extends State<DuoTable> with WidgetsBindingObserver {
   DuoGame? game;
   bool busy = false, foreground = true, ended = false, polling = false;
   int brush = 0, hint = -1;
+  final draft = TextEditingController(), search = TextEditingController();
+  final sounds = RoomAudio();
+  final scroll = ScrollController();
+  final placeKey = GlobalKey();
+  RoomCipher? cipher;
+  String invite = '';
+  int tab = 0,
+      read = 0,
+      lastHere = 0,
+      seq = 0,
+      locSeq = 0,
+      localUntil = 0,
+      offset = 0,
+      typed = 0,
+      nextGps = 0,
+      lastBeat = 0;
+  int? reply, edit;
+  bool presence = false,
+      typing = false,
+      receipts = false,
+      alerts = true,
+      seeking = false,
+      requesting = false;
+  bool tracking = false;
+  int get time => DateTime.now().millisecondsSinceEpoch;
+  int get now => time + offset;
+  int get seat => room?['me'] ?? 0;
+  List<Map> get messages => List<Map>.from(room?['messages'] ?? []);
+  int get lastMessage => messages.isEmpty ? 0 : messages.last['id'];
+  bool get chatting => tab == 1;
+  bool get visible =>
+      mounted && foreground && ModalRoute.of(context)?.isCurrent == true;
+  void change(void Function() fn) {
+    if (mounted) setState(fn);
+  }
+
   String? issue;
   String tr(String text) => context.tr(text);
   bool get online => !widget.local;
@@ -245,6 +316,7 @@ class _DuoTableState extends State<DuoTable> with WidgetsBindingObserver {
   @override
   void initState() {
     super.initState();
+    tab = widget.chat ? 1 : 0;
     if (widget.local) {
       game = DuoGame(widget.id!, Random().nextInt(65535));
     } else {
@@ -256,6 +328,10 @@ class _DuoTableState extends State<DuoTable> with WidgetsBindingObserver {
   void didChangeAppLifecycleState(AppLifecycleState state) {
     foreground = state == AppLifecycleState.resumed;
     if (foreground && room != null && !ended) unawaited(send('poll'));
+    if (!foreground && active) {
+      if (tracking) stopShare();
+      if (presence || typing) unawaited(signals());
+    }
   }
 
   @override
@@ -263,14 +339,24 @@ class _DuoTableState extends State<DuoTable> with WidgetsBindingObserver {
     WidgetsBinding.instance.removeObserver(this);
     timer?.cancel();
     code.dispose();
+    draft.dispose();
+    search.dispose();
+    sounds.dispose();
+    scroll.dispose();
     if (online && widget.client == null) client.close();
     super.dispose();
   }
 
   Uri get endpoint =>
       Uri.parse(kIsWeb ? Uri.base.origin : hostedOrigin).resolve('/api/duo');
-  Future<void> send(String op, {int? value}) async {
-    if (ended || !mounted || busy) return;
+  Future<void> send(
+    String op, {
+    Object? value,
+    Map<String, dynamic> fields = const {},
+    VoidCallback? saved,
+  }) async {
+    final silent = const ['signals', 'locate', 'stop'].contains(op);
+    if (ended || !mounted || (busy && !silent)) return;
     final input = parseInvite(code.text);
     if (op == 'join' && input == null) {
       setState(() => issue = 'Check the room code.');
@@ -278,24 +364,31 @@ class _DuoTableState extends State<DuoTable> with WidgetsBindingObserver {
     }
     final poll = op == 'poll';
     if (poll && polling) return;
-    if (!poll) {
+    if (!poll && !silent) {
       setState(() => busy = true);
-    } else {
+    } else if (poll) {
       polling = true;
     }
-    final request = {
-      'op': op,
-      'token': token,
-      'id': op == 'join' ? input : room?['id'],
-      if (op == 'create') 'game': widget.id,
-      if (value != null) 'value': value,
-      if (room != null) ...{
-        'round': room!['round'],
-        'rev': room!['rev'],
-        'count': game!.count,
-      },
-    };
     try {
+      if (op == 'create' || op == 'join') {
+        invite = op == 'create' ? roomSecret() : input!;
+        cipher = await RoomCipher.from(invite);
+        if (!mounted) return;
+      }
+      final request = {
+        ...fields,
+        if (op == 'create') 'roomId': cipher!.locator,
+        'op': op,
+        'token': token,
+        'id': op == 'join' ? cipher!.locator : room?['id'],
+        if (op == 'create') 'game': widget.id,
+        if (value != null) 'value': value,
+        if (room != null) ...{
+          'round': room!['round'],
+          'rev': room!['rev'],
+          'count': game!.count,
+        },
+      };
       final res = await client
           .post(
             endpoint,
@@ -307,6 +400,9 @@ class _DuoTableState extends State<DuoTable> with WidgetsBindingObserver {
       if (res.statusCode == 404 && room != null) {
         setState(() {
           ended = true;
+          tracking = false;
+          draft.clear();
+          search.clear();
           room = null;
           game = null;
         });
@@ -314,6 +410,7 @@ class _DuoTableState extends State<DuoTable> with WidgetsBindingObserver {
         return;
       }
       if (res.statusCode != 200) {
+        if (silent && op != 'locate') return;
         setState(
           () => issue = switch (res.statusCode) {
             404 when op == 'join' =>
@@ -325,30 +422,47 @@ class _DuoTableState extends State<DuoTable> with WidgetsBindingObserver {
         );
         return;
       }
-      final data = jsonDecode(res.body) as Map;
+      final data = jsonDecode(utf8.decode(res.bodyBytes)) as Map;
       if (data['closed'] == true) {
         ended = true;
         timer?.cancel();
         Navigator.of(context).pop();
         return;
       }
-      if (data['rev'] < seenVersion ||
-          data['rev'] == seenVersion && poll && issue == null) {
-        return;
-      }
+      await cipher!.openRoom(data);
+      if (!mounted || ended) return;
+      saved?.call();
+      if (data['rev'] < seenVersion) return;
       final next = DuoGame.fromMap(data['game']);
+      final before = room;
+      if (data['now'] != null) offset = data['now'] - time;
       setState(() {
-        if (data['round'] != room?['round']) brush = 0;
+        if (data['round'] != room?['round']) {
+          brush = 0;
+          if (before != null) tab = 0;
+        }
         if (data['round'] != room?['round'] || game?.count != next.count) {
           hint = -1;
         }
         game = next;
         room = data;
         seenVersion = data['rev'];
-        issue = null;
+        if (!poll && !silent) issue = null;
+        if (chatting && visible && !seeking) read = lastMessage;
       });
+      if (before != null) announce(before);
       timer ??= Timer.periodic(const Duration(seconds: 3), (_) {
-        if (foreground && !busy && !ended && mounted) unawaited(send('poll'));
+        if (!mounted || ended) return;
+        if (tracking && (!visible || now >= localUntil)) stopShare();
+        if (!foreground || busy) return;
+        if (active && tracking && time >= nextGps) unawaited(locate());
+        if (active &&
+            (presence || typing || receipts) &&
+            time - lastBeat >= 6000) {
+          unawaited(signals());
+        } else {
+          unawaited(send('poll'));
+        }
       });
     } catch (_) {
       if (mounted && !ended) {
@@ -359,7 +473,7 @@ class _DuoTableState extends State<DuoTable> with WidgetsBindingObserver {
     } finally {
       if (poll) {
         polling = false;
-      } else if (mounted && !ended) {
+      } else if (mounted && !ended && !silent) {
         setState(() => busy = false);
       }
     }
@@ -374,7 +488,7 @@ class _DuoTableState extends State<DuoTable> with WidgetsBindingObserver {
       context,
       tr('End for both'),
       tr(
-        'This deletes the board and proposed time. Save any agreed date first.',
+        'Close this room and delete the chat, pins, board and proposed time for both players?',
       ),
       tr('End for both'),
     );
@@ -402,6 +516,7 @@ class _DuoTableState extends State<DuoTable> with WidgetsBindingObserver {
     } else {
       setState(() {
         game!.play(n);
+        unawaited(sounds.play(game!.done ? "win" : "turn"));
         hint = -1;
       });
     }
@@ -533,7 +648,13 @@ class _DuoTableState extends State<DuoTable> with WidgetsBindingObserver {
 
   Widget intro() => panel(context, [
     Text(
-      tr(widget.id == null ? 'Join a room' : duoTitles[widget.id!]),
+      tr(
+        widget.id == null
+            ? 'Join a room'
+            : widget.chat
+            ? 'Chat & maps'
+            : duoTitles[widget.id!],
+      ),
       style: font(26),
     ),
     _gap,
@@ -550,6 +671,12 @@ class _DuoTableState extends State<DuoTable> with WidgetsBindingObserver {
       ),
     ),
     _gap,
+    _gap,
+    Text(
+      tr(
+        'Messages, map pins and live locations are encrypted on your device. Anyone with the invitation can join first. Use fictional details.',
+      ),
+    ),
     if (widget.id == null) ...[
       TextField(
         controller: code,
@@ -576,13 +703,13 @@ class _DuoTableState extends State<DuoTable> with WidgetsBindingObserver {
       ),
     ),
     _gap,
-    SelectableText(room!['id'], style: font(18)),
+    SelectableText(invite, style: font(18)),
     _gap,
     FilledButton.icon(
       icon: const Icon(Icons.copy_rounded),
       onPressed: () async {
         try {
-          await Clipboard.setData(ClipboardData(text: room!['id']));
+          await Clipboard.setData(ClipboardData(text: invite));
           if (mounted) {
             ScaffoldMessenger.of(
               context,
@@ -607,55 +734,89 @@ class _DuoTableState extends State<DuoTable> with WidgetsBindingObserver {
       },
       child: Scaffold(
         appBar: AppBar(
-          title: Text(tr(g == null ? 'Play for two' : duoTitles[g.id])),
-          actions: [const LanguageButton()],
-        ),
-        body: SafeArea(
-          child: page([
-            if (issue != null) ...[
-              Text(
-                tr(issue!),
-                style: font(16, Theme.of(context).colorScheme.error),
-              ),
-              _gap,
-            ],
-            if (ended) ...[
-              Text(tr('This room has closed.'), style: font(24)),
-              _gap,
-              FilledButton(
-                onPressed: () => Navigator.pop(context),
-                child: Text(tr('Back to games')),
-              ),
-            ] else if (g == null)
-              intro()
-            else if (online && !active)
-              waiting()
-            else if (wide)
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Expanded(flex: 6, child: board(g)),
-                  const SizedBox(width: 24),
-                  Expanded(flex: 4, child: controls()),
-                ],
-              )
-            else ...[
-              board(g),
-              if (active) ...[_gap, controls()],
-            ],
-            if (connected) ...[
-              _gap,
-              OutlinedButton(
-                onPressed: busy ? null : leave,
-                child: Text(tr('End for both')),
-              ),
-              if (issue != null)
-                TextButton(
-                  onPressed: () => Navigator.pop(context),
-                  child: Text(tr('Leave this device only')),
+          title: Text(
+            tr(
+              !active
+                  ? g == null
+                        ? 'Play for two'
+                        : duoTitles[g.id]
+                  : [duoTitles[g!.id], 'Chat', 'Our map', 'Room settings'][tab],
+            ),
+            style: font(19),
+          ),
+          actions: [
+            if (active || widget.local)
+              IconButton(
+                tooltip: tr('Play sounds'),
+                icon: Icon(
+                  sounds.sound ? Icons.volume_up : Icons.volume_off_outlined,
                 ),
-            ],
-          ], width: wide ? 930 : 510),
+                onPressed: () => toggleSound(!sounds.sound),
+              ),
+            const LanguageButton(),
+          ],
+        ),
+        bottomNavigationBar: active ? roomNav() : null,
+        body: SafeArea(
+          child: active && chatting
+              ? chatView()
+              : page(
+                  [
+                    if (issue != null) ...[
+                      Text(
+                        tr(issue!),
+                        style: font(16, Theme.of(context).colorScheme.error),
+                      ),
+                      _gap,
+                    ],
+                    if (ended) ...[
+                      Text(tr('This room has closed.'), style: font(24)),
+                      _gap,
+                      FilledButton(
+                        onPressed: () => Navigator.pop(context),
+                        child: Text(tr('Back to games')),
+                      ),
+                    ] else if (g == null)
+                      intro()
+                    else if (online && !active)
+                      waiting()
+                    else if (active && tab == 2)
+                      mapView()
+                    else if (active && tab == 3)
+                      settingsView()
+                    else if (wide)
+                      Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Expanded(flex: 6, child: board(g)),
+                          const SizedBox(width: 24),
+                          Expanded(flex: 4, child: controls()),
+                        ],
+                      )
+                    else ...[
+                      board(g),
+                      if (active) ...[_gap, controls()],
+                    ],
+                    if (active && tab == 0) ...[_gap, gameSwitch()],
+                    if (connected) ...[
+                      _gap,
+                      OutlinedButton(
+                        onPressed: busy ? null : leave,
+                        child: Text(tr('End for both')),
+                      ),
+                      if (issue != null)
+                        TextButton(
+                          onPressed: () => Navigator.pop(context),
+                          child: Text(tr('Leave this device only')),
+                        ),
+                    ],
+                  ],
+                  width: tab == 2
+                      ? 680
+                      : wide && tab == 0
+                      ? 930
+                      : 510,
+                ),
         ),
       ),
     );

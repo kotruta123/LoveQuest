@@ -7,6 +7,12 @@ on:
         type: choice
         options: [both, android, ios]
         default: both
+      public_url:
+        description: Optional public Supabase URL for this test build
+        type: string
+      public_key:
+        description: Optional sb_publishable_ client identifier (never a secret or a service role)
+        type: string
       ios_runner:
         description: macOS image for the iPhone simulator
         type: choice
@@ -31,7 +37,18 @@ jobs:
         with:
           flutter-version: '3.35.7'
       - run: flutter pub get --enforce-lockfile
-      - run: flutter build apk --debug --no-pub
+      - name: Build Android
+        env:
+          BACKEND: ${{ inputs.public_url }}
+          PUBLISHABLE: ${{ inputs.public_key }}
+        shell: bash
+        run: |
+          flags=()
+          if [[ -n "$BACKEND" || -n "$PUBLISHABLE" ]]; then
+            [[ "$BACKEND" =~ ^https://[a-z0-9]+\.supabase\.co$ && "$PUBLISHABLE" =~ ^sb_publishable_[a-zA-Z0-9_-]+$ ]] || exit 1
+            flags=("--dart-define=SUPABASE_URL=$BACKEND" "--dart-define=SUPABASE_ANON_KEY=$PUBLISHABLE" "--dart-define=APP_PUBLIC_URL=https://hugshuffle-play.honeyloach1024.chatgpt.site/")
+          fi
+          flutter build apk --debug --no-pub "${flags[@]}"
       - uses: actions/upload-artifact@v6
         with:
           name: HugShuffle-Android-debug
@@ -68,7 +85,18 @@ jobs:
         with:
           flutter-version: '3.35.7'
       - run: flutter pub get --enforce-lockfile
-      - run: flutter build ios --simulator --debug --no-pub
+      - name: Build iPhone simulator
+        env:
+          BACKEND: ${{ inputs.public_url }}
+          PUBLISHABLE: ${{ inputs.public_key }}
+        shell: bash
+        run: |
+          flags=()
+          if [[ -n "$BACKEND" || -n "$PUBLISHABLE" ]]; then
+            [[ "$BACKEND" =~ ^https://[a-z0-9]+\.supabase\.co$ && "$PUBLISHABLE" =~ ^sb_publishable_[a-zA-Z0-9_-]+$ ]] || exit 1
+            flags=("--dart-define=SUPABASE_URL=$BACKEND" "--dart-define=SUPABASE_ANON_KEY=$PUBLISHABLE" "--dart-define=APP_PUBLIC_URL=https://hugshuffle-play.honeyloach1024.chatgpt.site/")
+          fi
+          flutter build ios --simulator --debug --no-pub "${flags[@]}"
       - name: Launch the guest build on iPhone Simulator
         run: bash tool/mobile/ios_smoke.sh
       - uses: actions/upload-artifact@v6
