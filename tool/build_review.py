@@ -58,6 +58,8 @@ attachments = {
     "research/review-counts.json",
     "research/duo-ru.png",
     "research/games-ru.png",
+    "research/android-05.png",
+    "research/ios-05.png",
     "research/duo-ro.png",
     "print/Pocket-dates.pdf",
     "tool/release_review.html",
