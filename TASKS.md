@@ -4,7 +4,7 @@ The guest app works without a subscription, backend or external AI service. This
 
 ## Implemented and locally verified
 
-- [x] Review nine comparable apps, relationship research and service terms. Map findings to [specific activities and constraints](RESEARCH.md).
+- [x] Review nine comparable apps, a sample of 300 public US reviews, relationship research and service terms. Map findings to [specific activities and constraints](RESEARCH.md).
 - [x] Add six Pocket dates activities with 48 public prompts, time and mood filters, matching by a private handoff, an independent exit and a two-phone card code.
 - [x] Implement optional paired invitations, mutual readiness, withdrawal, clearing and expiry. Verify isolation and simultaneous actions on a local database.
 - [x] Flutter Android, iOS and web projects with a shared local diary, profile setup, anniversary, themes and settings.

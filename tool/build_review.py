@@ -55,6 +55,7 @@ docs = {
     if p.endswith(".md") and str(PurePosixPath(p).parent) in {".", "store"}
 }
 attachments = {
+    "research/review-counts.json",
     "tool/release_review.html",
     "assets/pair.png",
     "assets/OFL.txt",

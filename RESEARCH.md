@@ -37,6 +37,26 @@ These observations come from official pages and US store listings. They describe
 
 **Working hypothesis.** The most useful first audience is busy or long-distance adult couples who want an easy activity now. A couple should be able to start before creating an account and finish without writing a private answer. Whether that makes people return is a question for testing.
 
+### What 300 public reviews mention
+
+On 19 December 2026 I sampled the 50 most recent customer reviews returned by each of six US App Store feeds. I checked titles and bodies for four groups of words, counted a review once per group and looked at examples from both ends of the rating scale. A single review can enter several columns. The counts describe the sample. They do not estimate how common an opinion is among all players.
+
+| US review feed | Dates in sample | Price or free | Conversation | Routine | Distance |
+| --- | --- | --- | --- | --- | --- |
+| [Agapé](https://itunes.apple.com/us/rss/customerreviews/page=1/id=1507907556/sortby=mostrecent/json) | 2025-02-02 to 2026-10-25 | 26 | 6 | 5 | 4 |
+| [Cozy Couples](https://itunes.apple.com/us/rss/customerreviews/page=1/id=6463766369/sortby=mostrecent/json) | 2026-11-04 to 2026-12-16 | 12 | 3 | 4 | 7 |
+| [Gottman Card Decks](https://itunes.apple.com/us/rss/customerreviews/page=1/id=1292398843/sortby=mostrecent/json) | 2021-06-22 to 2026-10-11 | 6 | 13 | 0 | 1 |
+| [Evergreen](https://itunes.apple.com/us/rss/customerreviews/page=1/id=1573360122/sortby=mostrecent/json) | 2025-01-28 to 2026-12-09 | 18 | 8 | 7 | 2 |
+| [Paired](https://itunes.apple.com/us/rss/customerreviews/page=1/id=1469609343/sortby=mostrecent/json) | 2026-10-25 to 2026-12-17 | 14 | 13 | 12 | 5 |
+| [SumOne](https://itunes.apple.com/us/rss/customerreviews/page=1/id=1469506430/sortby=mostrecent/json) | 2025-06-16 to 2026-12-13 | 4 | 1 | 3 | 2 |
+| **Total** | **300 reviews** | **80** | **44** | **31** | **21** |
+
+- **Explain the price before someone invests time.** Of 85 reviews with one or two stars, 47 used pricing terms. Of 189 reviews with four or five stars, 23 did. Some people objected to a subscription while others found a paid plan worthwhile. Give each couple a complete free experience and make partner entitlement explicit.
+- **Measure whether people enjoyed the conversation.** Of 44 reviews mentioning conversation or communication, 37 had four or five stars. Some described discovering a topic they would otherwise have missed. Ask about that outcome in the pilot without collecting private answers.
+- **Support different schedules.** The 31 routine mentions and 21 distance mentions included different experiences. Examples ranged from enjoyable daily rituals to frustration after a missed day. Pocket dates can be occasional, run on a call and end independently.
+
+The [aggregate data and exact search terms](research/review-counts.json) include the remaining 26 three-star reviews. Examples of terms include “free”, “paywall”, “communication”, “streak”, “long distance” and “LDR”. The counts describe word use. They cannot establish sentiment. Wording can be ambiguous or omitted. The lists were selected after exploring the sample. Each app has equal weight despite different user populations and date ranges. Reviews are self-selected, the feeds change, and this sample excludes Android and other markets. The published file contains no review text or reviewer names.
+
 ## What the research supports
 
 I searched Europe PMC and Crossref by topic, author and title, then checked study abstracts and available full text. The links below identify the underlying publications. I selected studies for their relevance to these features. This review has no systematic search protocol or clinical evaluation of its own. Six new activities draw on these ideas. No study below evaluated HugShuffle.

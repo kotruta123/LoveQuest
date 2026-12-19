@@ -25,6 +25,8 @@ def render(source):
             ["Games", "9 apps", "Research", "Services", "Next steps"],
         )
     )
+    if body.find("h3", id="what-300-public-reviews-mention"):
+        nav += '<a href="#what-300-public-reviews-mention">300 reviews</a>'
     body.find("h3", id="revenue-is-a-hypothesis").insert_after(
         BeautifulSoup(
             """
@@ -76,7 +78,7 @@ def render(source):
     b{font-size:clamp(20px,3vw,27px);display:block;overflow-wrap:anywhere}
     #fault{color:#98224c;font-weight:700}
     footer{padding:20px 0 30px}
-    @media(max-width:710px){
+    @media(max-width:820px){
     header{display:block}header img{display:none}
     table,tbody,tr,td{display:block}thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(99%)}
     tr{margin-bottom:12px;border:1px solid #eddde8;border-radius:17px;overflow:hidden;background:#fff}
