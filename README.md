@@ -4,7 +4,7 @@ A daily question, a small challenge and a game night for two adults. Play on one
 
 <img src="assets/pair.png" alt="HugShuffle bunny and bear" width="300">
 
-**New in 0.4** · [Why we built Pocket dates](RESEARCH.md) · [How to play apart](DISTANCE.md) · [Review checklist](TASKS.md)
+**New in 0.4** · [Why we built Pocket dates](RESEARCH.md) · [How to play apart](DISTANCE.md) · [Review checklist](TASKS.md) · [Rebuild the offline research and review kit](TESTING.md#rebuild-the-offline-review-kit)
 
 ## Start playing
 

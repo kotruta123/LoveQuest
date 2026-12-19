@@ -15,7 +15,7 @@ Flutter tests cover guest storage, handoff and reveal, layouts, games, dates, pr
 
 ## Run on GitHub
 
-Select **Actions › Guest release checks › Run workflow** to repeat the [guest verification workflow](.github/workflows/verify.yml). It checks formatting, static analysis, Flutter tests, release configuration, worker fixtures, database isolation, browser handoffs and game-night resume. It runs a temporary cluster using the PostgreSQL installation included with Ubuntu 24.04 and saves 21 browser screenshots for seven days. Use [Mobile builds](DEPLOYMENT.md) separately for native launch checks. These manual workflows do not require app credentials. Check runner quotas for your repository.
+Select **Actions › Guest release checks › Run workflow** to repeat the [guest verification workflow](.github/workflows/verify.yml). It checks formatting, static analysis, Flutter tests, release configuration, worker fixtures, database isolation, browser handoffs and game-night resume. It runs a temporary cluster using the PostgreSQL installation included with Ubuntu 24.04 and saves the guest web build and a review kit with 27 browser screenshots for seven days. Use [Mobile builds](DEPLOYMENT.md) separately for native launch checks. These manual workflows do not require app credentials. Check runner quotas for your repository.
 
 ## Disposable database
 
@@ -38,7 +38,7 @@ After building web with the default guest settings, use Python 3.11+ with Playwr
 
 ```sh
 python3 -m venv .venv
-.venv/bin/python -m pip install playwright
+.venv/bin/python -m pip install -r tool/review-requirements.txt
 .venv/bin/python -m playwright install chromium
 .venv/bin/python tool/check_guest_web.py
 .venv/bin/python tool/check_play_web.py
@@ -57,6 +57,18 @@ CHROME_EXECUTABLE=/usr/bin/chromium .venv/bin/python tool/check_play_web.py --sc
 The [offline review test](tool/check_release_review.py) uses the release checker and temporary synthetic configurations. It checks the guest platform lists, all 22 review areas, invalid inputs and an exported file at a 320-pixel width. The command-line checker must reject a partial draft and accept the completed fixture. These fixtures do not represent real approvals.
 
 The [Pocket dates browser test](tool/check_pocket_web.py) uses two independent profiles. It puts both offline after loading, checks that the handoff conceals picks, exchanges the public card code, and verifies that one person can advance or leave independently. Pass `--screenshots NEW_DIRECTORY` to save six review images.
+
+## Rebuild the offline review kit
+
+Use the virtual environment above from the repository root, after building web. All three output directories must be new. Only use synthetic test captures.
+
+```sh
+.venv/bin/python tool/check_play_web.py --screenshots ../screens-main
+.venv/bin/python tool/check_pocket_web.py --screenshots ../screens-dates
+.venv/bin/python tool/build_review.py ../screens-main ../screens-dates ../review-kit
+```
+
+Open `index.html` for the gallery, `research.html` for the sources and pricing calculator, or `tool/release_review.html` to work with review files. Documentation is taken from the current commit. Optional `--android SCREEN.png` and `--ios SCREEN.png` include native guest screenshots. Keep personal test results and store signing inputs outside the kit. For the hosted version, download and extract the manual run's `HugShuffle-review` artifact. The separate `HugShuffle-web` artifact contains the deployable web root.
 
 ## Upgrading an existing guest diary
 

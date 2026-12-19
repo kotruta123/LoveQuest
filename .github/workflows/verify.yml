@@ -47,15 +47,27 @@ jobs:
           python-version: '3.12'
       - name: Install browser test dependencies
         run: |
-          python -m pip install playwright==1.62.0
+          python -m pip install -r tool/review-requirements.txt
           python -m playwright install --with-deps chromium
       - name: Exchange answers across two isolated browser profiles
         run: python tool/check_guest_web.py
       - name: Play the arcade, check game night resume and capture review screens
         run: python tool/check_play_web.py --screenshots review-screens
+      - name: Verify private matching and two offline card players
+        run: python tool/check_pocket_web.py --screenshots date-screens
+      - name: Verify release checklist drafts
+        run: python tool/check_release_review.py
+      - name: Assemble offline gallery and research
+        run: python tool/build_review.py review-screens date-screens review-kit
       - uses: actions/upload-artifact@v6
         with:
-          name: HugShuffle-guest-web-screens
-          path: review-screens/*.png
+          name: HugShuffle-review
+          path: review-kit/
+          if-no-files-found: error
+          retention-days: 7
+      - uses: actions/upload-artifact@v6
+        with:
+          name: HugShuffle-web
+          path: build/web/
           if-no-files-found: error
           retention-days: 7
