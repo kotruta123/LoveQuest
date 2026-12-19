@@ -1,3 +1,5 @@
+import 'duo.dart';
+import 'lang_native.dart' if (dart.library.js_interop) 'lang_web.dart';
 import 'pocket_dates.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'connect.dart';
@@ -27,7 +29,10 @@ Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   try {
     await Hive.initFlutter();
-    final local = Quest(await Hive.openBox<String>('hugshuffle'));
+    final local = Quest(
+      await Hive.openBox<String>('hugshuffle'),
+      bestLanguage(WidgetsBinding.instance.platformDispatcher.locales),
+    );
     if (nativeMobile) {
       void openReminder() {
         final path = Reminders.pending.value;
@@ -106,6 +111,7 @@ class HugShuffle extends ConsumerWidget {
       quest.select((q) => q.data['accent'] as int? ?? 0),
     );
     final locale = Locale(ref.watch(quest.select((q) => q.language)));
+    setDocumentLanguage(locale.languageCode);
     return AppGate(
       child: ConnectLinks(
         onConnect: () => router.go('/connect'),
@@ -248,6 +254,7 @@ class _ShellState extends ConsumerState<Shell> {
                         ),
                         const Spacer(),
                       ],
+                      const LanguageButton(),
                       TextButton.icon(
                         onPressed: () => open(context, const Progress()),
                         style: TextButton.styleFrom(
@@ -279,12 +286,12 @@ class _ShellState extends ConsumerState<Shell> {
       bottomNavigationBar: wide
           ? null
           : NavigationBar(
-              height: 70,
+              height: 74,
               selectedIndex: t,
               indicatorColor: active.withValues(alpha: .12),
               onDestinationSelected: (i) => context.go(paths[i]),
               labelTextStyle: WidgetStatePropertyAll(
-                font(11, scheme.onSurface, FontWeight.w800),
+                font(12, scheme.onSurface, FontWeight.w800),
               ),
               destinations: [
                 for (int i = 0; i < 5; i++)
@@ -332,7 +339,9 @@ Widget home(BuildContext context, Quest q) {
               Text(
                 q.data['anniversary'] == null
                     ? context.tr('A little time for each other.')
-                    : '${daysSince(q.data['anniversary'])} days together',
+                    : context.tr('{n} days together', {
+                        'n': daysSince(q.data['anniversary']),
+                      }),
                 style: font(15, null, FontWeight.w600),
               )
             else
@@ -370,6 +379,17 @@ Widget home(BuildContext context, Quest q) {
   ];
   return page([
     info,
+    Padding(
+      padding: const EdgeInsets.only(top: 4),
+      child: Text(
+        context.tr('Public test · Use fictional details'),
+        style: font(
+          14,
+          Theme.of(context).colorScheme.onSurfaceVariant,
+          FontWeight.w700,
+        ),
+      ),
+    ),
     SizedBox(height: wide ? 22 : 12),
     if (wide)
       IntrinsicHeight(
@@ -385,8 +405,11 @@ Widget home(BuildContext context, Quest q) {
     else ...[
       cards[0],
       const SizedBox(height: 16),
+      const DuoBanner(),
+      const SizedBox(height: 16),
       cards[1],
     ],
+    if (wide) ...[const SizedBox(height: 20), const DuoBanner()],
     const SizedBox(height: 24),
     line(
       context.tr('Play together'),
@@ -440,7 +463,7 @@ Widget home(BuildContext context, Quest q) {
           ),
           (
             Icons.pets_rounded,
-            'Visit ${q.data['pet']}',
+            context.tr('Visit {name}', {'name': q.data['pet']}),
             () => open(context, const Pet()),
           ),
           (
@@ -478,7 +501,7 @@ Widget progressBar(BuildContext context, Quest q) => InkWell(
                 children: [
                   Expanded(
                     child: Text(
-                      'Lv. ${q.level + 1}  ·  ${levels[q.level]}',
+                      'Lv. ${q.level + 1}  ·  ${context.tr(levels[q.level])}',
                       style: font(14),
                     ),
                   ),
@@ -595,7 +618,7 @@ Widget daily(BuildContext context, Quest q, double width) {
                       ? context.tr('Answer')
                       : context.tr('Answer now'),
                 ),
-                icon: const Icon(Icons.arrow_forward_rounded, size: 19),
+                icon: const Icon(Icons.mode_edit_outline_rounded, size: 19),
               ),
             ],
           ),
@@ -680,7 +703,7 @@ Widget mission(BuildContext context, Quest q) {
             ),
             iconAlignment: IconAlignment.end,
             icon: Icon(
-              done ? Icons.check_circle_rounded : Icons.arrow_forward_rounded,
+              done ? Icons.check_circle_rounded : Icons.explore_rounded,
               size: 18,
             ),
             label: Text(

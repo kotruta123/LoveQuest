@@ -13,27 +13,34 @@ import 'package:hugshuffle/translations.dart';
 import 'package:hugshuffle/ui.dart';
 
 void main() {
-  test('all six locales preserve interpolation keys and new navigation', () {
-    Set<String> fields(String text) =>
-        RegExp(r'\{\w+\}').allMatches(text).map((match) => match[0]!).toSet();
-    for (final entry in translations.entries) {
-      expect(entry.value, hasLength(appLocales.length - 1), reason: entry.key);
-      for (final target in entry.value) {
-        expect(target.trim(), isNotEmpty, reason: entry.key);
-        expect(fields(target), fields(entry.key), reason: entry.key);
+  test(
+    'all supported locales preserve interpolation keys and new navigation',
+    () {
+      Set<String> fields(String text) =>
+          RegExp(r'\{\w+\}').allMatches(text).map((match) => match[0]!).toSet();
+      for (final entry in translations.entries) {
+        expect(
+          entry.value,
+          hasLength(appLocales.length - 1),
+          reason: entry.key,
+        );
+        for (final target in entry.value) {
+          expect(target.trim(), isNotEmpty, reason: entry.key);
+          expect(fields(target), fields(entry.key), reason: entry.key);
+        }
       }
-    }
-    for (final title in [
-      'Game night',
-      'Quick play',
-      'Privacy & help',
-      'Love notes',
-      'Couples arcade',
-      'Reduce motion',
-    ]) {
-      expect(translations.containsKey(title), isTrue, reason: title);
-    }
-  });
+      for (final title in [
+        'Game night',
+        'Quick play',
+        'Privacy & help',
+        'Love notes',
+        'Couples arcade',
+        'Reduce motion',
+      ]) {
+        expect(translations.containsKey(title), isTrue, reason: title);
+      }
+    },
+  );
 
   test(
     'shared backup retains new features while excluding installation secrets',

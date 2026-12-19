@@ -1,4 +1,5 @@
 import 'languages.dart';
+import 'translations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -95,6 +96,8 @@ class _QuestionState extends ConsumerState<_Question> {
   Widget build(BuildContext context) {
     final q = ref.watch(quest);
     final r = result;
+    String displayName(String value) =>
+        q.data['ready'] == true ? value : context.tr(value);
     final pass = first != null && !ready;
     final id = 'answers-${r?['id']}';
     final saved = (q.data['memories'] as List).any((m) => m['id'] == id);
@@ -161,7 +164,9 @@ class _QuestionState extends ConsumerState<_Question> {
             ),
           ] else if (pass) ...[
             Text(
-              context.tr('Pass the device to {name}', {'name': q.b}),
+              context.tr('Pass the device to {name}', {
+                'name': displayName(q.b),
+              }),
               style: font(22),
               textAlign: TextAlign.center,
             ),
@@ -175,12 +180,12 @@ class _QuestionState extends ConsumerState<_Question> {
             const SizedBox(height: 24),
             FilledButton(
               onPressed: () => setState(() => ready = true),
-              child: Text(context.tr('I’m {name}', {'name': q.b})),
+              child: Text(context.tr('I’m {name}', {'name': displayName(q.b)})),
             ),
           ] else ...[
             Text(
               context.tr('{name}, your turn', {
-                'name': first == null ? q.a : q.b,
+                'name': displayName(first == null ? q.a : q.b),
               }),
               style: font(18),
             ),
@@ -248,6 +253,8 @@ class _LibraryState extends ConsumerState<Library> {
         .where(
           (e) =>
               (filter == 'All' ||
+                  filter == 'In my language' &&
+                      translations.containsKey(e.text) ||
                   e.category == filter ||
                   filter == 'Favorites' && likes.contains(e.text)) &&
               context.tr(e.text).toLowerCase().contains(search),
@@ -295,6 +302,7 @@ class _LibraryState extends ConsumerState<Library> {
                             for (final category in {
                               'All',
                               'Favorites',
+                              if (q.language != 'en') 'In my language',
                               ...questions.map((e) => e.category),
                             })
                               Padding(

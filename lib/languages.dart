@@ -12,6 +12,8 @@ const appLocales = [
   Locale('fr'),
   Locale('de'),
   Locale('it'),
+  Locale('ru'),
+  Locale('ro'),
 ];
 
 const _languages = [
@@ -21,13 +23,24 @@ const _languages = [
   'Français',
   'Deutsch',
   'Italiano',
+  'Русский',
+  'Română',
 ];
+
+String bestLanguage(List<Locale> choices) {
+  for (final candidate in choices) {
+    if (appLocales.any((l) => l.languageCode == candidate.languageCode)) {
+      return candidate.languageCode;
+    }
+  }
+  return 'en';
+}
 
 extension QuestLanguage on Quest {
   String get language =>
       appLocales.any((l) => l.languageCode == data['language'])
       ? data['language']
-      : 'en';
+      : deviceLanguage;
 }
 
 /// Substitutions are applied in one pass so nicknames containing brackets
@@ -91,7 +104,7 @@ class LanguageScreen extends ConsumerWidget {
                           : Icons.circle_outlined,
                     ),
                     onTap: () {
-                      if (selected) return;
+                      if (selected && q.data['language'] == value) return;
                       q.data['language'] = value;
                       q.save();
                     },
@@ -103,4 +116,14 @@ class LanguageScreen extends ConsumerWidget {
       ),
     );
   }
+}
+
+class LanguageButton extends StatelessWidget {
+  const LanguageButton({super.key});
+  @override
+  Widget build(BuildContext context) => IconButton(
+    tooltip: context.tr('Language'),
+    onPressed: () => open(context, const LanguageScreen()),
+    icon: const Icon(Icons.translate_rounded),
+  );
 }

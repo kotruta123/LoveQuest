@@ -15,6 +15,7 @@ import 'package:timezone/data/latest.dart' as zones;
 import 'package:timezone/timezone.dart' as tz;
 
 import 'catalog.dart';
+import 'languages.dart';
 import 'store.dart';
 import 'ui.dart';
 
@@ -80,7 +81,7 @@ String widgetText(Quest q, int kind) {
       '${-daysSince(day(nextBirthday(start, DateTime.now())!))} days until our anniversary',
     3 => quotes[q.index % quotes.length],
     4 => '${q.data['pet']} • ${levels[q.level]}',
-    5 => challenges[q.challenge].text,
+    5 => translate(q.language, challenges[q.challenge].text),
     6 when planned.isNotEmpty => 'Next date • ${day(planned.first)}',
     _ => 'Time for two',
   };

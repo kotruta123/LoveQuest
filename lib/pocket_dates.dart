@@ -193,7 +193,7 @@ class _PocketDatesState extends State<PocketDates> {
                         Text(context.tr(kind.title), style: font(18, ink)),
                         const SizedBox(height: 4),
                         Text(
-                          kind.summary,
+                          context.tr(kind.summary),
                           style: font(14, ink, FontWeight.w600),
                         ),
                       ],
@@ -237,8 +237,10 @@ class _PocketDatesState extends State<PocketDates> {
                 if (browsing) ...[
                   Text(context.tr('What fits right now?'), style: font(27)),
                   const SizedBox(height: 8),
-                  const Text(
-                    'Six short games for two. Talk in person or on a call. Keep your words off the screen.',
+                  Text(
+                    context.tr(
+                      'Six short games for two. Talk in person or on a call. Keep your words off the screen.',
+                    ),
                   ),
                   _space,
                   Wrap(
@@ -274,8 +276,10 @@ class _PocketDatesState extends State<PocketDates> {
                   ),
                   _space,
                   if (options.isEmpty) ...[
-                    const Text(
-                      'No cards fit both filters. Give yourselves a few more minutes or try another mood.',
+                    Text(
+                      context.tr(
+                        'No cards fit both filters. Give yourselves a few more minutes or try another mood.',
+                      ),
                     ),
                     TextButton(
                       onPressed: () => setState(() {
@@ -309,22 +313,30 @@ class _PocketDatesState extends State<PocketDates> {
                   ),
                   _space,
                   for (final kind in options) option(kind),
-                  const Text(
-                    'Apart? Send a card code. Your partner can open the same card here. Each of you taps through at your own pace.',
+                  Text(
+                    context.tr(
+                      'Apart? Send a card code. Your partner can open the same card here. Each of you taps through at your own pace.',
+                    ),
                   ),
                   _space,
                   const _Background(),
                 ] else if (picking) ...[
                   Text(
-                    playerOne ? 'Player 1 picks' : 'Player 2 picks',
+                    playerOne
+                        ? context.tr('Player 1 picks')
+                        : context.tr('Player 2 picks'),
                     style: font(26),
                   ),
                   const SizedBox(height: 8),
-                  const Text(
-                    'Choose anything you feel like doing. We’ll suggest one shared pick. You can always skip.',
+                  Text(
+                    context.tr(
+                      'Choose anything you feel like doing. We’ll suggest one shared pick. You can always skip.',
+                    ),
                   ),
                   if (minutes != 0 || mood != 'Any mood')
-                    const Text('Private matching uses all six activities.'),
+                    Text(
+                      context.tr('Private matching uses all six activities.'),
+                    ),
                   _space,
                   for (final kind in PocketKind.values) option(kind),
                   FilledButton(
@@ -342,7 +354,11 @@ class _PocketDatesState extends State<PocketDates> {
                             }
                             play(shared[random.nextInt(shared.length)]);
                           },
-                    child: Text(playerOne ? 'Hide & pass' : 'Find our match'),
+                    child: Text(
+                      playerOne
+                          ? context.tr('Hide & pass')
+                          : context.tr('Find our match'),
+                    ),
                   ),
                 ] else if (mode == _Pick.pass) ...[
                   panel(context, [
@@ -352,29 +368,33 @@ class _PocketDatesState extends State<PocketDates> {
                       color: _green,
                     ),
                     _space,
-                    Text('Pass to Player 2', style: font(25, ink)),
+                    Text(context.tr('Pass to Player 2'), style: font(25, ink)),
                     _space,
                     Text(
-                      'The first picks are hidden. Hand over the phone when you’re ready.',
+                      context.tr(
+                        'The first picks are hidden. Hand over the phone when you’re ready.',
+                      ),
                       style: font(16, ink, FontWeight.w600),
                     ),
                   ], color: mint),
                   _space,
                   FilledButton(
                     onPressed: () => change(_Pick.second),
-                    child: const Text('Choose my activities'),
+                    child: Text(context.tr('Choose my activities')),
                   ),
                 ] else ...[
-                  Text('Different moods today', style: font(25)),
+                  Text(context.tr('Different moods today'), style: font(25)),
                   _space,
-                  const Text(
-                    'It’s fine to want different things. You can stop here or pick something together another time.',
+                  Text(
+                    context.tr(
+                      'It’s fine to want different things. You can stop here or pick something together another time.',
+                    ),
                   ),
                 ],
                 if (!browsing)
                   TextButton(
                     onPressed: () => change(_Pick.browse),
-                    child: const Text('Clear picks and leave matching'),
+                    child: Text(context.tr('Clear picks and leave matching')),
                   ),
               ],
             ),
@@ -389,19 +409,25 @@ class _Background extends StatelessWidget {
   const _Background();
   @override
   Widget build(BuildContext context) => ExpansionTile(
-    title: const Text('Why these activities?'),
+    title: Text(context.tr('Why these activities?')),
     tilePadding: EdgeInsets.zero,
-    children: const [
+    children: [
       Text(
-        'Research on close relationships inspired four ideas here. Follow up on a small win, name what you appreciate, check what you heard and try something new.',
+        context.tr(
+          'Research on close relationships inspired four ideas here. Follow up on a small win, name what you appreciate, check what you heard and try something new.',
+        ),
       ),
       _space,
       Text(
-        'Gable and colleagues (2004) studied responses to good news. Algoe and colleagues (2016) studied thanks. Laurenceau and colleagues (1998) studied responsiveness. Aron and colleagues (2000) tested novel shared activities.',
+        context.tr(
+          'Gable and colleagues (2004) studied responses to good news. Algoe and colleagues (2016) studied thanks. Laurenceau and colleagues (1998) studied responsiveness. Aron and colleagues (2000) tested novel shared activities.',
+        ),
       ),
       _space,
       Text(
-        'These specific games have not been clinically tested. Play only if you both feel comfortable. You can stop for any reason. No one needs to share anything personal.',
+        context.tr(
+          'These specific games have not been clinically tested. Play only if you both feel comfortable. You can stop for any reason. No one needs to share anything personal.',
+        ),
       ),
     ],
   );
@@ -423,8 +449,10 @@ class _CodeDialogState extends State<_CodeDialog> {
     content: Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        const Text(
-          'A card code chooses a public prompt. It doesn’t connect devices or send messages.',
+        Text(
+          context.tr(
+            'A card code chooses a public prompt. It doesn’t connect devices or send messages.',
+          ),
         ),
         _space,
         TextField(
@@ -433,9 +461,9 @@ class _CodeDialogState extends State<_CodeDialog> {
           enableSuggestions: false,
           maxLength: 6,
           decoration: InputDecoration(
-            labelText: 'Card code',
+            labelText: context.tr('Card code'),
             hintText: 'PD1-01',
-            errorText: invalid ? 'Use PD1-01 through PD1-48' : null,
+            errorText: invalid ? context.tr('Use PD1-01 through PD1-48') : null,
           ),
           onChanged: (value) => setState(() {
             code = value;
@@ -447,7 +475,7 @@ class _CodeDialogState extends State<_CodeDialog> {
     actions: [
       TextButton(
         onPressed: () => Navigator.pop(context),
-        child: const Text('Cancel'),
+        child: Text(context.tr('Cancel')),
       ),
       FilledButton(
         onPressed: () {
@@ -458,7 +486,7 @@ class _CodeDialogState extends State<_CodeDialog> {
           }
           Navigator.pop(context, card);
         },
-        child: const Text('Open card'),
+        child: Text(context.tr('Open card')),
       ),
     ],
   );
@@ -480,7 +508,12 @@ class PocketGuide extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final k = card.kind;
-    final role = [first, second, 'Switch roles', 'Together'][step];
+    final role = [
+      first,
+      second,
+      context.tr('Switch roles'),
+      context.tr('Together'),
+    ][step];
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -493,10 +526,13 @@ class PocketGuide extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 22),
-          Text(card.prompt, style: font(27, ink)),
+          Text(context.tr(card.prompt), style: font(27, ink)),
           const SizedBox(height: 20),
           Semantics(
-            label: 'Step ${step + 1} of $pocketSteps',
+            label: context.tr('Step {n} of {total}', {
+              'n': step + 1,
+              'total': pocketSteps,
+            }),
             child: Row(
               children: [
                 for (int i = 0; i < pocketSteps; i++)
@@ -521,7 +557,7 @@ class PocketGuide extends StatelessWidget {
         ),
         _space,
         Text(
-          k.steps[step],
+          context.tr(k.steps[step]),
           style: const TextStyle(
             fontSize: 18,
             height: 1.45,
@@ -576,7 +612,7 @@ class _PocketSessionState extends State<PocketSession> {
     if (!mounted) return;
     ScaffoldMessenger.of(context)
       ..clearSnackBars()
-      ..showSnackBar(SnackBar(content: Text(message)));
+      ..showSnackBar(SnackBar(content: Text(context.tr(message))));
   }
 
   @override
@@ -593,31 +629,41 @@ class _PocketSessionState extends State<PocketSession> {
               PocketGuide(
                 card: card,
                 step: step,
-                first: widget.guest ? 'Your partner starts' : 'Player 1 starts',
-                second: widget.guest ? 'Your turn' : 'Player 2 responds',
+                first: widget.guest
+                    ? context.tr('Your partner starts')
+                    : context.tr('Player 1 starts'),
+                second: widget.guest
+                    ? context.tr('Your turn')
+                    : context.tr('Player 2 responds'),
               ),
               FilledButton(
                 onPressed: () => setState(() => step++),
                 child: Text(
-                  step == pocketSteps - 1 ? 'Finish together' : 'Next step',
+                  step == pocketSteps - 1
+                      ? context.tr('Finish together')
+                      : context.tr('Next step'),
                 ),
               ),
               if (!widget.guest)
                 OutlinedButton.icon(
                   onPressed: another,
                   icon: const Icon(Icons.shuffle),
-                  label: const Text('Different card'),
+                  label: Text(context.tr('Different card')),
                 ),
               TextButton(
                 onPressed: () => Navigator.pop(context),
-                child: const Text('Stop for now'),
+                child: Text(context.tr('Stop for now')),
               ),
-              const Text('Skip anything. No timer, score or saved answers.'),
+              Text(
+                context.tr('Skip anything. No timer, score or saved answers.'),
+              ),
               const SizedBox(height: 18),
               panel(context, [
-                Text('On a call?', style: font(17)),
-                const Text(
-                  'Send this code to open the same prompt. The sender starts. Tap through together. If you switch cards, send the new code.',
+                Text(context.tr('On a call?'), style: font(17)),
+                Text(
+                  context.tr(
+                    'Send this code to open the same prompt. The sender starts. Tap through together. If you switch cards, send the new code.',
+                  ),
                 ),
                 Wrap(
                   spacing: 10,
@@ -627,7 +673,7 @@ class _PocketSessionState extends State<PocketSession> {
                     TextButton.icon(
                       onPressed: copy,
                       icon: const Icon(Icons.copy_rounded),
-                      label: const Text('Copy card code'),
+                      label: Text(context.tr('Copy card code')),
                     ),
                   ],
                 ),
@@ -636,22 +682,24 @@ class _PocketSessionState extends State<PocketSession> {
               panel(context, [
                 const Icon(Icons.favorite_rounded, color: _green, size: 42),
                 _space,
-                Text('A moment for two', style: font(27, ink)),
+                Text(context.tr('A moment for two'), style: font(27, ink)),
                 _space,
                 Text(
-                  'What would you like to do again? Make a plan together or simply enjoy the moment.',
+                  context.tr(
+                    'What would you like to do again? Make a plan together or simply enjoy the moment.',
+                  ),
                   style: font(17, ink, FontWeight.w600),
                 ),
               ], color: mint),
               _space,
               FilledButton(
                 onPressed: () => Navigator.pop(context),
-                child: const Text('Back to pocket dates'),
+                child: Text(context.tr('Back to pocket dates')),
               ),
               if (!widget.guest)
                 TextButton(
                   onPressed: another,
-                  child: const Text('Another card'),
+                  child: Text(context.tr('Another card')),
                 ),
             ],
           ], width: 540),
@@ -684,12 +732,16 @@ class PocketRoom extends StatelessWidget {
         children: [
           Text(context.tr('Pocket dates'), style: font(24)),
           _space,
-          const Text(
-            'On a call? Invite your partner to the same four steps. Each person taps Ready to move on. Either can end the date at any time.',
+          Text(
+            context.tr(
+              'On a call? Invite your partner to the same four steps. Each person taps Ready to move on. Either can end the date at any time.',
+            ),
           ),
           _space,
-          const Text(
-            'The service keeps one card, progress and readiness per pair. No spoken answers are collected. End to clear the room. Inactive rooms become unavailable after 24 hours.',
+          Text(
+            context.tr(
+              'The service keeps one card, progress and readiness per pair. No spoken answers are collected. End to clear the room. Inactive rooms become unavailable after 24 hours.',
+            ),
           ),
           _space,
           for (final kind in PocketKind.values)
@@ -697,14 +749,19 @@ class PocketRoom extends StatelessWidget {
               child: ListTile(
                 leading: Icon(_icons[kind.index]),
                 title: Text(context.tr(kind.title), style: font(17)),
-                subtitle: Text('${kind.minutes} min · ${kind.summary}'),
+                subtitle: Text(
+                  '${kind.minutes} min · ${context.tr(kind.summary)}',
+                ),
                 trailing: const Icon(Icons.add_rounded),
                 onTap: () async {
                   if (await confirm(
                         context,
-                        'Invite $partner?',
-                        'Share the activity “${kind.title}”. Only start if you both want to play.',
-                        'Invite partner',
+                        context.tr('Invite {name}?', {'name': partner}),
+                        context.tr(
+                          'Share the activity “{title}”. Only start if you both want to play.',
+                          {'title': context.tr(kind.title)},
+                        ),
+                        context.tr('Invite partner'),
                       ) &&
                       context.mounted) {
                     await act('invite', {
@@ -727,7 +784,7 @@ class PocketRoom extends StatelessWidget {
     Future<void> move(String operation) =>
         act(operation, {'room_id': state['id'], 'expected_step': step});
     if (card == null || step < -1 || step > pocketSteps) {
-      return const Text('This date needs a newer version of HugShuffle.');
+      return Text(context.tr('This date needs a newer version of HugShuffle.'));
     }
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -735,17 +792,24 @@ class PocketRoom extends StatelessWidget {
         if (step == -1) ...[
           panel(context, [
             Text(
-              host ? 'Invitation sent' : '$partner invited you',
+              host
+                  ? context.tr('Invitation sent')
+                  : context.tr('{name} invited you', {'name': partner}),
               style: font(17, ink),
             ),
             _space,
             Text(context.tr(card.kind.title), style: font(24, ink)),
-            Text(card.kind.summary, style: font(16, ink, FontWeight.w600)),
+            Text(
+              context.tr(card.kind.summary),
+              style: font(16, ink, FontWeight.w600),
+            ),
             _space,
             Text(
               host
-                  ? 'Ask your partner to open Pocket dates here.'
-                  : 'You can join or pass. No answers are recorded. You both control the pace.',
+                  ? context.tr('Ask your partner to open Pocket dates here.')
+                  : context.tr(
+                      'You can join or pass. No answers are recorded. You both control the pace.',
+                    ),
               style: font(15, ink, FontWeight.w600),
             ),
           ], color: _colors[card.kind.index]),
@@ -753,33 +817,43 @@ class PocketRoom extends StatelessWidget {
           if (!host)
             FilledButton(
               onPressed: () => move('join'),
-              child: const Text('Join date'),
+              child: Text(context.tr('Join date')),
             ),
         ] else if (step < pocketSteps) ...[
           PocketGuide(
             card: card,
             step: step,
-            first: host ? 'You start' : '$partner starts',
-            second: host ? '$partner responds' : 'You respond',
+            first: host
+                ? context.tr('You start')
+                : context.tr('{name} starts', {'name': partner}),
+            second: host
+                ? context.tr('{name} responds', {'name': partner})
+                : context.tr('You respond'),
           ),
           FilledButton(
             onPressed: ready ? null : () => move('ready'),
-            child: Text(ready ? 'Waiting for partner' : 'Ready'),
+            child: Text(
+              ready ? context.tr('Waiting for partner') : context.tr('Ready'),
+            ),
           ),
           if (ready)
             TextButton(
               onPressed: () => move('hold'),
-              child: const Text('I need more time'),
+              child: Text(context.tr('I need more time')),
             ),
           _space,
-          const Text(
-            'The card moves on when both are ready. You can stop at any time.',
+          Text(
+            context.tr(
+              'The card moves on when both are ready. You can stop at any time.',
+            ),
           ),
         ] else ...[
-          Text('A moment for two', style: font(26)),
+          Text(context.tr('A moment for two'), style: font(26)),
           _space,
-          const Text(
-            'You both finished. What would you like to do again? Clear the room to invite each other to another date.',
+          Text(
+            context.tr(
+              'You both finished. What would you like to do again? Clear the room to invite each other to another date.',
+            ),
           ),
         ],
         _space,
@@ -787,10 +861,12 @@ class PocketRoom extends StatelessWidget {
           onPressed: () => move('leave'),
           child: Text(
             step == -1
-                ? (host ? 'Cancel invitation' : 'Pass on this date')
+                ? (host
+                      ? context.tr('Cancel invitation')
+                      : context.tr('Pass on this date'))
                 : step == pocketSteps
-                ? 'Clear room'
-                : 'End for both',
+                ? context.tr('Clear room')
+                : context.tr('End for both'),
           ),
         ),
       ],

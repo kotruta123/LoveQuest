@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 315 152">
+<defs>
+ <linearGradient id="hill" x1="0" x2="0.6" y1="0" y2="1"><stop stop-color="#9d85e1"/><stop offset="1" stop-color="#7055b3"/></linearGradient>
+ <linearGradient id="coat" x1="0" y1="0" x2="0.6" y2="1"><stop stop-color="#ffc389"/><stop offset="1" stop-color="#ff895b"/></linearGradient>
+</defs>
+<circle cx="206" cy="57" r="55" fill="#b99cff" opacity=".13"/><circle cx="206" cy="57" r="42" fill="#ffe8a3"/>
+<path d="M23 147 Q70 75 143 111 Q167 92 208 93 Q271 69 315 101 V152 H0" fill="url(#hill)"/>
+<path d="M25 152 Q83 109 164 137 Q260 90 315 131 V152Z" fill="#554098"/>
+<g fill="#fff3ca">
+<path d="M71 33q0 12 10 12q-10 0-10 12q0-12-10-12q10 0 10-12M285 19q0 14 10 14q-10 0-10 13q0-13-10-13q10 0 10-14M31 84q0 9 8 9q-8 0-8 9q0-9-8-9q8 0 8-9"/>
+<circle cx="59" cy="75" r="2"/><circle cx="128" cy="18" r="2.7"/><circle cx="269" cy="62" r="2.2"/><circle cx="302" cy="78" r="2"/><circle cx="20" cy="22" r="2"/>
+</g>
+<path d="M120 116Q74 131 71 81Q99 86 112 97" fill="#fff0dd"/>
+<path d="M120 116Q81 140 77 99L89 104L91 92L102 96L107 91" fill="#fa925a"/>
+<path d="M110 91Q89 137 125 136Q167 141 152 94" fill="#f68b57"/>
+<path d="M99 81Q89 23 108 39L126 56Q134 53 142 57L160 40Q175 28 166 79Q181 107 134 111Q91 109 99 81" fill="url(#coat)"/>
+<path d="M99 82Q120 75 133 94Q146 77 168 82Q176 109 134 111Q94 109 99 82" fill="#fff1dc"/>
+<path d="M191 99Q165 136 208 137Q245 136 224 93" fill="#efddd8"/>
+<path d="M178 65Q153 19 170 15Q187 7 195 56L203 56Q202 10 222 12Q242 17 220 62Q249 100 209 111Q146 115 166 78Z" fill="#fff6ec"/>
+<path d="M183 54Q166 25 174 25Q179 24 188 54M210 53Q215 19 222 22Q229 25 216 55" fill="#f7a2ac"/>
+<g stroke="#503653" stroke-width="3.4" stroke-linecap="round" fill="none"><path d="M116 78q4-5 8 0m20 0q4-5 8 0m30 0q4-5 8 0m17 0q4-5 8 0M131 89q5 6 9 0m55-1q4 6 9 0"/></g>
+<g fill="#ff8999"><ellipse cx="114" cy="86" rx="6" ry="3"/><ellipse cx="153" cy="85" rx="6" ry="3"/><ellipse cx="180" cy="86" rx="6" ry="3"/><ellipse cx="220" cy="86" rx="6" ry="3"/></g>
+<path d="M167 134Q121 89 150 91Q163 90 167 103Q177 80 193 96Q202 110 167 134" fill="#ff608d"/>
+<ellipse cx="144" cy="115" rx="10" ry="7" fill="#fff1dc"/><ellipse cx="191" cy="115" rx="10" ry="7" fill="#fff6ec"/>
+<path d="M13 152Q81 134 160 141Q254 138 315 120V152Z" fill="#372963"/>
+</svg>

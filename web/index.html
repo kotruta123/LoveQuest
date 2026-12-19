@@ -17,6 +17,14 @@
   <base href="$FLUTTER_BASE_HREF">
 
   <meta charset="UTF-8">
+  <meta name="referrer" content="no-referrer">
+  <meta name="robots" content="noindex">
+  <style>
+  body{margin:0;background:#fff9fc}
+  #loading{position:fixed;inset:0;display:grid;place-content:center;text-align:center;color:#392660;background:radial-gradient(ellipse at center,#fce6ef,transparent 64%),#fff9fc;font:800 2rem system-ui,sans-serif}
+  #loading img{width:min(70vw,310px);margin:auto}
+  #loading span{color:#bf2454}
+  </style>
   <meta name="theme-color" content="#fffaf8">
   <meta content="IE=Edge" http-equiv="X-UA-Compatible">
   <meta name="description" content="Daily games, memories and adventures for two.">
@@ -34,6 +42,8 @@
   <link rel="manifest" href="manifest.json">
 </head>
 <body>
+  <div id="loading"><img alt="" src="assets/assets/pair.png"><div>Hug<span>Shuffle</span></div></div>
+  <script>window.addEventListener('flutter-first-frame',()=>document.getElementById('loading')?.remove(),{once:true});</script>
   <!-- Keep the Flutter worker version in the online-first document so an
        old cached bootstrap cannot keep requesting the previous version. -->
   <script>{{flutter_bootstrap_js}}</script>
@@ -47,7 +57,8 @@
         if (!navigator.serviceWorker.controller ||
             navigator.serviceWorker.controller !== registration.active) return;
         const paths = [
-          './', 'assets/assets/pair.png', 'assets/assets/letter.svg',
+          './', 'assets/assets/pair.png', 'assets/assets/night.svg',
+          ...['berry','fox','shell'].map(s => 'assets/assets/'+s+'.svg'), 'assets/assets/letter.svg',
           'assets/assets/pet.svg', ...[0, 1, 2, 3].map(i => `assets/assets/${i}.svg`)
         ];
         await Promise.allSettled(paths.map(async path => {

@@ -582,7 +582,7 @@ class _SettingsState extends ConsumerState<Settings> {
                     onPressed: () => showLicensePage(
                       context: context,
                       applicationName: 'HugShuffle',
-                      applicationVersion: '0.4.0',
+                      applicationVersion: '0.5.0',
                     ),
                     child: Text(context.tr('Open source licenses')),
                   ),

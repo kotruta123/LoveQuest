@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:hive_flutter/hive_flutter.dart';
 
 import 'catalog.dart';
+import 'translations.dart';
 
 final quest = ChangeNotifierProvider<Quest>((ref) => Quest());
 final messenger = GlobalKey<ScaffoldMessengerState>();
@@ -38,7 +39,9 @@ void note(String text) {
 
 class Quest extends ChangeNotifier {
   final Box<String>? box;
-  Quest([this.box]) {
+  final String deviceLanguage;
+  bool get preferTranslation => (data['language'] ?? deviceLanguage) != 'en';
+  Quest([this.box, this.deviceLanguage = 'en']) {
     final stored = box?.get('diary');
     if (stored != null) data = jsonDecode(stored);
   }
@@ -85,6 +88,16 @@ class Quest extends ChangeNotifier {
     final pool = selected.isNotEmpty ? selected : available;
     if (pool.isEmpty) return 0;
     final shift = data['swapDay'] == today ? (data['swap'] as int? ?? 0) : 0;
+    // Keep language choices and catalog IDs independent of user-authored text.
+    // A narrow topic filter takes precedence if it has no translated cards.
+    if (preferTranslation) {
+      final localized = pool
+          .where((i) => translations.containsKey(questions[i].text))
+          .toList();
+      if (localized.isNotEmpty) {
+        return localized[(index + shift) % localized.length];
+      }
+    }
     return pool[(index * 37 + shift) % pool.length];
   }
 
@@ -96,7 +109,19 @@ class Quest extends ChangeNotifier {
     save();
   }
 
-  int get challenge => (index * 17) % challenges.length;
+  int get challenge {
+    final normal = (index * 17) % challenges.length;
+    if (!preferTranslation ||
+        translations.containsKey(challenges[normal].text)) {
+      return normal;
+    }
+    final local = [
+      for (int i = 0; i < challenges.length; i++)
+        if (translations.containsKey(challenges[i].text)) i,
+    ];
+    return local.isEmpty ? normal : local[index % local.length];
+  }
+
   int get streak {
     final active = (data['active'] as List).toSet();
     final now = DateTime.parse('${today}T00:00:00Z');

@@ -1,4 +1,4 @@
-"""Exercise a real 0.2 or 0.3 → 0.4 diary upgrade at a single local origin."""
+"""Exercise a real 0.2, 0.3 or 0.4 → 0.5 diary upgrade at a single local origin."""
 
 import argparse
 import json
@@ -90,10 +90,10 @@ def upgrade(page, origin, switch, previous_worker, current_worker):
 def check(previous):
     current = Path(__file__).resolve().parents[1] / "build" / "web"
     previous_version = json.loads((previous / "version.json").read_text())["version"]
-    if previous_version not in ("0.2.0", "0.3.0"):
-        raise ValueError("Supply a trusted 0.2.0 or 0.3.0 web release")
+    if previous_version not in ("0.2.0", "0.3.0", "0.4.0"):
+        raise ValueError("Supply a trusted 0.2.0, 0.3.0 or 0.4.0 web release")
     old_worker = worker_version(previous, previous_version)
-    new_worker = worker_version(current, "0.4.0")
+    new_worker = worker_version(current, "0.5.0")
     assert old_worker != new_worker
     root = previous
 
@@ -129,6 +129,6 @@ def check(previous):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
-        "previous", type=Path, help="Trusted 0.2.0 or 0.3.0 web build directory"
+        "previous", type=Path, help="Trusted 0.2.0, 0.3.0 or 0.4.0 web build directory"
     )
     check(parser.parse_args().previous.resolve())

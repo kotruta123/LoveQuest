@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
 const ink = Color(0xff36253e);
-const rose = Color(0xffda3664);
+const rose = Color(0xffbf2454);
 const blush = Color(0xffffe3ec);
 const peach = Color(0xffffead7);
 const lilac = Color(0xffebe2ff);
@@ -37,7 +37,7 @@ ThemeData style(bool dark, {int accent = 0}) {
     fontFamilyFallback: const ['Roboto', 'HugShuffleEmoji'],
     scaffoldBackgroundColor: dark
         ? const Color(0xff1e1726)
-        : const Color(0xfffffaf8),
+        : const Color(0xfffff9fc),
     appBarTheme: const AppBarTheme(
       centerTitle: false,
       scrolledUnderElevation: 0,
@@ -52,6 +52,12 @@ ThemeData style(bool dark, {int accent = 0}) {
       style: FilledButton.styleFrom(
         minimumSize: const Size(44, 48),
         textStyle: font(15),
+      ),
+    ),
+    outlinedButtonTheme: OutlinedButtonThemeData(
+      style: OutlinedButton.styleFrom(
+        minimumSize: const Size(46, 46),
+        textStyle: font(15, null, FontWeight.w800),
       ),
     ),
     textButtonTheme: TextButtonThemeData(
@@ -120,13 +126,15 @@ Widget page(List<Widget> items, {double width = 1120}) => Align(
 Widget line(String title, String link, VoidCallback fn) => Row(
   children: [
     Expanded(child: Text(title, style: font(24))),
-    TextButton(
-      onPressed: fn,
-      child: Row(
-        children: [
-          Text(link),
-          const Icon(Icons.chevron_right_rounded, size: 20),
-        ],
+    Flexible(
+      child: TextButton(
+        onPressed: fn,
+        child: Row(
+          children: [
+            Flexible(child: Text(link)),
+            const Icon(Icons.chevron_right_rounded, size: 20),
+          ],
+        ),
       ),
     ),
   ],
@@ -149,7 +157,7 @@ Future<bool> confirm(
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx),
-            child: const Text('Cancel'),
+            child: Text(MaterialLocalizations.of(ctx).cancelButtonLabel),
           ),
           FilledButton(
             onPressed: () => Navigator.pop(ctx, true),
