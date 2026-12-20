@@ -1,3 +1,4 @@
+import 'package:hugshuffle/atlas.dart';
 import 'dart:convert';
 import 'package:hugshuffle/room_cipher.dart';
 import 'package:hugshuffle/spaces.dart';
@@ -6,6 +7,7 @@ import 'package:hugshuffle/pocket_deck.dart';
 import 'package:hugshuffle/store.dart';
 import 'package:hugshuffle/catalog.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_map/flutter_map.dart' show FlutterMap;
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -168,6 +170,8 @@ void main() {
   );
   for (final locale in appLocales) {
     testWidgets('compact games in ${locale.languageCode}', (t) async {
+      final world = await t.runAsync(() => Atlas.data);
+      expect(world!.cities.length, greaterThan(7000));
       t.view.devicePixelRatio = 1;
       t.view.physicalSize = const Size(320, 760);
       addTearDown(t.view.resetPhysicalSize);
@@ -194,7 +198,15 @@ void main() {
             locale,
           ),
         );
-        await t.pumpAndSettle();
+        if (extra is DiaryMap) {
+          // Check the rendered map without waiting for every animation to settle.
+          await t.pump(const Duration(milliseconds: 300));
+          await t.pump(const Duration(milliseconds: 300));
+          expect(find.byType(FlutterMap), findsOneWidget);
+          expect(find.byType(TextField), findsWidgets);
+        } else {
+          await t.pumpAndSettle();
+        }
         expect(t.takeException(), isNull);
       }
       for (int id = 0; id < duoTitles.length; id++) {
