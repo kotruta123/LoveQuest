@@ -56,6 +56,11 @@ docs = {
 }
 attachments = {
     "research/review-counts.json",
+    "research/reviews06.json",
+    "research/home-06.png",
+    "research/chat-06.png",
+    "research/reflection-06.png",
+    "research/street-06.png",
     "research/duo-ru.png",
     "research/games-ru.png",
     "research/android-05.png",
@@ -101,6 +106,7 @@ for name in ["Nunito400.ttf", "Nunito800.ttf", "OFL.txt"]:
 reports = {
     "RESEARCH.md": "research.html",
     "RESEARCH05.md": "games.html",
+    "RESEARCH06.md": "communication.html",
     "LIVE.md": "rooms.html",
 }
 for article, output in reports.items():
@@ -161,15 +167,21 @@ footer{margin-top:36px;border-top:1px solid #e4dbe0;font-size:15px}
 @media(max-width:520px){.grid{grid-template-columns:1fr 1fr;gap:16px 10px}figcaption{font-size:15px}small{font-size:12px}}
 </style></head><body id="top"><header><span>HugShuffle · APP_VERSION</span><h1>Play for two</h1>
 <p>See two people play in different languages, then browse a guest game night from the daily question to a folded love note. Select any screenshot to open it at full size.</p>
-<nav><a href="games.html">New games &amp; research</a><a href="rooms.html">Online play guide</a><a href="#pocket">Pocket dates</a><a href="print/Pocket-dates.pdf">Print 48 cards</a><a href="research.html">Research &amp; pricing</a><a href="#phone390">390 px</a><a href="#phone360">360 px</a><a href="#phone440">440 px</a>"""
+<nav><a href="communication.html">Chat, maps &amp; research</a><a href="games.html">Game design</a><a href="rooms.html">Online play guide</a><a href="#pocket">Pocket dates</a><a href="print/Pocket-dates.pdf">Print 48 cards</a><a href="research.html">Research &amp; pricing</a><a href="#phone390">390 px</a><a href="#phone360">360 px</a><a href="#phone440">440 px</a>"""
 if native_cards:
     intro += '<a href="#native">Native builds</a>'
 intro += '<a href="#docs">Review guides</a><a href="tool/release_review.html">Checklist</a></nav></header>'
-intro += """<section id="duo"><h2>One room, two languages</h2>
+intro += """<section id="connection"><h2>Chat, shared places and private reflection</h2>
+<p>A temporary room for two people, a saved date idea and a personal exercise that clears on exit.</p>
+<div class="grid">
+<a href="research/chat-06.png"><img src="research/chat-06.png" alt="Sticker reply to a synthetic message"></a>
+<a href="research/street-06.png"><img src="research/street-06.png" alt="Optional street layer for a pin in Bucharest"></a>
+<a href="research/reflection-06.png"><img src="research/reflection-06.png" alt="First question in a private reflection"></a>
+</div></section><section id="duo"><h2>One room, two languages</h2>
 <p>The person playing in Russian chooses a game. The other person joins in Romanian. Each sees the same board and can suggest a time to meet.</p>
 <div class="duo">
 <div><a href="research/duo-ru.png"><img src="research/duo-ru.png" alt="Home in Russian"></a>
-<a href="research/games-ru.png"><img src="research/games-ru.png" alt="Six games in Russian"></a></div>
+<a href="research/games-ru.png"><img src="research/games-ru.png" alt="Game choices in Russian"></a></div>
 <a href="research/duo-ro.png"><img src="research/duo-ro.png" alt="Berry basket and date invitation in Romanian"></a>
 </div></section>"""
 intro += '<section id="pocket"><h2>Pocket dates</h2><p>Private matching and a shared card code across two independent guest profiles.</p><div class="grid">'

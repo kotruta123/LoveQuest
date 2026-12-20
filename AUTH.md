@@ -1,6 +1,20 @@
 # Play apart
 
-The default build runs without a Supabase connection. Online profiles, shared games, messages and XP are separate from guest play and the local scrapbook. Each adult uses their own account and chooses a display name.
+## Public test in 0.6
+
+You can play all ten live games, send messages and share places without signing in. For the public test, use fictional information.
+
+| Choice in Account | What it does | What works today |
+| --- | --- | --- |
+| Website profile | Continue with ChatGPT on the hosted site. The host handles sign-in. A saved profile associates the site user ID with a sticker and language. Removing the profile only deletes that record. | The public site exposes the hosted sign-in route. Available login methods depend on the provider. No personal sign-in was used for validation. A native build opens this profile in the browser. |
+| Email and password | Open the separate Supabase account flow, choose Create account or Sign in, or use Forgot your password. | The public build points to the Frankfurt test project. Email confirmation is required. The [default email service](https://supabase.com/docs/guides/auth/auth-smtp) limits delivery to project team members. Public email onboarding and recovery require an authorized SMTP provider. |
+| Direct Google sign-in for paired accounts | Uses the [Google provider](https://supabase.com/docs/guides/auth/social-login/auth-google) and a registered callback. | Disabled until a Google OAuth client and redirect URLs are configured and verified. Choosing Google on a hosted sign-in screen does not create a paired account. |
+
+For recovery, request a message and enter the code in the app. With a default recovery email, copy the unopened recovery link into that field. The app accepts only the configured HTTPS project origin, verification path and recovery token. It checks that the returned account matches the requested email. Keep the link and code private. Never put SMTP credentials or an OAuth client secret in Flutter defines, public issues or chat.
+
+## Local builds
+
+The default build runs without a Supabase connection. Paired profiles, paired games and online XP are separate from guest rooms and the local scrapbook. Each adult uses their own account and chooses a display name.
 
 ## Test setup
 

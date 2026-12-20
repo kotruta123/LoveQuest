@@ -9,6 +9,8 @@ The `diary` JSON record holds shared profiles, progress and media. Hive uses Ind
 | Area | Main files under `lib/` |
 | --- | --- |
 | Play for two | [Room and local play screens](lib/duo.dart), [boards](lib/duo_board.dart), [game state](lib/duo_state.dart), [guest service outside lib](live/index.mjs) |
+| Guest communication | [Messages, presence and sharing](lib/room.dart), [device encryption](lib/room_cipher.dart), [sound](lib/room_audio.dart) |
+| Maps and personal space | [Map screens](lib/places.dart), [atlas and opt-in streets](lib/atlas.dart), [reflection and website profile](lib/spaces.dart) |
 | Pocket dates | [Activity deck and PD1 format](lib/pocket_deck.dart), [local and paired views](lib/pocket_dates.dart), [remote controls](lib/distance.dart) |
 | Design and translations | `ui.dart`, `languages.dart`, `translations.dart` |
 | Daily reveal and games | `questions.dart`, `games.dart`, `game_decks.dart`, `game_widgets.dart` |

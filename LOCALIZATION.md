@@ -2,10 +2,11 @@
 
 The app reads preferred device languages at first launch. A choice made with the translation icon or in Settings takes precedence. Choose **English**, **Español**, **Português**, **Français**, **Deutsch**, **Italiano**, **Русский** or **Română**. A language change updates the web page language. Nicknames and answers stay as written.
 
-## Coverage in 0.5
+## Coverage in 0.6
 
-- The [catalog](lib/translations.dart) has 738 English entries, each with seven translations. The picker falls back to English for unsupported languages. Missing copy uses the source text.
-- All six [Play for two](LIVE.md) games use the same moves and board positions in each language. Each player reads the rules, turn, invitation, reactions and date controls in their own language. The other device receives values such as a move or time, so the players can use different languages.
+- The [catalog](lib/translations.dart) has 957 English entries, each with seven translations. The picker falls back to English for unsupported languages. Missing copy uses the source text.
+- All ten [Play for two](LIVE.md) games use the same moves and board positions in each language. Each player reads the rules, turn, invitation, reactions and date controls in their own language. The other device receives values such as a move or time, so the players can use different languages.
+- The updated home, chat controls, quick replies, stickers, maps and reflection prompts include all eight languages. Quick replies use the reader’s language. Free text, custom place names and diary entries stay as entered. The world atlas contains place names from Natural Earth. Some names are in English. Portuguese copy favors Brazilian usage.
 - All 48 Pocket dates prompts, six summaries and 24 steps have translations. Keep PD1 codes stable so two phones can open the same card. The printable PDF is in English.
 - The daily selection favors translated prompts in the chosen topics. Use **In my language** in the question library. Currently 18 of 210 questions and 18 of 100 challenges have seven translations. Topics with no localized match can still show English. Some older games, date ideas, help and account screens also use English. Independent fluent review remains open.
 

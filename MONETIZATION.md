@@ -1,6 +1,6 @@
 # Plus and individual packs
 
-The default build is a free preview. Anyone can try a sample from each pack without creating an account. All 30 games, six Pocket dates activities, shared diary and progress stay available if a subscription ends. There is no live checkout on web. Both stores require external accounts, product approval, merchant setup and a verified integration. The [public test](LIVE.md) takes no payments.
+The default build is a free preview. Anyone can try a sample from each pack without creating an account. All 34 games, six Pocket dates activities, shared diary and progress stay available if a subscription ends. There is no live checkout on web. Both stores require external accounts, product approval, merchant setup and a verified integration. The [public test](LIVE.md) takes no payments.
 
 ## Catalog
 

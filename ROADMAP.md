@@ -1,5 +1,9 @@
 # Product roadmap
 
+## 0.6 public test
+
+The [room guide](LIVE.md) explains chat, map privacy and games. Next, verify public email delivery and Google callbacks with authorized test accounts. Conduct voluntary two-person tests using [the research protocol](RESEARCH06.md), with particular attention to stopping location sharing and distinguishing a saved place from a current position. Review deletion, abuse handling, map attribution, translations and real device behavior before a public store launch.
+
 ## 0.5 public test
 
 The [new games](RESEARCH05.md) support two languages in a single session and work on one device as well. Ask each player to describe the next move, propose a time and explain how to end a room. Record where the language or controls make that hard. Finish translating older activities and test the full journey with fluent readers before marketing each locale.

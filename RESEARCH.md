@@ -1,6 +1,6 @@
 # What to build for two people with ten minutes
 
-See [the 0.5 follow-up](RESEARCH05.md) for six games, mixed-language play and date invitations.
+See the [0.6 research update](RESEARCH06.md) for chat, maps, consent and 450 more public review entries. See [the 0.5 follow-up](RESEARCH05.md) for six games, mixed-language play and date invitations.
 
 **HugShuffle 0.4 · Research and design decisions · 19 December 2026**
 

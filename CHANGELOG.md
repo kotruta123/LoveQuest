@@ -1,5 +1,14 @@
 # Changes
 
+## 0.6.0 · Chat, maps and four more games
+
+- Added Hearts and moons, Sliding stars, Color code and Petal pairs to [Play for two](LIVE.md). All 10 support a shared screen or two devices.
+- Added room messages, replies, edits, deletion, search, reactions, illustrated stickers, emoji, translated quick replies and game invitations. Room alerts omit message text. Four sound cues are optional.
+- Added an offline world map with city search, optional street detail, saved places and separate consent for temporary foreground location sharing, presence, typing and read receipts.
+- Added a private reflection that clears when closed. Updated the home screen and translated the new controls into seven languages alongside English.
+- Connected the [website profile and separate test account service](AUTH.md). Public email delivery and direct Google login still need providers.
+- Published the [research update](RESEARCH06.md) and [test results](TESTING.md).
+
 ## 0.5.0 · Play for two
 
 - Added six [games](RESEARCH05.md) for one screen or two devices, with optional hints in Star lights, picture prompts in Story dice and shape choices in Pixel duet.

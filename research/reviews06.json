@@ -1,0 +1,180 @@
+{
+  "date": "2026-12-19",
+  "market": "US",
+  "method": "First page of Apple most-recent customer reviews per product, rated rows with content. Case-insensitive regex on concatenated title, space, review body. Each row can count once in each theme. Mentions do not indicate sentiment or requests.",
+  "patterns": {
+    "Chat": "\\b(?:chat(?:s|ted|ting)?|messag(?:e|es|ed|ing)|text(?:s|ing|ed)?|dms?)\\b",
+    "Expression": "\\b(?:stickers?|emojis?|emoticons?|gifs?|reactions?|react(?:ed|s|ing)?|doodles?)\\b",
+    "Alerts": "\\b(?:notif(?:y|ies|ications?|ied|ying|s?)|reminders?|alerts?|pings?)\\b",
+    "Place": "\\b(?:maps?|gps|locations?|geo(?:fenc\\w*|tags?))\\b",
+    "Games": "\\b(?:games?|gameplay|gaming|mini[ -]?games?|quizzes|quiz|trivia|puzzles?)\\b",
+    "Connection": "\\b(?:close(?:r|ness)?|connect(?:ion|ions|ing|ed)?|long[ -]?distance|bond(?:ing|ed|s)?)\\b",
+    "Technical": "\\b(?:bug(?:s|gy)?|glitch(?:es|ing|ed|y)?|crash(?:es|ing|ed)?|lag(?:s|gy|ging)?|freez(?:e|ing|es)|frozen|load(?:s|ing)?|sync(?:s|ing|ed)?|stuck|errors?)\\b",
+    "Price": "\\b(?:pric(?:e|ed|es|ing|ey)|pay(?:wall|walls|ing|s)?|paid|free|trials?|subscriptions?|subscrib(?:e|ing|ed)|premium|costs?|expensive|ads?|money)\\b"
+  },
+  "products": {
+    "Between": {
+      "feed": "https://itunes.apple.com/us/rss/customerreviews/page=1/id=458035189/sortby=mostrecent/json",
+      "listing": "https://apps.apple.com/us/app/between-couples-love-tracker/id458035189",
+      "rows": 50,
+      "start": "2026-06-05",
+      "end": "2026-12-17",
+      "counts": {
+        "Chat": 10,
+        "Expression": 8,
+        "Alerts": 0,
+        "Place": 0,
+        "Games": 0,
+        "Connection": 1,
+        "Technical": 1,
+        "Price": 4
+      }
+    },
+    "Just Between Us": {
+      "feed": "https://itunes.apple.com/us/rss/customerreviews/page=1/id=1498275568/sortby=mostrecent/json",
+      "listing": "https://apps.apple.com/us/app/just-between-us-couples-chat/id1498275568",
+      "rows": 50,
+      "start": "2024-12-25",
+      "end": "2026-12-16",
+      "counts": {
+        "Chat": 25,
+        "Expression": 2,
+        "Alerts": 3,
+        "Place": 0,
+        "Games": 0,
+        "Connection": 5,
+        "Technical": 9,
+        "Price": 7
+      }
+    },
+    "Love8": {
+      "feed": "https://itunes.apple.com/us/rss/customerreviews/page=1/id=6448163027/sortby=mostrecent/json",
+      "listing": "https://apps.apple.com/us/app/love8-app-for-couples/id6448163027",
+      "rows": 50,
+      "start": "2026-07-22",
+      "end": "2026-12-02",
+      "counts": {
+        "Chat": 3,
+        "Expression": 0,
+        "Alerts": 3,
+        "Place": 6,
+        "Games": 2,
+        "Connection": 3,
+        "Technical": 3,
+        "Price": 14
+      }
+    },
+    "Couple Joy": {
+      "feed": "https://itunes.apple.com/us/rss/customerreviews/page=1/id=1624758651/sortby=mostrecent/json",
+      "listing": "https://apps.apple.com/us/app/couple-joy-relationship-app/id1624758651",
+      "rows": 50,
+      "start": "2026-10-30",
+      "end": "2026-12-16",
+      "counts": {
+        "Chat": 1,
+        "Expression": 0,
+        "Alerts": 0,
+        "Place": 1,
+        "Games": 5,
+        "Connection": 5,
+        "Technical": 1,
+        "Price": 17
+      }
+    },
+    "Lovewick": {
+      "feed": "https://itunes.apple.com/us/rss/customerreviews/page=1/id=1516199115/sortby=mostrecent/json",
+      "listing": "https://apps.apple.com/us/app/lovewick-relationship-tracker/id1516199115",
+      "rows": 50,
+      "start": "2024-04-22",
+      "end": "2026-12-14",
+      "counts": {
+        "Chat": 0,
+        "Expression": 0,
+        "Alerts": 2,
+        "Place": 0,
+        "Games": 4,
+        "Connection": 12,
+        "Technical": 1,
+        "Price": 36
+      }
+    },
+    "Locket": {
+      "feed": "https://itunes.apple.com/us/rss/customerreviews/page=1/id=1600525061/sortby=mostrecent/json",
+      "listing": "https://apps.apple.com/us/app/locket-widget/id1600525061",
+      "rows": 50,
+      "start": "2026-12-17",
+      "end": "2026-12-18",
+      "counts": {
+        "Chat": 7,
+        "Expression": 2,
+        "Alerts": 0,
+        "Place": 0,
+        "Games": 0,
+        "Connection": 6,
+        "Technical": 1,
+        "Price": 1
+      }
+    },
+    "Widgetable": {
+      "feed": "https://itunes.apple.com/us/rss/customerreviews/page=1/id=1641107226/sortby=mostrecent/json",
+      "listing": "https://apps.apple.com/us/app/widgetable-bff-on-your-screen/id1641107226",
+      "rows": 50,
+      "start": "2026-11-27",
+      "end": "2026-12-17",
+      "counts": {
+        "Chat": 2,
+        "Expression": 1,
+        "Alerts": 1,
+        "Place": 0,
+        "Games": 4,
+        "Connection": 3,
+        "Technical": 0,
+        "Price": 6
+      }
+    },
+    "Plato": {
+      "feed": "https://itunes.apple.com/us/rss/customerreviews/page=1/id=1054747306/sortby=mostrecent/json",
+      "listing": "https://apps.apple.com/us/app/plato-fun-multiplayer-games/id1054747306",
+      "rows": 50,
+      "start": "2026-10-15",
+      "end": "2026-12-17",
+      "counts": {
+        "Chat": 4,
+        "Expression": 1,
+        "Alerts": 3,
+        "Place": 0,
+        "Games": 29,
+        "Connection": 7,
+        "Technical": 2,
+        "Price": 7
+      }
+    },
+    "Life360": {
+      "feed": "https://itunes.apple.com/us/rss/customerreviews/page=1/id=384830320/sortby=mostrecent/json",
+      "listing": "https://apps.apple.com/us/app/life360-family-safety-gps/id384830320",
+      "rows": 50,
+      "start": "2026-12-17",
+      "end": "2026-12-18",
+      "counts": {
+        "Chat": 1,
+        "Expression": 0,
+        "Alerts": 4,
+        "Place": 5,
+        "Games": 0,
+        "Connection": 4,
+        "Technical": 4,
+        "Price": 8
+      }
+    }
+  },
+  "totals": {
+    "Chat": 53,
+    "Expression": 14,
+    "Alerts": 16,
+    "Place": 12,
+    "Games": 44,
+    "Connection": 46,
+    "Technical": 22,
+    "Price": 100
+  }
+}

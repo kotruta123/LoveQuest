@@ -1,5 +1,7 @@
 # Cost boundaries
 
+The public 0.6 test uses the existing site, a small room database and one Supabase Free project in Frankfurt. No paid plan was enabled. Keep live sharing and street map requests optional. Recheck capacity, email provider terms, [OpenFreeMap](https://openfreemap.org/) availability and service limits before inviting a larger group. The bundled world map works independently of the tile service.
+
 For development without paid services, run the guest build locally with the defaults in [.env.example](.env.example). Shared-device games, the local scrapbook, reminders and Cupid templates require no paid API. A compatible browser can use an already installed model. Public hosting, bandwidth, hardware and distribution are separate expenses.
 
 See the [service comparison and pricing snapshot](RESEARCH.md#online-services-and-cost-decisions). A guest Pocket date can use a public card code on a call. Players handle communication independently. The one-screen games and guest card codes need no backend. [Online rooms](LIVE.md) use a Worker and D1 storage. Two active devices polling every three seconds generate about 400 requests in ten minutes before moves, reactions and retries. Check actual hosting quotas and database usage before scaling the public test.

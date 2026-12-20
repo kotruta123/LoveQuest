@@ -17,9 +17,13 @@ The active round is a separate readable device record with answers and temporary
 
 ## Online data
 
-The [Play for two guest service](LIVE.md) uses a random invitation, two in-memory seat credentials on the devices and a D1 record readable by the operator. The first person with the invitation can claim the open seat. Keep the code private. End the room before leaving the screen. Expiry blocks access immediately. Cleanup occurs in batches during subsequent room creation. Never use a room code as an account credential.
+The [Play for two guest service](LIVE.md) uses a random invitation, two in-memory seat credentials on the devices and a D1 record. Game state, seat information, activity signals, times, reactions and other metadata are readable by the operator. The [client](lib/room_cipher.dart) uses separate values derived from the invitation for the room locator and the AES-GCM content key. It encrypts chat bodies, room pins and positions before transmission. The invitation, both devices, trusted distribution of the client and the other player remain security boundaries. There is no independent review or authenticated partner identity. The first person with the invitation can claim the open seat. Keep the code private. End the room before leaving the screen. Expiry blocks access immediately. Cleanup occurs in batches during subsequent room creation. Never use a room code as an account credential.
 
-[Supabase](DATABASE.md) receives account details, display names, pairing and activity records, game moves and content submitted online. The server enforces access rules and the daily reveal. Database operators remain trusted and online content has no end-to-end encryption.
+[Supabase](DATABASE.md) receives account details, display names, pairing and activity records, game moves and content submitted online. The server enforces access rules and the daily reveal. Database operators remain trusted and this Supabase content has no end-to-end encryption.
+
+The separate website profile relies on the hosting gateway for identity. Never expose this endpoint through a server that passes an untrusted identity header. The service stores a site user ID, avatar and language. A deletion request removes the site profile only.
+
+Online status, typing, read receipts and location default off. Location updates stop on leaving the foreground. An unavailable network can delay removal. See [room retention](LIVE.md) for data visibility and the distinction between expiry and physical deletion. Local diary pins are ordinary shared records. The private reflection lives in memory and clears on exit, hiding or pausing. Screenshots and third-party keyboards can still expose content.
 
 | Area | Handling and limits |
 | --- | --- |

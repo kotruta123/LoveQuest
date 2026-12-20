@@ -107,7 +107,7 @@ def render(source):
         + """</nav></div><img src="assets/pair.png" alt=""></header><main>"""
         + str(body)
         + """</main>
-    <footer><a href="#top">Back to top ↑</a> · <a href="games.html">New games</a> · <a href="rooms.html">Room guide</a> · <a href="index.html">Game screenshots</a> · <a href="tool/release_review.html">Release checklist</a></footer>
+    <footer><a href="#top">Back to top ↑</a> · <a href="communication.html">Chat and maps</a> · <a href="games.html">Game design</a> · <a href="rooms.html">Room guide</a> · <a href="index.html">Game screenshots</a> · <a href="tool/release_review.html">Release checklist</a></footer>
     <script>
     const get=id=>document.getElementById(id);
     const usd=new Intl.NumberFormat('en-US',{style:'currency',currency:'USD'});

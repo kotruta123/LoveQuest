@@ -15,7 +15,7 @@ Flutter tests cover guest storage, handoff and reveal, layouts, games, dates, pr
 
 ## Run on GitHub
 
-Select **Actions › Guest release checks › Run workflow** to repeat the [guest verification workflow](.github/workflows/verify.yml). It checks formatting, static analysis, Flutter tests, release configuration, worker fixtures, database isolation, browser handoffs and game-night resume. It runs a temporary cluster using the PostgreSQL installation included with Ubuntu 24.04 and saves the guest web build and a review kit with 27 browser screenshots for seven days. Use [Mobile builds](DEPLOYMENT.md) separately for native launch checks. These manual workflows do not require app credentials. Check runner quotas for your repository.
+Select **Actions › Guest release checks › Run workflow** to repeat the [guest verification workflow](.github/workflows/verify.yml). It checks formatting, static analysis, Flutter tests, release configuration, worker fixtures, database isolation, browser handoffs and game-night resume. It runs a temporary cluster using the PostgreSQL installation included with Ubuntu 24.04 and saves the guest web build and a review kit with synthetic browser screenshots for seven days. Use [Mobile builds](DEPLOYMENT.md) separately for native launch checks. These manual workflows do not require app credentials. Check runner quotas for your repository.
 
 ## Disposable database
 
@@ -33,6 +33,8 @@ Use an unprivileged **non-root** account on Linux or macOS with Node.js, npm, wr
 The [runner](tool/db-check/verify.mjs) initializes a temporary cluster on a private Unix socket, installs an Auth fixture, applies all migrations and runs the SQL suites. It races simultaneous joins, answers and disconnects, then stops and removes its cluster. No database URL or hosted credentials are needed. Avoid the midnight UTC question change. See [DATABASE.md](DATABASE.md) for individual SQL checks.
 
 ## Two-phone web regression
+
+Run `python tool/check_messages_web.py` and `python tool/check_spaces_web.py` against the release build to check temporary messages, privacy and maps. The latter defaults to local data. Add `--accounts` on an account-enabled build to check the registration and recovery forms without submitting anything. Add `--street` to request real map tiles for the synthetic test city. Use `--screenshots NEW_FOLDER` to capture synthetic screens.
 
 The [Play for two test](tool/check_duo_web.py) starts the real game Worker against a disposable local SQL database. It plays Berry basket in Russian and Romanian, checks reactions and ends the game for both profiles. The separate `node --test test/live_room.test.mjs` suite exercises session, move and expiry rules. See the [room guide](LIVE.md) for hosted behavior.
 
@@ -71,7 +73,7 @@ Use the virtual environment above from the repository root, after building web. 
 .venv/bin/python tool/build_review.py ../screens-main ../screens-dates ../review-kit
 ```
 
-Open `index.html` for the gallery, `games.html` for the new research, `rooms.html` for online play, `research.html` for the earlier sources and pricing calculator, or `tool/release_review.html` to work with review files. Documentation is taken from the current commit. Optional `--android SCREEN.png` and `--ios SCREEN.png` include native guest screenshots. Keep personal test results and store signing inputs outside the kit. For the hosted version, download and extract the manual run's `HugShuffle-review` artifact. The separate `HugShuffle-web` artifact contains the deployable web root.
+Open `index.html` for the gallery, `communication.html` for chat and maps research, `games.html` for the earlier games research, `rooms.html` for online play, `research.html` for the earlier sources and pricing calculator, or `tool/release_review.html` to work with review files. Documentation is taken from the current commit. Optional `--android SCREEN.png` and `--ios SCREEN.png` include native guest screenshots. Keep personal test results and store signing inputs outside the kit. For the hosted version, download and extract the manual run's `HugShuffle-review` artifact. The separate `HugShuffle-web` artifact contains the deployable web root.
 
 ### Printable Pocket dates
 
@@ -92,6 +94,15 @@ The script starts a temporary loopback server, creates a diary using synthetic a
 - Serve the [web release](DEPLOYMENT.md). Check a narrow phone and desktop, complete a daily reveal, save it and reload. Verify one award and one memory. Test offline guest reload after the worker activates. Use a fresh browser profile between builds.
 - Test on Android and iOS devices. Check denied permissions, QR scanning, photos, microphone, playback, PIN and biometrics, backup restoration, reminders, widget updates, offline recovery, text scaling and screen readers. The mobile workflow builds the guest binaries, launches them on virtual devices and records the first screen. It cannot verify physical-device behavior.
 - Use [two staging accounts](AUTH.md) to test pairing, hidden answers, [remote play](DISTANCE.md), account switching, export, blocking and deletion. Check [staff roles and MFA](ADMIN.md), provider callbacks, notification delivery, AI consent and budget limits, and store sandbox purchases, restores and refunds before enabling each service.
+
+## 0.6 verification record
+
+- The release build uses Flutter 3.35.7. Static analysis passed. All 114 Flutter tests and 28 Node tests passed. All nine database migrations, SQL checks and concurrency cases passed against disposable PostgreSQL. Static guest configuration passed for web, Android and iOS.
+- The 320-pixel test rendered each game and the map in eight locales. A separate browser exercise joined a Russian player to a Romanian one and checked a turn, a reaction and revocation. Three mobile widths passed the arcade, game night and mailbox checks. Pocket dates passed private matching and offline checks. A Chromium service-worker upgrade from 0.5 kept the two test answers, saved memory and 25 XP.
+- [Chat check](tool/check_messages_web.py) verified synthetic text including Cyrillic, a sticker, a localized reply, no activity or location events before opt-in, visible presence, a simulated position and stopping updates. [Map and reflection check](tool/check_spaces_web.py) exercised clearing a typed reflection when leaving, offline Bucharest search and saved pin, consent before tile requests and the optional registration and recovery screens. Street tiles returned HTTP 200 and the Bucharest layer rendered.
+- [Public test](https://hugshuffle-play.honeyloach1024.chatgpt.site) deployment 3 served version 0.6.0+6. The downloaded JavaScript matched the local build byte for byte. Two synthetic seats finished all ten games including alternating starts, tested date acceptance, reactions, dummy message and pin payloads, position removal and room closure. These API checks used no personal information.
+- The [mobile run](https://github.com/kotruta123/LoveQuest/actions/runs/50549265352) built and launched both platforms and produced the Android debug APK. The iPhone simulator displayed Home. The first Android screenshot showed the launcher’s Quickstep dialog over the running app. The [repeat Android run](https://github.com/kotruta123/LoveQuest/actions/runs/50602770127) checks window focus before capture.
+- The Frankfurt test project reported healthy. Row-level security was enabled on 30 of 30 private tables. The anonymous and authenticated API roles had no direct schema access. Email confirmation was required and direct Google OAuth was disabled. See [account limitations](AUTH.md). Real email delivery, Google callbacks, physical GPS accuracy, device audio, background push and store purchases remain unverified.
 
 ## 0.5 verification record
 

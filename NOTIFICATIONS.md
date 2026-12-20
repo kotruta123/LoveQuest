@@ -1,5 +1,11 @@
 # Reminders, partner push and calendar export
 
+## Guest rooms
+
+Room alerts are enabled while the room is open. The app checks for turns, game invitations, date proposals and acceptances, new pins and messages. A notice omits the message body. In **Room settings**, switch off **Show alerts while the room is open** to silence the notices. The separate **Play sounds** switch starts off. **Test sound** previews a chime. The four bundled cues cover enabling sound, a new message, a turn and a win. Audio availability depends on the browser or device.
+
+Closing the app ends guest room alerts. Background push for paired accounts requires the separate service below and is disabled for this test.
+
 ## Guest features
 
 Use **Settings → Reminders & widgets** on Android or iOS. Local reminders start disabled. Turning on a category requests system permission. Daily questions, date plans, anniversaries and letters or capsules use the local time zone, quiet hours and generic previews by default. Taps route to the corresponding area. A date reminder that would arrive after the date starts is skipped. Local schedules use up to 50 requests, rebuilt when opening or saving. Android uses inexact alarms. OS permissions, power saving and focus modes affect delivery.
