@@ -18,7 +18,7 @@ if grep -E 'mCurrentFocus=.*(Quickstep|com.android.launcher3)' "$RUNNER_TEMP/win
 fi
 for attempt in {1..12}; do
   adb shell dumpsys window > "$RUNNER_TEMP/windows.txt"
-  if grep 'mCurrentFocus=' "$RUNNER_TEMP/windows.txt" | grep -F "$app/.MainActivity"; then
+  if grep 'mCurrentFocus=' "$RUNNER_TEMP/windows.txt" | grep -F "$app/" | grep -F ".MainActivity"; then
     adb exec-out screencap -p > android-guest.png
     test -s android-guest.png
     exit 0

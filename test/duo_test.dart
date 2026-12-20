@@ -40,6 +40,18 @@ void main() {
       'ru',
       'ro',
     ]);
+    List<String> slots(String text) =>
+        RegExp(r'\{[^{}]+\}').allMatches(text).map((m) => m.group(0)!).toList()
+          ..sort();
+    for (final entry in translations.entries) {
+      final variants = entry.value;
+      expect(variants, hasLength(appLocales.length - 1), reason: entry.key);
+      for (var i = 0; i < variants.length; i++) {
+        final field = '${appLocales[i + 1].languageCode} · ${entry.key}';
+        expect(variants[i].trim(), isNotEmpty, reason: field);
+        expect(slots(variants[i]), slots(entry.key), reason: field);
+      }
+    }
     expect(bestLanguage([const Locale('nl'), const Locale('ro', 'RO')]), 'ro');
     for (final key in [
       ...duoTitles,
@@ -48,7 +60,22 @@ void main() {
       ...inks,
       ...reactions,
       'Join a room',
-      '6 new games',
+      '10 games for two',
+      ...stickerLabels,
+      ...placeTypes,
+      'Chat & maps',
+      'Shame map',
+      'Our map',
+      'Show when I’m online',
+      'Send read receipts',
+      'Show when I’m typing',
+      'Share for 15 minutes',
+      'Stop sharing',
+      'Play sounds',
+      'Create account',
+      'Forgot your password?',
+      'Load map',
+      'What would you say to a friend?',
       'Play for two',
       'Your turn',
       '{player} wins!',

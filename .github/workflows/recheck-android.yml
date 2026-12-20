@@ -1,0 +1,55 @@
+name: Retest existing Android build
+on:
+  workflow_dispatch:
+    inputs:
+      run_id:
+        description: Successful Mobile builds run on main
+        type: string
+        required: true
+permissions:
+  contents: read
+  actions: read
+jobs:
+  emulator:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - name: Verify the APK came from our main branch workflow
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SOURCE_RUN: ${{ inputs.run_id }}
+        run: |
+          set -euo pipefail
+          [[ "$SOURCE_RUN" =~ ^[0-9]+$ ]]
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$SOURCE_RUN" | jq -e '
+            .event == "workflow_dispatch" and .path == ".github/workflows/mobile.yml" and
+            .head_branch == "main" and .conclusion == "success" and
+            .head_repository.full_name == env.GITHUB_REPOSITORY | select(. == true)'
+      - uses: actions/download-artifact@v6
+        with:
+          name: HugShuffle-Android-debug
+          path: build/app/outputs/flutter-apk
+          github-token: ${{ github.token }}
+          run-id: ${{ inputs.run_id }}
+      - name: Record the APK digest and allow emulator access to KVM
+        run: |
+          sha256sum build/app/outputs/flutter-apk/app-debug.apk
+          sudo chgrp "$(id -gn)" /dev/kvm
+          sudo chmod g+rw /dev/kvm
+      - name: Launch on a clean Android emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          arch: x86_64
+          profile: pixel_6
+          disable-animations: true
+          script: bash tool/mobile/android_smoke.sh
+      - uses: actions/upload-artifact@v6
+        with:
+          name: Android-guest-screen
+          path: android-guest.png
+          if-no-files-found: error
+          retention-days: 7
