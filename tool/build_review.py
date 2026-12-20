@@ -65,6 +65,8 @@ attachments = {
     "research/games-ru.png",
     "research/android-05.png",
     "research/ios-05.png",
+    "research/android-06.png",
+    "research/ios-06.png",
     "research/duo-ro.png",
     "print/Pocket-dates.pdf",
     "tool/release_review.html",

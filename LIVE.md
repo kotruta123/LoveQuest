@@ -32,7 +32,7 @@
 
 | Where you are | Who can see it | How to use it |
 | --- | --- | --- |
-| **Our map** on Home | Both players using the diary on this device | Search a city or tap a point. Choose Date idea, Memory or Explore and save. Pins are part of the shared diary and its backups. |
+| **Our map** on Home | Both players using the diary on this device | Search a city or tap a point. Choose Date idea, Memory or Explore and save. With two or more pins, try **Pick a place for us** to choose one at random. Pins are part of the shared diary and its backups. |
 | **Map** in a room | Both seats in that room | Add a place without giving your own location. Remove your own pin when finished. A shared room pin stays separate from the diary. |
 | **Share for 15 minutes** | The other person in this room | Confirm sharing separately and allow location access. **Stop sharing** ends updates early. The other person can notice when updates stop. |
 | **Shame map** on Home | Whoever is looking at your screen | Choose a feeling or write privately. Try the last question as if talking to a friend. Leaving clears this exercise. There is no upload, score or saved record. |
